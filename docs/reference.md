@@ -501,7 +501,7 @@ Please be aware that by using this method you will essentially be turning the ma
 | Method                                      | Type             | Default value                                                      | Description                                                                                                                                                                                                                |
 | ------------------------------------------- | ---------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | _map_.**psSettings**([*value*])             | object           | Varies by setting | Grouped proportional-symbol settings, including `ringWidth`, `ringColor`, and `ringTrackColor` for percentage rings, and `positiveFill` and `negativeFill` for [negative values](#negative-values). |
-| _map_.**psShape**([*value*])                | string           | _circle_                                                           | The shape of the symbol. Accepted values: circle, spike, bar, square, star, cross, diamond, triangle, wye or custom                                                                                                        |
+| _map_.**psShape**([*value*])                | string           | _circle_                                                           | The shape of the symbol. Accepted values: circle, spike, bar, square, star, cross, diamond, triangle, wye, arrow or custom                                                                                                        |
 | _map_.**psCustomShape**([*value*])          | Object           | null                                                               | A custom symbol to be used with d3.symbol when psShape is set to "custom". See http://using-d3js.com/05_10_symbols.html#h_66iIQ5sJIT                                                                                       |
 | _map_.**psCustomSVG**([*value*])            | Template Literal | null                                                               | Use this method for defining a custom SVG, which will be used as the proportional symbol. E.g. map.psSettings({ customSVG: `<svg width="100" height="100"><rect width="100" height="100" /></svg>` }).                     |
 | _map_.**psOffset**([*value*])               | Object           | {x:0,y:0}                                                          | Defines the offsets to apply to the symbols on the map. Only applicable to symbols where custom svgs are specified ( through psCustomSVG)                                                                                  |
@@ -522,6 +522,7 @@ Please be aware that by using this method you will essentially be turning the ma
 | _map_.**psThresholds**([*value*])           | Array            | _[0]_                                                              | If _psClassificationMethod = "threshold"_, the breaks of the classification.                                                                                                                                               |
 | _map_.**psColors**([*value*])               | Array            | null                                                               | The colours to be using data-driven colour. The number of colours specified in the array should match the number of classes (specified using psClasses())                                                                  |
 | _map_.**psSpikeWidth**([*value*])           | number           | _7_                                                                | Width of spike symbols when `psShape("spike")` is used.                                                                                                                                                                    |
+| _map_.**psArrowSettings**([*value*])        | object           | _up and down_                                                      | With `psShape('arrow')`: `positiveAngle` (0) and `negativeAngle` (180), in degrees clockwise from pointing up, and `width` (3), `headWidth` (9), `headLength` (7). Arrow length shows the amount, colour and direction the sign (see [negative values](#negative-values)). For a swing between two sides, use e.g. 45 and -45. |
 | _map_.**psCodeLabels**([*value*])           | boolean          | _false_                                                            | Deprecated alias of `psSettings({ codeLabels })`. Show region codes inside proportional symbols.                                                                                                                           |
 | _map_.**psBrightenFactor**([*value*])       | number           | _0.9_                                                              | Brightening factor used for region background color beneath symbols.                                                                                                                                                       |
 | _map_.**categoryShading**([*value*])        | object           | _undefined_                                                        | Colours symbols by category (the `color` statistic), shaded by the `shade` statistic: see [category shading](#category-shading). |
@@ -1471,6 +1472,23 @@ map.gridCartogramSettings({
 Legacy setters such as `gridCartogramShape`, `gridCartogramMargins`, `gridCartogramCellPadding` and `gridCartogramPositions` are still available for backward compatibility but are deprecated.
 
 Here is [an example](https://eurostat.github.io/eurostat-map/examples/cartogram/grid/grid-cartogram.html) of such map (see [the code](https://github.com/eurostat/eurostat-map/blob/master/examples/cartogram/grid/grid-cartogram.html))
+
+#### Contiguous and cell cartograms
+
+Two functions compute cartogram geometries from **projected** (planar) GeoJSON. Draw the result with [custom geometries](#custom-geometries) and `projectionFunction(d3.geoIdentity())`.
+
+```javascript
+// regions stretched until their areas follow a value, staying joined to their neighbours
+const stretched = eurostatmap.contiguousCartogram(features, (f) => population[f.properties.id], { iterations: 8 })
+
+// each region made of equal cells near where it is, e.g. one hexagon per parliamentary seat
+const { cells, outlines, centers } = eurostatmap.cellCartogram(
+    [{ id: 'A', x: 100, y: 120, count: 12 }],
+    { size: 14, shape: 'hexagon', extent: [[0, 0], [800, 600]] }
+)
+```
+
+`cells` are polygon features with the properties `id` (`region-index`), `region` and `index`; `outlines` is a line feature with the borders between regions; `centers` gives the middle of each region's cells, for labels. Use `shape: 'square'` and a count of 1 for a tile map.
 
 #### Dorling Cartograms
 

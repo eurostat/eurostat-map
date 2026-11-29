@@ -49,7 +49,7 @@ export function drawSizeLegend(out, baseX, baseY) {
             out.sizeLegend.ringLabel && getCircleRingStatData(map) ? map : undefined
         )
         // DO NOT return; we want No Data appended after everything
-    } else if (map.psShape_ === 'spike') {
+    } else if (map.psShape_ === 'spike' || map.psShape_ === 'arrow') {
         buildSpikeLegend(out)
     } else {
         // bars, other d3 shapes, custom SVG paths

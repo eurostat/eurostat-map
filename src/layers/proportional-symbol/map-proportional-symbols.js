@@ -13,6 +13,7 @@ import { updateBackgroundColor } from './ps-background.js'
 import { addMouseEvents } from './ps-interactions.js'
 import { getSignStyle, hasNegativeValues, usesNeutralBackground, OUTLINE_STROKE_WIDTH } from './ps-sign.js'
 import { appendSpikesToMap } from './symbols/spikes.js'
+import { appendArrowsToMap } from './symbols/arrows.js'
 import { appendCirclesToMap } from './symbols/circles.js'
 import { getCircleRingStatData, parseCircleRingValue } from './symbols/circle-ring.js'
 import { appendBarsToMap } from './symbols/bars.js'
@@ -46,10 +47,12 @@ const getLayerAndMap = function (layerOrMap) {
 
 export const decorateProportionalSymbolLayer = function (layer, config) {
     //shape
-    layer.psShape_ = 'circle' // accepted values: circle, bar, square, star, diamond, wye, cross, triangle, spike
+    layer.psShape_ = 'circle' // accepted values: circle, bar, square, star, diamond, wye, cross, triangle, spike, arrow
     layer.psCustomShape_ = undefined
     layer.psCustomSVG_ = undefined
     layer.psSpikeWidth_ = 7
+    /** Arrow symbols: { positiveAngle, negativeAngle, width, headWidth, headLength } */
+    layer.psArrowSettings_ = undefined
     layer.psOffset_ = { x: 0, y: 0 }
 
     //size
@@ -221,6 +224,7 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
         'psClasses_',
         'dorling_',
         'psSpikeWidth_',
+        'psArrowSettings_',
         'psCodeLabels_',
         'psBrightenFactor_',
         'categoryFillStyle_',
@@ -312,7 +316,8 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
         // Always source size data from the owning PS layer. Inset map objects
         // may not carry populated stat datasets, especially with external inset SVGs.
         const sizeData = getSizeStatData(layer)
-        layer._psSigned = hasNegativeValues(sizeData)
+        // an arrow's colour and direction tell its sign, even when all the values on the map have the same one
+        layer._psSigned = layer.psShape_ === 'arrow' || hasNegativeValues(sizeData)
 
         // Gate background color: skip if a base layer (e.g. choropleth) is present below us!
         const hasBaseLayer = map.layers_ && map.layers_.some((l) => l.role === 'base' && l !== layer)
@@ -352,6 +357,8 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
                 symb = appendCirclesToMap(map, sizeData, symbolTarget, layer)
             } else if (layer.psShape_ == 'spike') {
                 symb = appendSpikesToMap(map, sizeData, symbolTarget, layer)
+            } else if (layer.psShape_ == 'arrow') {
+                symb = appendArrowsToMap(map, sizeData, symbolTarget, layer)
             } else {
                 // circle, cross, star, triangle, diamond, square, wye or custom
                 symb = appendD3SymbolsToMap(map, sizeData, symbolTarget, layer)

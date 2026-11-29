@@ -1,12 +1,18 @@
 import { formatLegendValues } from '../legend-utils'
 import { getSizeLegendFill } from './legend-size-fill'
+import { arrowPath, DEFAULT_ARROW_SETTINGS } from '../../layers/proportional-symbol/symbols/arrows'
 import { getFontSizeFromClass, spaceAsThousandSeparator } from '../../core/utils'
 
 export function buildSpikeLegend(out) {
     const map = out.map
 
     // SVG path for a spike
-    const spike = (length, width = map.psSpikeWidth_) => `M${-width / 2},0L0,${-length}L${width / 2},0`
+    // arrow symbols share this legend: a row of upward symbols, each with its value below
+    const arrowSettings = { ...DEFAULT_ARROW_SETTINGS, ...map.psArrowSettings_ }
+    const spike =
+        map.psShape_ === 'arrow'
+            ? (length) => arrowPath(length, arrowSettings)
+            : (length, width = map.psSpikeWidth_) => `M${-width / 2},0L0,${-length}L${width / 2},0`
 
 
     const sizeDomain = map.classifierSize_.domain()

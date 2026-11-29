@@ -95,7 +95,7 @@ function defineSizeClassifier(layer) {
     // raw values (size-specific first, fallback)
     let rawData = getSizeData(layer)?.getArray() ?? []
 
-    layer._psSigned = hasNegativeValues(getSizeData(layer))
+    layer._psSigned = layer.psShape_ === 'arrow' || hasNegativeValues(getSizeData(layer))
 
     // Also check custom size legend values
     const legendConfig = layer.legend()
@@ -104,7 +104,7 @@ function defineSizeClassifier(layer) {
     }
 
     // choose scale type based on shape
-    const isLinear = layer.psShape_ === 'spike' || layer.psShape_ === 'bar' || layer.psShape_ === 'line'
+    const isLinear = layer.psShape_ === 'spike' || layer.psShape_ === 'arrow' || layer.psShape_ === 'bar' || layer.psShape_ === 'line'
     const maxSize = getResponsiveSymbolSize(layer.psMaxSize_, 2)
     const minSize = getResponsiveSymbolSize(layer.psMinSize_ || 0, 0)
 

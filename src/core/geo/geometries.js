@@ -72,7 +72,9 @@ export const Geometries = function (map, withCenterPoints) {
 
     // get geojson features of all statistical regions
     out.getRegionFeatures = function () {
-        if (map.geo_ == 'WORLD') {
+        if (out.userGeometries) {
+            return out.statisticalRegions?.features || []
+        } else if (map.geo_ == 'WORLD') {
             return out.geoJSONs.worldrg
         } else {
             if (map.nutsLevel_ === 'mixed') {

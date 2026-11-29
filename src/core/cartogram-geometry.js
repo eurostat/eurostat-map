@@ -1,0 +1,209 @@
+// Cartogram geometries computed from planar (already projected) coordinates. The results are plain GeoJSON, to be drawn
+// as custom geometries with projectionFunction(d3.geoIdentity()):
+//  - contiguousCartogram(): regions stretched until their areas follow a value, staying joined to their neighbours;
+//  - cellCartogram(): each region made of a number of equal hexagons or squares (seats, tiles...) near where it is.
+import { geoPath } from 'd3-geo'
+
+const planar = geoPath()
+
+const mapCoordinates = (coordinates, fn) => (typeof coordinates[0] === 'number' ? fn(coordinates) : coordinates.map((c) => mapCoordinates(c, fn)))
+
+/**
+ * Contiguous area cartogram (Dougenik, Chrisman and Niemeyer, 1985). Every point is pushed away from the centres of
+ * regions which are too small and pulled towards those which are too large. A point shared by two regions moves the
+ * same way for both, so neighbours stay joined.
+ *
+ * @param {object[]} features GeoJSON polygon features in planar coordinates
+ * @param {(feature: object) => number} value the quantity the areas should follow (positive; others keep their area)
+ * @param {object} [options]
+ * @param {number} [options.iterations=8] more iterations follow the values more closely and distort shapes more
+ * @returns {object[]} new features, with the same properties
+ */
+export function contiguousCartogram(features, value, { iterations = 8 } = {}) {
+    let current = features
+    const values = features.map((f) => Number(value(f)))
+
+    for (let i = 0; i < iterations; i++) {
+        const areas = current.map((f) => Math.abs(planar.area(f)))
+        let totalArea = 0
+        let totalValue = 0
+        values.forEach((v, j) => {
+            if (v > 0 && areas[j] > 0) {
+                totalArea += areas[j]
+                totalValue += v
+            }
+        })
+        if (!totalValue) return features
+
+        const forces = []
+        let error = 0
+        current.forEach((feature, j) => {
+            if (!(values[j] > 0 && areas[j] > 0)) return
+            const desired = (totalArea * values[j]) / totalValue
+            const radius = Math.sqrt(areas[j] / Math.PI)
+            const [x, y] = planar.centroid(feature)
+            forces.push({ x, y, radius, mass: Math.sqrt(desired / Math.PI) - radius })
+            error += Math.max(areas[j], desired) / Math.min(areas[j], desired)
+        })
+        const reduction = 1 / (1 + error / forces.length)
+
+        const moved = new Map()
+        const move = (point) => {
+            const key = point[0] + ',' + point[1]
+            let result = moved.get(key)
+            if (!result) {
+                let dx = 0
+                let dy = 0
+                for (const { x, y, radius, mass } of forces) {
+                    const ox = point[0] - x
+                    const oy = point[1] - y
+                    const distance = Math.hypot(ox, oy)
+                    if (!distance) continue
+                    const ratio = distance / radius
+                    const force = ratio > 1 ? mass / ratio : mass * ratio * ratio * (4 - 3 * ratio)
+                    dx += (force * ox) / distance
+                    dy += (force * oy) / distance
+                }
+                result = [point[0] + dx * reduction, point[1] + dy * reduction]
+                moved.set(key, result)
+            }
+            return result
+        }
+        current = current.map((f) => ({ ...f, geometry: { type: f.geometry.type, coordinates: mapCoordinates(f.geometry.coordinates, move) } }))
+    }
+    return current
+}
+
+/** Cell lattices: centre of a column/row, outline, and the neighbour across each edge (edge k joins corners k, k + 1). */
+const LATTICES = {
+    // pointy-topped hexagons of width `size`, odd rows shifted half a cell to the right
+    hexagon: {
+        columnStep: (size) => size,
+        rowStep: (size) => (size * Math.sqrt(3)) / 2,
+        shift: (size, row) => (row & 1 ? size / 2 : 0),
+        corners: (size) => {
+            const r = size / Math.sqrt(3)
+            return [-30, 30, 90, 150, 210, 270].map((a) => [r * Math.cos((a * Math.PI) / 180), r * Math.sin((a * Math.PI) / 180)])
+        },
+        neighbours: (column, row) => {
+            const o = row & 1
+            return [
+                [column + 1, row],
+                [column + o, row + 1],
+                [column + o - 1, row + 1],
+                [column - 1, row],
+                [column + o - 1, row - 1],
+                [column + o, row - 1],
+            ]
+        },
+    },
+    square: {
+        columnStep: (size) => size,
+        rowStep: (size) => size,
+        shift: () => 0,
+        corners: (size) => {
+            const h = size / 2
+            return [
+                [h, -h],
+                [h, h],
+                [-h, h],
+                [-h, -h],
+            ]
+        },
+        neighbours: (column, row) => [
+            [column + 1, row],
+            [column, row + 1],
+            [column - 1, row],
+            [column, row - 1],
+        ],
+    },
+}
+
+/**
+ * Cell cartogram: every region becomes a group of equal cells, as many as its count, grown around its position without
+ * overlapping the others. Regions with the most cells are placed first.
+ *
+ * @param {{id: string, x: number, y: number, count: number}[]} regions planar position and number of cells of each
+ * @param {object} options
+ * @param {number} options.size width of a cell
+ * @param {'hexagon'|'square'} [options.shape='hexagon']
+ * @param {[[number, number], [number, number]]} [options.extent] area the cells have to stay in
+ * @returns {{cells: object[], outlines: object, centers: Map<string, [number, number]>}} cells: polygon features with
+ * properties { id: `${region id}-${n}`, region, index }; outlines: the borders between regions; centers: the middle of
+ * each region's cells
+ */
+export function cellCartogram(regions, { size, shape = 'hexagon', extent } = {}) {
+    const lattice = LATTICES[shape]
+    if (!lattice || !(size > 0)) throw new Error("cellCartogram needs a positive size and a shape of 'hexagon' or 'square'")
+    const center = (column, row) => [column * lattice.columnStep(size) + lattice.shift(size, row), row * lattice.rowStep(size)]
+    const inside = ([x, y]) => !extent || (x >= extent[0][0] && x <= extent[1][0] && y >= extent[0][1] && y <= extent[1][1])
+    const taken = new Map() // "column,row" -> region id
+    const distance2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+
+    /** The free cell closest to a position, searched in growing squares around it. */
+    const nearestFree = (target) => {
+        const row0 = Math.round(target[1] / lattice.rowStep(size))
+        const column0 = Math.round(target[0] / lattice.columnStep(size))
+        let best
+        for (let ring = 0; ring < 500; ring++) {
+            for (let row = row0 - ring; row <= row0 + ring; row++) {
+                for (let column = column0 - ring; column <= column0 + ring; column++) {
+                    if (Math.max(Math.abs(row - row0), Math.abs(column - column0)) !== ring || taken.has(column + ',' + row)) continue
+                    const c = center(column, row)
+                    if (!inside(c)) continue
+                    const d = distance2(c, target)
+                    if (!best || d < best.d) best = { column, row, d }
+                }
+            }
+            // a cell further out cannot be closer than the rings already searched
+            if (best && Math.sqrt(best.d) <= (ring - 1) * Math.min(lattice.columnStep(size), lattice.rowStep(size))) break
+        }
+        return best
+    }
+
+    const placed = []
+    const centers = new Map()
+    const order = [...regions].sort((a, b) => b.count - a.count || String(a.id).localeCompare(String(b.id)))
+    for (const region of order) {
+        const target = [region.x, region.y]
+        const own = []
+        for (let index = 0; index < region.count; index++) {
+            let best
+            for (const cell of own) {
+                for (const [column, row] of lattice.neighbours(cell.column, cell.row)) {
+                    if (taken.has(column + ',' + row)) continue
+                    const c = center(column, row)
+                    if (!inside(c)) continue
+                    const d = distance2(c, target)
+                    if (!best || d < best.d) best = { column, row, d }
+                }
+            }
+            best = best || nearestFree(target)
+            if (!best) throw new Error('cellCartogram: not enough room for all the cells, use a smaller size or a larger extent')
+            taken.set(best.column + ',' + best.row, region.id)
+            const cell = { column: best.column, row: best.row, region: region.id, index }
+            own.push(cell)
+            placed.push(cell)
+        }
+        if (own.length) {
+            const points = own.map((c) => center(c.column, c.row))
+            centers.set(region.id, [points.reduce((s, p) => s + p[0], 0) / points.length, points.reduce((s, p) => s + p[1], 0) / points.length])
+        }
+    }
+
+    const corners = lattice.corners(size)
+    const borders = []
+    const cells = placed.map(({ column, row, region, index }) => {
+        const [x, y] = center(column, row)
+        const ring = corners.map(([dx, dy]) => [x + dx, y + dy])
+        lattice.neighbours(column, row).forEach(([c, r], k) => {
+            if (taken.get(c + ',' + r) !== region) borders.push([ring[k], ring[(k + 1) % ring.length]])
+        })
+        return {
+            type: 'Feature',
+            properties: { id: `${region}-${index}`, region, index },
+            geometry: { type: 'Polygon', coordinates: [[...ring, ring[0]]] },
+        }
+    })
+    return { cells, outlines: { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: borders } }, centers }
+}

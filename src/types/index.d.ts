@@ -1,3 +1,4 @@
+import type { CellCartogramRegion, CellCartogramOptions, CellCartogramResult, ContiguousCartogramOptions } from './core/CartogramGeometry'
 /**
  * TypeScript definitions for eurostat-map
  */
@@ -70,6 +71,7 @@ export type { PatternFillConfig } from './core/decoration/PatternFillConfig'
 export type { RankedBarChartConfig } from './core/decoration/RankedBarChartConfig'
 export type { GridCartogramSettings, GridCartogramMargins } from './core/GridCartogramSettings'
 export type { DorlingSettings, DorlingStrength } from './core/DorlingSettings'
+export type { CellCartogramRegion, CellCartogramOptions, CellCartogramResult, ContiguousCartogramOptions } from './core/CartogramGeometry'
 export type { CategoryShading, SymbolCategoryShading } from './core/CategoryShading'
 export type { MinimapConfig } from './core/minimaps'
 export type { LocationConfig, LocationLabelStyle, LocationShape } from './core/locations'
@@ -346,3 +348,9 @@ declare const eurostatmap: {
 }
 
 export default eurostatmap
+
+/** Contiguous area cartogram of polygon features in planar (projected) coordinates. */
+export function contiguousCartogram(features: any[], value: (feature: any) => number, options?: ContiguousCartogramOptions): any[]
+
+/** Cell cartogram: each region made of `count` equal hexagons or squares near its planar position. */
+export function cellCartogram(regions: CellCartogramRegion[], options: CellCartogramOptions): CellCartogramResult

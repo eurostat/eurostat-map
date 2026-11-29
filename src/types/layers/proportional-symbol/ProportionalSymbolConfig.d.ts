@@ -60,6 +60,9 @@ export interface ProportionalSymbolConfig extends MapConfig {
     /** Colour symbols by the category of the 'color' statistic, shaded by the 'shade' statistic. */
     categoryShading?: SymbolCategoryShading
 
+    /** Direction and proportions of `psShape: 'arrow'` symbols. Angles are degrees clockwise from pointing up. */
+    psArrowSettings?: { positiveAngle?: number; negativeAngle?: number; width?: number; headWidth?: number; headLength?: number }
+
     /** Dorling cartogram. */
     dorling?: boolean
 

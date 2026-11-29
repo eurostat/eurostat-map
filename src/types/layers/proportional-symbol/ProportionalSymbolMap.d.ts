@@ -12,6 +12,10 @@ export interface ProportionalSymbolMap extends MapInstance {
     categoryText(): { [rawValue: string]: string } | undefined
     categoryText(v: { [rawValue: string]: string }): this
 
+    /** Direction and proportions of `psShape('arrow')` symbols. Angles are degrees clockwise from pointing up. */
+    psArrowSettings(): { positiveAngle?: number; negativeAngle?: number; width?: number; headWidth?: number; headLength?: number } | undefined
+    psArrowSettings(v: { positiveAngle?: number; negativeAngle?: number; width?: number; headWidth?: number; headLength?: number }): this
+
     /** Colour symbols by the category of the 'color' statistic, shaded by the 'shade' statistic. */
     categoryShading(): SymbolCategoryShading | undefined
     categoryShading(v: SymbolCategoryShading | undefined): this

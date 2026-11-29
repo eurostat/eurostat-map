@@ -8,6 +8,21 @@ const removeControls = function (svg) {
     svg.querySelectorAll('.em-zoom-buttons, .em-button').forEach((node) => node.remove())
 }
 
+/**
+ * Replaces each HTML wrapper which only holds a drawing (the ternary legend) by that drawing: a browser will not read
+ * back a canvas on which an SVG with a foreignObject was painted, so no PNG could be made.
+ */
+const unwrapForeignObjects = function (svg) {
+    svg.querySelectorAll('foreignObject').forEach((wrapper) => {
+        const drawing = wrapper.querySelector('svg')
+        if (!drawing) return
+        drawing.setAttribute('x', wrapper.getAttribute('x') || '0')
+        drawing.setAttribute('y', wrapper.getAttribute('y') || '0')
+        drawing.style.overflow = 'visible'
+        wrapper.replaceWith(drawing)
+    })
+}
+
 /** The notice to write on an exported image of a map, or null for none. */
 const exportAttribution = function (out) {
     if (out.exportAttribution_ === false) return null
@@ -153,6 +168,7 @@ export const exportSvgToPNG = async function (svgNode, options = {}) {
     applyComputedStylesToSVG(svgNodeClone)
     ensureSvgSize(svgNodeClone)
     removeControls(svgNodeClone)
+    unwrapForeignObjects(svgNodeClone)
     addAttributionLine(svgNodeClone, options.attribution)
 
     // Insert a background rect as first child if none present
