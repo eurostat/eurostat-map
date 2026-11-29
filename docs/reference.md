@@ -478,8 +478,9 @@ and customise it with:
     .dorlingSettings({
         strength: { x: 1, y: 1 }, // forces applied during dorling simulation
         iterations: 1, // iterations of d3-force forceCollide
-        worker: false, // run non-animated dorling cartograms in a web worker (embedded, started from a Blob URL) so they don't block the page; falls back to the main thread if workers can't run
+        worker: true, // run non-animated dorling cartograms in a web worker (embedded, started from a Blob URL) so they don't block the page; falls back to the main thread if workers can't run
         onProgress: undefined, // track dorling progress when using web workers
+        progressText: undefined, // (percent) => text of the progress indicator, e.g. to translate it
     })
 ```
 
@@ -1504,7 +1505,7 @@ and customised like so:
 .dorlingSettings({
     strength: { x: 1, y: 1 }, // forces applied during dorling simulation
     iterations: 1, // iterations of d3-force forceCollide
-    worker: false, // run non-animated dorling cartograms in a web worker (embedded, started from a Blob URL) so they don't block the page; falls back to the main thread if workers can't run
+    worker: true, // run non-animated dorling cartograms in a web worker (embedded, started from a Blob URL) so they don't block the page; falls back to the main thread if workers can't run
     onProgress: undefined, // track dorling progress when using web workers
 })
 ```

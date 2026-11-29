@@ -20,6 +20,8 @@ export interface DorlingSettings {
     iterations: number
     /** Extra collision padding between symbols. */
     padding: number
+    /** Wording of the progress indicator shown while a worker computes the cartogram, given the percentage done. */
+    progressText?: (percent: number) => string
     /** Progress callback used by worker-based simulation. */
     onProgress?: (progress: number, map: any) => void
     /**

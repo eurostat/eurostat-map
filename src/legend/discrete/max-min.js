@@ -89,14 +89,15 @@ export function resolveMaxMin(out, config, { classifier, labelFormatter, topEcl,
     }
 
     // A top or bottom class holding a single value already shows that value as its threshold label, so the
-    // duplicate bound is suppressed. That is a class with equal bounds, or whose inner boundary is the extreme.
+    // duplicate bound is suppressed. That is a class with equal bounds, or whose inner boundary is the extreme. Nor is
+    // there a bound to show for a class beyond the extreme, which holds no value: it would read out of order.
     let showMax = true
     let showMin = true
     if (classifier?.invertExtent) {
         const topExtent = classifier.invertExtent(topEcl)
         const bottomExtent = classifier.invertExtent(bottomEcl)
-        if (topExtent && (topExtent[0] === topExtent[1] || topExtent[0] === globalMax)) showMax = false
-        if (bottomExtent && (bottomExtent[0] === bottomExtent[1] || bottomExtent[1] === globalMin)) showMin = false
+        if (topExtent && (topExtent[0] === topExtent[1] || topExtent[0] >= globalMax)) showMax = false
+        if (bottomExtent && (bottomExtent[0] === bottomExtent[1] || bottomExtent[1] <= globalMin)) showMin = false
     }
 
     let maxLabel = labelFormatter(globalMax) + (config.maxMinLabels ? config.maxMinLabels[1] : '')

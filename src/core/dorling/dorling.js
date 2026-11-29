@@ -103,7 +103,8 @@ export function runDorlingSimulation(layerOrMap, radiusAccessor, padding = 0) {
             targetLayer.dorlingWorker_ = worker
             // the symbols only move once the worker is done: say that something is going on
             const wrapper = map.isInset ? null : getWrapper(map)
-            showSpinner(wrapper, 'Arranging symbols…', OVERLAY_ID)
+            const progressText = settings.progressText || ((percent) => `Arranging symbols… ${percent}%`)
+            showSpinner(wrapper, progressText(0), OVERLAY_ID)
             targetLayer.dorlingWrapper_ = wrapper
             const finish = () => {
                 hideSpinner(wrapper, OVERLAY_ID)
@@ -121,7 +122,7 @@ export function runDorlingSimulation(layerOrMap, radiusAccessor, padding = 0) {
                 if (targetLayer.dorlingWorker_ !== worker) return // superseded by a newer simulation
                 const { type, nodes: finalNodes, progress, total } = e.data
                 if (type === 'progress') {
-                    showSpinner(wrapper, `Arranging symbols… ${Math.round((100 * progress) / total)}%`, OVERLAY_ID)
+                    showSpinner(wrapper, progressText(Math.round((100 * progress) / total)), OVERLAY_ID)
                     updateDorlingProgress(progress / total, targetLayer)
                     return
                 }

@@ -112,7 +112,7 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
         iterations: 1,
         padding: 0,
         onProgress: undefined,
-        worker: false, // use a web worker for (non-animated) dorling cartograms to not block the main thread
+        worker: true, // use a web worker for (non-animated) dorling cartograms to not block the main thread
         workerD3URL: undefined,
     }
 
