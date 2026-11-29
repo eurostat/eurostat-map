@@ -5,7 +5,7 @@ import { buildSingleLayerMap } from '../../core/stat-map'
 import { registerLayerType } from '../../core/layer-registry'
 import * as TrivariateLegend from '../../legend/choropleth/legend-choropleth-trivariate'
 import { getRegionsSelector, executeForAllInsets, getTextColorForBackground, spaceAsThousandSeparator } from '../../core/utils'
-import { tricolore, tricoloreSextant, CompositionUtils } from '../../lib/tricolore/src'
+import { ColorMapping, tricoloreSextant, CompositionUtils } from '../../lib/tricolore/src'
 import { parseVennValue, vennMask, vennPalette } from './venn-utils'
 //types
 /** @typedef {import('../../types/core/MapInstance').MapInstance} MapInstance */
@@ -41,6 +41,9 @@ export const decorateTrivariateChoroplethLayer = function (out, config) {
         spread: 0.8,
         breaks: 5,
         meanCentering: true,
+        // chosen colours for the three corners (in the order of ternaryCodes), instead of the tricolore hues
+        colors: null,
+        neutralColor: '#dddddd',
         sextant: false,
         sextantColors: ['#FFFF00', '#B3DCC3', '#01A0C6', '#B8B3D8', '#F11D8C', '#FFB3B3'],
     }
@@ -219,20 +222,24 @@ export const decorateTrivariateChoroplethLayer = function (out, config) {
     function classifyTernary(filtered) {
         out._ternaryCenter_ = out.ternarySettings_.meanCentering && out._ternaryData_.length > 0 ? CompositionUtils.centre(out._ternaryData_) : [1 / 3, 1 / 3, 1 / 3]
 
+        const corners = out.ternarySettings_.colors
+
         const colors = out.ternarySettings_.sextant
             ? tricoloreSextant(out._ternaryData_, {
                   center: out._ternaryCenter_,
                   values: out.ternarySettings_.sextantColors,
               })
-            : tricolore(out._ternaryData_, {
-                  center: out._ternaryCenter_,
-                  breaks: out.ternarySettings_.breaks,
-                  hue: out.ternarySettings_.hue,
-                  chroma: out.ternarySettings_.chroma,
-                  lightness: out.ternarySettings_.lightness,
-                  contrast: out.ternarySettings_.contrast,
-                  spread: out.ternarySettings_.spread,
-              })
+            : ColorMapping.colorMapTricolore(
+                  out._ternaryData_,
+                  out._ternaryCenter_,
+                  out.ternarySettings_.breaks,
+                  out.ternarySettings_.hue,
+                  out.ternarySettings_.chroma,
+                  out.ternarySettings_.lightness,
+                  out.ternarySettings_.contrast,
+                  out.ternarySettings_.spread,
+                  corners ? { colors: corners, neutral: out.ternarySettings_.neutralColor } : undefined
+              ).map((result) => result.rgb)
 
         filtered.forEach((d, i) => {
             const color = colors[i]

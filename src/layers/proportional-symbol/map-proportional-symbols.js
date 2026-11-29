@@ -88,6 +88,7 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
     layer.psRingWidth_ = 3
     layer.psRingColor_ = '#d95f02'
     layer.psRingTrackColor_ = '#00000026'
+    layer.psHoverRing_ = false
     layer.psClasses_ = 5
     layer.psColors_ = ['#b7b9fc', '#898fec', '#5d68ce', '#3145a7', '#00237d']
     layer.psColorFun_ = interpolateOrRd
@@ -138,6 +139,7 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
             ringColor: layer.psRingColor_,
             ringTrackColor: layer.psRingTrackColor_,
             sizeScale: layer.psSizeScale_,
+            hoverRing: layer.psHoverRing_,
             minSize: layer.psMinSize_,
             maxSize: layer.psMaxSize_,
             classes: layer.psClasses_,
@@ -175,6 +177,7 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
         if (v.ringColor !== undefined) layer.psRingColor_ = v.ringColor
         if (v.ringTrackColor !== undefined) layer.psRingTrackColor_ = v.ringTrackColor
         if (v.sizeScale !== undefined) layer.psSizeScale_ = v.sizeScale
+        if (v.hoverRing !== undefined) layer.psHoverRing_ = v.hoverRing
         if (v.minSize !== undefined) layer.psMinSize_ = v.minSize
         if (v.maxSize !== undefined) layer.psMaxSize_ = v.maxSize
         if (v.classes !== undefined) layer.psClasses_ = v.classes
@@ -225,6 +228,7 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
         'dorling_',
         'psSpikeWidth_',
         'psArrowSettings_',
+        'psHoverRing_',
         'psCodeLabels_',
         'psBrightenFactor_',
         'categoryFillStyle_',

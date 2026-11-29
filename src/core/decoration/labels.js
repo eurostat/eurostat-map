@@ -7,6 +7,8 @@ import { DEFAULTLABELS, DEFAULTSTATLABELPOSITIONS } from './default-labels'
 
 export { DEFAULTLABELS }
 
+const MARKER_RADIUS = 2.5
+
 // handles all map labels e.g. stat values, or labels specified in map.labels({labels:[text:'myLabel', x:123, y: 123]})
 
 /** Minimum font size (px) for labels inside proportional symbols.
@@ -69,7 +71,9 @@ export const addLabelsToMap = function (map, zg) {
                 .attr('class', (d) => 'em-label-halo em-label-halo-' + d.class)
                 .attr('x', (d) => (d.rotate ? 0 : map._projection([d.x, d.y])[0]))
                 .attr('y', (d) => (d.rotate ? 0 : map._projection([d.x, d.y])[1]))
-                .attr('dy', -7)
+                .attr('dx', (d) => d.dx ?? null)
+                .attr('dy', (d) => d.dy ?? -7)
+                .style('text-anchor', (d) => d.anchor ?? null)
                 .attr('transform', (d) => {
                     if (d.rotate) {
                         const [x, y] = map._projection([d.x, d.y])
@@ -105,8 +109,17 @@ export const addLabelsToMap = function (map, zg) {
             .attr('class', (d) => 'em-label em-label-' + d.class)
             .attr('x', 0)
             .attr('y', 0)
-            .attr('dy', -7)
+            .attr('dx', (d) => d.dx ?? null)
+            .attr('dy', (d) => d.dy ?? -7)
+            .style('text-anchor', (d) => d.anchor ?? null)
             .text((d) => d.text)
+
+        // a dot on the location the label names
+        labelItems
+            .filter((d) => d.marker)
+            .insert('circle', 'text')
+            .attr('class', (d) => 'em-label-marker em-label-marker-' + d.class)
+            .attr('r', MARKER_RADIUS)
 
         // Each geographic label class (country names/codes/seas) has its own independent colour
         // field - statLabelTextColor is for statistical value labels only (see its name), and

@@ -501,7 +501,7 @@ Please be aware that by using this method you will essentially be turning the ma
 
 | Method                                      | Type             | Default value                                                      | Description                                                                                                                                                                                                                |
 | ------------------------------------------- | ---------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| _map_.**psSettings**([*value*])             | object           | Varies by setting | Grouped proportional-symbol settings, including `ringWidth`, `ringColor`, and `ringTrackColor` for percentage rings, and `positiveFill` and `negativeFill` for [negative values](#negative-values). |
+| _map_.**psSettings**([*value*])             | object           | Varies by setting | Grouped proportional-symbol settings, including `ringWidth`, `ringColor`, and `ringTrackColor` for percentage rings, and `positiveFill` and `negativeFill` for [negative values](#negative-values). `hoverRing: true` circles the symbol under the pointer. |
 | _map_.**psShape**([*value*])                | string           | _circle_                                                           | The shape of the symbol. Accepted values: circle, spike, bar, square, star, cross, diamond, triangle, wye, arrow or custom                                                                                                        |
 | _map_.**psCustomShape**([*value*])          | Object           | null                                                               | A custom symbol to be used with d3.symbol when psShape is set to "custom". See http://using-d3js.com/05_10_symbols.html#h_66iIQ5sJIT                                                                                       |
 | _map_.**psCustomSVG**([*value*])            | Template Literal | null                                                               | Use this method for defining a custom SVG, which will be used as the proportional symbol. E.g. map.psSettings({ customSVG: `<svg width="100" height="100"><rect width="100" height="100" /></svg>` }).                     |
@@ -627,7 +627,7 @@ When `customData` is supplied, `eurostatDatasetCode` and `categoryParameter` are
 
 | Method                                    | Type    | Default value | Description                                                                                                                                                                                                                                  |
 | ----------------------------------------- | ------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| _map_.**compositionSettings**([*value*])  | object  | _auto_        | Composition-level settings for chart symbols: `type`, `radarValueMode` (`share` or `absolute`), `minSize`, `maxSize`, `strokeFill`, `strokeWidth`, `hoverOutline` (default `true`; turn it off to keep hovering quick on maps with thousands of symbols), `stripesOrientation`, `offsetAngle`, `agePyramidHeightFactor`, `otherColor`, `otherText`. `type` is one of `pie` (default), `ring`, `flag`, `segment`, `radar`, `agepyramid`, `halftone` or `stripedCircle` (see below). |
+| _map_.**compositionSettings**([*value*])  | object  | _auto_        | Composition-level settings for chart symbols: `type`, `radarValueMode` (`share` or `absolute`), `minSize`, `maxSize`, `strokeFill`, `strokeWidth`, `hoverOutline` (default `true`; turn it off to keep hovering quick on maps with thousands of symbols), `hoverRing` (default `false`; circle the symbol under the pointer, which stays quick with thousands of symbols), `stripesOrientation`, `offsetAngle`, `agePyramidHeightFactor`, `otherColor`, `otherText`. `type` is one of `pie` (default), `ring`, `flag`, `segment`, `radar`, `agepyramid`, `halftone` or `stripedCircle` (see below). |
 | _map_.**pieSettings**([*value*])          | object  | _auto_        | Pie-specific settings. Currently supports `innerRadius` to render donut charts.                                                                                                                                                              |
 | _map_.**catColors**([*value*])            | object  | _auto_        | The colors of the slices, indexed by category code. If not specified, different colors are proposed.                                                                                                                                         |
 | _map_.**catLabels**([*value*])            | object  | _auto_        | The colors of the slices, indexed by category code.                                                                                                                                                                                          |
@@ -902,7 +902,13 @@ When `sextant: true` is enabled, `hue`, `chroma`, `lightness`, `contrast`, `spre
 | _map_.**noDataFillStyle**([*value*]) | string   | _"#ccc"_                       | Fill style for regions with missing trivariate data. |
 | _map_.**ternarySettings**([*value*]) | object   | _see defaults in example/code_ | Ternary colour settings object.                      |
 
-`ternarySettings` keys: `sextant`, `sextantColors`, `hue`, `chroma`, `lightness`, `contrast`, `spread`, `breaks`, `meanCentering`.
+`ternarySettings` keys: `sextant`, `sextantColors`, `hue`, `chroma`, `lightness`, `contrast`, `spread`, `breaks`, `meanCentering`, `colors`, `neutralColor`.
+
+Set `colors` to give each corner of the triangle a colour of your own (in the order of `ternaryCodes`), for example the colours of three political parties. A composition dominated by one variable takes exactly its colour, mixtures blend the colours, and compositions close to the centre fade to `neutralColor` (default `#dddddd`). `hue`, `chroma`, `lightness` and `contrast` are then ignored.
+
+```javascript
+.ternarySettings({ colors: ['#e30613', '#63be21', '#1d84ce'], breaks: 5 })
+```
 
 By default, trivariate maps read datasets from `ternaryCodes` (`['v1','v2','v3']`). You can also bind them through:
 
@@ -1489,6 +1495,8 @@ const { cells, outlines, centers } = eurostatmap.cellCartogram(
 )
 ```
 
+With `gap`, a strip that wide is left empty between the cells of different regions, so that neighbouring groups stay easy to tell apart.
+
 `cells` are polygon features with the properties `id` (`region-index`), `region` and `index`; `outlines` is a line feature with the borders between regions; `centers` gives the middle of each region's cells, for labels. Use `shape: 'square'` and a count of 1 for a tile map.
 
 #### Dorling Cartograms
@@ -1581,6 +1589,12 @@ map = eurostatmap.map('choropleth')
             }
         }
     })
+```
+
+A label can be placed beside its point rather than on it, with a dot on the point. It keeps that distance when the map is zoomed.
+
+```javascript
+map.labels({ labels: [{ text: 'Madrid', x: 560, y: 380, dx: 4, dy: -3, anchor: 'start', marker: true }] })
 ```
 
 You can use the 'class' attribute to customise the labels accordingly (e.g. class: 'ocean' can be styled with .em-label-ocean).
@@ -1944,6 +1958,7 @@ In addition to [the default legend parameters](#map-legend), trivariate chorople
 | **minorSubdivisions**       | number                     | _5_                                            | Number of minor grid subdivisions between major grid lines.            |
 | **colorTarget**             | 'triangles' or 'points'    | _'points'_                                     | Whether colour is applied to the triangles or to the data points.      |
 | **showData**                | boolean                    | _true_                                         | Render the data points.                                                |
+| **triangleTooltipFunction** | Function or false          | _built in_                                     | With `colorTarget: 'triangles'`, the tooltip of a colour of the triangle: `(info, map) => html`, where `info` has `color`, `ids`, `count`, `shares` (average composition of those regions), `average` (the centre) and `labels`. By default it counts the regions and compares their composition with the centre. `false` for no tooltip. |
 
 #### Venn legends
 

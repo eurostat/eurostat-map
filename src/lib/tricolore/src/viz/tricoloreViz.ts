@@ -1,4 +1,4 @@
-import { TernaryPoint, TricoloreResult, VisualizationOptions } from '../types'
+import { TernaryPoint, TricoloreResult, VisualizationOptions, CornerColors } from '../types'
 import { TernaryGeometry } from '../core/ternaryGeometry'
 import { ColorMapping } from '../core/colorMapping'
 import { CompositionUtils } from '../core/compositionUtils'
@@ -112,7 +112,7 @@ export class TricoloreViz {
         if (!this.ctx) return
 
         // Draw the colored triangle on canvas
-        this.drawContinuousTriangle(size, center, hue, chroma, lightness, contrast, spread)
+        this.drawContinuousTriangle(size, center, hue, chroma, lightness, contrast, spread, options.corners)
 
         // Position canvas
         this.triangle.append('image').attr('x', 0).attr('y', 0).attr('width', size).attr('height', size).attr('href', this.canvas.toDataURL())
@@ -133,9 +133,10 @@ export class TricoloreViz {
         )
 
         // Add data points if requested
-        if (showData && data.length > 0) {
+        // the centre point and its lines are drawn with the data points, with or without them
+        if (showCenter || (showData && data.length > 0)) {
             const colorTarget = options.colorTarget ?? 'triangles'
-            this.addDataPoints(data, size, options.dataPointHandlers, showCenter, center, undefined, colorTarget)
+            this.addDataPoints(showData ? data : [], size, options.dataPointHandlers, showCenter, center, undefined, colorTarget)
         }
 
         if (showCenter) {
@@ -191,7 +192,7 @@ export class TricoloreViz {
 
         // Calculate colors for each centroid
         const centroidPoints = centroids.map((c) => [c.p1, c.p2, c.p3] as TernaryPoint)
-        const colors = ColorMapping.colorMapTricolore(centroidPoints, center, breaks, hue, chroma, lightness, contrast, spread)
+        const colors = ColorMapping.colorMapTricolore(centroidPoints, center, breaks, hue, chroma, lightness, contrast, spread, options.corners)
 
         // Group vertices by triangle id
         const triangleGroups = group(vertices, (d: any) => d.id)
@@ -225,6 +226,9 @@ export class TricoloreViz {
             if (handlers?.mouseover) {
                 poly.on('mouseover', (e) => handlers.mouseover!(e, color))
             }
+            if (handlers?.mousemove) {
+                poly.on('mousemove', (e) => handlers.mousemove!(e))
+            }
             if (handlers?.mouseout) {
                 poly.on('mouseout', (e) => handlers.mouseout!(e))
             }
@@ -246,11 +250,11 @@ export class TricoloreViz {
         )
 
         // Add data points if requested
-        if (showData && data.length > 0) {
+        if (showCenter || (showData && data.length > 0)) {
             const pointColors =
-                colorTarget === 'points' ? ColorMapping.colorMapTricolore(data, center, breaks, hue, chroma, lightness, contrast, spread) : undefined
+                colorTarget === 'points' ? ColorMapping.colorMapTricolore(data, center, breaks, hue, chroma, lightness, contrast, spread, options.corners) : undefined
             this.addDataPoints(
-                data,
+                showData ? data : [],
                 size,
                 options.dataPointHandlers,
                 showCenter,
@@ -342,6 +346,9 @@ export class TricoloreViz {
             if (handlers?.mouseover) {
                 poly.on('mouseover', (e) => handlers.mouseover!(e, values[colorIndex]))
             }
+            if (handlers?.mousemove) {
+                poly.on('mousemove', (e) => handlers.mousemove!(e))
+            }
             if (handlers?.mouseout) {
                 poly.on('mouseout', (e) => handlers.mouseout!(e))
             }
@@ -363,9 +370,10 @@ export class TricoloreViz {
         )
 
         // Add data points if requested
-        if (showData && data.length > 0) {
+        // the centre point and its lines are drawn with the data points, with or without them
+        if (showCenter || (showData && data.length > 0)) {
             const colorTarget = options.colorTarget ?? 'triangles'
-            this.addDataPoints(data, size, options.dataPointHandlers, showCenter, center, undefined, colorTarget)
+            this.addDataPoints(showData ? data : [], size, options.dataPointHandlers, showCenter, center, undefined, colorTarget)
         }
 
         if (showCenter) {
@@ -388,7 +396,8 @@ export class TricoloreViz {
         chroma: number,
         lightness: number,
         contrast: number,
-        spread: number
+        spread: number,
+        corners?: CornerColors
     ): void {
         if (!this.ctx) return
 
@@ -406,7 +415,7 @@ export class TricoloreViz {
                 }
 
                 // Calculate color for this point
-                const color = ColorMapping.colorMapTricolore([[p1, p2, p3]], center, 100, hue, chroma, lightness, contrast, spread)[0]
+                const color = ColorMapping.colorMapTricolore([[p1, p2, p3]], center, 100, hue, chroma, lightness, contrast, spread, corners)[0]
 
                 // Parse the hex color
                 const r = parseInt(color.rgb!.slice(1, 3), 16)

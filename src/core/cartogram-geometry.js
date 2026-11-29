@@ -120,6 +120,48 @@ const LATTICES = {
 }
 
 /**
+ * Moves the corners of cells which lie on the edge of their group towards the inside of the group, so that the edge
+ * runs half a gap away from where it was. Cells of one region meeting at a corner move it alike and stay joined.
+ *
+ * @returns {(point: number[], cell: object) => number[]}
+ */
+function insetCorners(cells, ringOf, centerOf, cellsPerCorner, gap) {
+    const key = (point) => `${Math.round(point[0] * 100)},${Math.round(point[1] * 100)}`
+    const around = new Map() // corner -> the cells which meet there
+    for (const cell of cells) {
+        for (const point of ringOf(cell)) {
+            const k = key(point)
+            if (!around.has(k)) around.set(k, [])
+            around.get(k).push(cell)
+        }
+    }
+    // the sum of the unit vectors from a corner to the centres of cells: it points into the group they form
+    const inward = (point, group) =>
+        group.reduce(
+            ([x, y], cell) => {
+                const [cx, cy] = centerOf(cell)
+                const length = Math.hypot(cx - point[0], cy - point[1])
+                return [x + (cx - point[0]) / length, y + (cy - point[1]) / length]
+            },
+            [0, 0]
+        )
+    return (point, cell) => {
+        let group = around.get(key(point)).filter((c) => c.region === cell.region)
+        if (group.length === cellsPerCorner) return point // inside the group
+        let [x, y] = inward(point, group)
+        if (Math.hypot(x, y) < 0.01) {
+            // two cells touching at this corner only
+            group = [cell]
+            ;[x, y] = inward(point, group)
+        }
+        const angle = (group.length * 2 * Math.PI) / cellsPerCorner
+        const distance = gap / 2 / Math.sin(angle / 2)
+        const length = Math.hypot(x, y)
+        return [point[0] + (distance * x) / length, point[1] + (distance * y) / length]
+    }
+}
+
+/**
  * Cell cartogram: every region becomes a group of equal cells, as many as its count, grown around its position without
  * overlapping the others. Regions with the most cells are placed first.
  *
@@ -128,11 +170,13 @@ const LATTICES = {
  * @param {number} options.size width of a cell
  * @param {'hexagon'|'square'} [options.shape='hexagon']
  * @param {[[number, number], [number, number]]} [options.extent] area the cells have to stay in
+ * @param {number} [options.gap=0] width of the empty strip left between the cells of different regions, so that
+ * neighbouring regions stay easy to tell apart
  * @returns {{cells: object[], outlines: object, centers: Map<string, [number, number]>}} cells: polygon features with
  * properties { id: `${region id}-${n}`, region, index }; outlines: the borders between regions; centers: the middle of
  * each region's cells
  */
-export function cellCartogram(regions, { size, shape = 'hexagon', extent } = {}) {
+export function cellCartogram(regions, { size, shape = 'hexagon', extent, gap = 0 } = {}) {
     const lattice = LATTICES[shape]
     if (!lattice || !(size > 0)) throw new Error("cellCartogram needs a positive size and a shape of 'hexagon' or 'square'")
     const center = (column, row) => [column * lattice.columnStep(size) + lattice.shift(size, row), row * lattice.rowStep(size)]
@@ -192,10 +236,15 @@ export function cellCartogram(regions, { size, shape = 'hexagon', extent } = {})
     }
 
     const corners = lattice.corners(size)
-    const borders = []
-    const cells = placed.map(({ column, row, region, index }) => {
+    const ringOf = ({ column, row }) => {
         const [x, y] = center(column, row)
-        const ring = corners.map(([dx, dy]) => [x + dx, y + dy])
+        return corners.map(([dx, dy]) => [x + dx, y + dy])
+    }
+    const inset = gap > 0 ? insetCorners(placed, ringOf, (c) => center(c.column, c.row), corners.length === 6 ? 3 : 4, gap) : (point) => point
+    const borders = []
+    const cells = placed.map((cell) => {
+        const { column, row, region, index } = cell
+        const ring = ringOf(cell).map((point) => inset(point, cell))
         lattice.neighbours(column, row).forEach(([c, r], k) => {
             if (taken.get(c + ',' + r) !== region) borders.push([ring[k], ring[(k + 1) % ring.length]])
         })

@@ -21,6 +21,19 @@
     z-index: 99999999;
     box-sizing: border-box;
 }
+/* the ring around a hovered symbol (symbol-ring.js) */
+.em-symbol-ring {
+    position: absolute;
+    box-sizing: border-box;
+    border: 2px solid #000000;
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 2px #ffffff,
+        inset 0 0 0 1px #ffffff;
+    pointer-events: none;
+    will-change: transform;
+    z-index: 99999998;
+}
 /* breaking anywhere lets a table squeeze its columns until headings and figures split in two */
 .em-tooltip table {
     overflow-wrap: break-word;

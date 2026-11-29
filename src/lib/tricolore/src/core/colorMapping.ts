@@ -1,5 +1,6 @@
-import { TernaryPoint, TricoloreResult, SextantResult, RGBColor } from '../types';
+import { TernaryPoint, TricoloreResult, SextantResult, RGBColor, CornerColors } from '../types';
 import { CompositionUtils } from './compositionUtils';
+import { lab, rgb as toRgb } from 'd3-color';
 import { TernaryGeometry } from './ternaryGeometry';
 
 /**
@@ -28,13 +29,17 @@ export class ColorMapping {
     chroma: number = 140,
     lightness: number = 80,
     contrast: number = 0.4,
-    spread: number = 1
+    spread: number = 1,
+    corners?: CornerColors
   ): TricoloreResult[] {
     // Copy input and ensure compositions are closed
     const P_notrans = CompositionUtils.close([...P]);
 
     // Close compositions (i.e. ensure they sum to 1)
     let closed = CompositionUtils.close([...P]);
+
+    // the corner triangles of a discrete scale take exactly the chosen corner colours
+    const cornerShare = 1 - 2 / (3 * breaks);
 
     // Discretize if breaks < 100 and breaks is finite
     // (i.e. use breaks = Infinity for continuous scale)
@@ -67,6 +72,19 @@ export class ColorMapping {
           l: null,
           rgb: null,
         } as TricoloreResult;
+      }
+
+      if (corners) {
+        const corner = Number.isFinite(breaks) && breaks > 1 && breaks < 100 ? closed[i]!.findIndex((v) => v > cornerShare - 1e-6) : -1;
+        return {
+          p1: P_notrans[i]![0],
+          p2: P_notrans[i]![1],
+          p3: P_notrans[i]![2],
+          h: null,
+          c: null,
+          l: null,
+          rgb: corner < 0 ? this.cornerMix(p, corners) : toRgb(corners.colors[corner]).formatHex(),
+        };
       }
 
       // Scale proportions by maximum chroma
@@ -110,6 +128,31 @@ export class ColorMapping {
         rgb,
       };
     });
+  }
+
+  /**
+   * A colour between three chosen ones. The parts above a third decide which of them are mixed, so that a
+   * composition dominated by one part takes its hue; the distance from the even composition decides how far the mix
+   * stands out from the neutral colour.
+   *
+   * @param p - Composition, already centred and scaled
+   * @param corners - The three corner colours and the neutral colour
+   * @returns Hex RGB string
+   */
+  static cornerMix(p: TernaryPoint, { colors, neutral = '#dddddd' }: CornerColors): RGBColor {
+    const excess = p.map((v) => Math.max(0, v - 1 / 3));
+    const total = excess[0] + excess[1] + excess[2];
+    const base = lab(neutral);
+    if (!(total > 1e-9)) return base.formatHex();
+    const distance = Math.hypot(p[0] - 1 / 3, p[1] - 1 / 3, p[2] - 1 / 3);
+    // a single part is 0.82 away from the even composition
+    const strength = Math.min(1, distance / 0.75) ** 0.6;
+    const parts = colors.map((c) => lab(toRgb(c)));
+    const channel = (key: 'l' | 'a' | 'b') => {
+      const hue = parts.reduce((sum, c, j) => sum + (c[key] * excess[j]) / total, 0);
+      return base[key] + (hue - base[key]) * strength;
+    };
+    return lab(channel('l'), channel('a'), channel('b')).formatHex();
   }
 
   /**

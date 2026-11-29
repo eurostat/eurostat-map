@@ -343,6 +343,15 @@ const scaleLabelTexts = function (transform, map) {
         updates.push({ element: this, targetFontSize: originalFontSize / zoomFactor })
     })
 
+    // a label placed beside its point, and the dot on that point, keep their size and distance on screen
+    elements.each(function (d) {
+        if (!d || !(d.marker || d.dx !== undefined || d.dy !== undefined)) return
+        if (this.tagName === 'text') {
+            this.setAttribute('dx', (d.dx ?? 0) / zoomFactor)
+            this.setAttribute('dy', (d.dy ?? -7) / zoomFactor)
+        } else if (this.tagName === 'circle') this.setAttribute('r', 2.5 / zoomFactor)
+    })
+
     // Apply all style changes at once
     updates.forEach(({ element, targetFontSize }) => {
         element.style.setProperty('font-size', `${targetFontSize}px`, 'important')

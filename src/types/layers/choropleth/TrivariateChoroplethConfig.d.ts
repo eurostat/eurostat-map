@@ -23,6 +23,10 @@ export interface TrivariateTernarySettings {
     breaks?: number
     /** Mean centering. */
     meanCentering?: boolean
+    /** Chosen colours for the three corners, in the order of ternaryCodes, instead of the tricolore hues. */
+    colors?: [string, string, string] | null
+    /** The colour of the centre when `colors` is set. @default '#dddddd' */
+    neutralColor?: string
 }
 
 /**

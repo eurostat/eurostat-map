@@ -13,6 +13,8 @@ export interface CellCartogramOptions {
     shape?: 'hexagon' | 'square'
     /** Area the cells have to stay in: [[minX, minY], [maxX, maxY]]. */
     extent?: [[number, number], [number, number]]
+    /** Width of the empty strip between the cells of different regions. @default 0 */
+    gap?: number
 }
 
 export interface CellCartogramResult {

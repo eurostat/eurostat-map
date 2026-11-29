@@ -18,6 +18,14 @@
     opacity: 0.9;
 }
 
+/* the dot of a label with `marker` */
+.em-label-marker {
+    fill: #222222;
+    stroke: #ffffff;
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+}
 .em-label-halo,
 .em-flow-label-halo,
 .em-label-shadow,

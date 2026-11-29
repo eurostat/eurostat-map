@@ -1,6 +1,7 @@
 import { getRegionsSelector } from '../../core/utils'
 import { getSizeStatData } from './map-proportional-symbols'
 import { select } from 'd3-selection'
+import { showSymbolRing, hideSymbolRing } from '../../core/symbol-ring'
 
 export function addMouseEvents(map, layer) {
     // Clear any existing event handlers first to prevent duplicates during rebuilds
@@ -79,6 +80,7 @@ const addMouseEventsToSymbols = function (map, layer) {
             const sel = select(this.childNodes[0])
             sel.attr('fill___', sel.style('fill'))
             sel.style('fill', map.hoverColor_)
+            if (layer.psHoverRing_) showSymbolRing(this.childNodes[0])
             if (tooltipHost) tooltipHost.mouseover(layer.tooltip_.textFunction(rg, layer))
             if (map.onRegionMouseOver_) map.onRegionMouseOver_(e, rg, this, map)
         })
@@ -87,6 +89,7 @@ const addMouseEventsToSymbols = function (map, layer) {
             if (map.onRegionMouseMove_) map.onRegionMouseMove_(e, rg, this, map)
         })
         .on('mouseout', function (e, rg) {
+            if (layer.psHoverRing_) hideSymbolRing()
             const sel = select(this.childNodes[0])
             let newFill = sel.attr('fill___')
             if (newFill) {

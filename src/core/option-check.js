@@ -31,6 +31,7 @@ export const LEGEND_OPTIONS = [
     'cellNb',
     'cellPadding',
     'centerAnnotationOffsets',
+    'triangleTooltipFunction',
     'centerLabel',
     'color',
     'colorLegend',

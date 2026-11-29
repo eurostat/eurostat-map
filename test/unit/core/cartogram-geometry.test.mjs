@@ -56,3 +56,29 @@ test('cells stay within the extent, and a full extent is reported', () => {
     }
     assert.throws(() => cellCartogram([{ id: 'a', x: 0, y: 0, count: 99 }], { size: 10, shape: 'square', extent }), /not enough room/)
 })
+
+for (const shape of ['hexagon', 'square']) {
+    test(`a gap separates the ${shape} cells of different regions, and keeps those of one region joined`, () => {
+        const regions = [
+            { id: 'a', x: 0, y: 0, count: 12 },
+            { id: 'b', x: 20, y: 0, count: 9 },
+            { id: 'c', x: 0, y: 20, count: 1 },
+        ]
+        const corners = (cell) => cell.geometry.coordinates[0].slice(0, -1)
+        const distinct = (cells) => new Set(cells.flatMap((c) => corners(c).map((p) => p.map((v) => v.toFixed(3)).join()))).size
+        const plain = cellCartogram(regions, { size: 10, shape })
+        const spaced = cellCartogram(regions, { size: 10, shape, gap: 2 })
+        for (const { id } of regions) {
+            const own = (result) => result.cells.filter((c) => c.properties.region === id)
+            assert.equal(distinct(own(spaced)), distinct(own(plain)))
+        }
+        for (const one of spaced.cells) {
+            for (const other of spaced.cells) {
+                if (one.properties.region === other.properties.region) continue
+                for (const [x, y] of corners(one)) {
+                    for (const [u, v] of corners(other)) assert.ok(Math.hypot(x - u, y - v) > 1.99)
+                }
+            }
+        }
+    })
+}

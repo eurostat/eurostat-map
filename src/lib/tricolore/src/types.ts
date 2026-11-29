@@ -86,8 +86,12 @@ export interface VisualizationOptions extends TricoloreOptions {
 
     dataPointHandlers?: DataPointHandlers
 
+    /** Chosen colours for the three corners, instead of the hues of the tricolore scheme */
+    corners?: CornerColors
+
     triangleHandlers?: {
         mouseover?: (e: MouseEvent, color: string) => void
+        mousemove?: (e: MouseEvent) => void
         mouseout?: (e: MouseEvent) => void
     }
 
@@ -143,4 +147,10 @@ export interface TernaryVertex {
     p1: number
     p2: number
     p3: number
+}
+
+/** The colour of each corner of the triangle, and of its centre */
+export interface CornerColors {
+    colors: [string, string, string]
+    neutral?: string
 }

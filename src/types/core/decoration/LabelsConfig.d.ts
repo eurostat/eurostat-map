@@ -9,6 +9,14 @@ export interface Label {
     /** Font size in pixels. @deprecated Use CSS classes instead. */
     size?: number
     rotate?: number | null
+    /** Horizontal offset of the text from its point, in pixels. @default 0 */
+    dx?: number
+    /** Vertical offset of the text from its point, in pixels. @default -7 */
+    dy?: number
+    /** Which part of the text sits at that position (CSS text-anchor). */
+    anchor?: 'start' | 'middle' | 'end'
+    /** Draw a dot on the point. @default false */
+    marker?: boolean
     letterSpacing?: number
     /** Country code, when this label represents a country. */
     cc?: string

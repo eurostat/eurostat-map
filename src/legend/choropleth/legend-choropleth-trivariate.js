@@ -40,6 +40,8 @@ export const legend = function (map, /** @type {TrivariateLegendConfig} */ confi
     out.showData = true
     out.vennRadius = 26
     out.centerAnnotationOffsets = { labelX: 70, labelY: 10, curveX: -20, curveY: -20 }
+    // what is said on hovering a colour of the triangle: (info, map) => html, or false for nothing
+    out.triangleTooltipFunction = describeColourTooltip
 
     Object.assign(out, config)
 
@@ -75,6 +77,11 @@ export const legend = function (map, /** @type {TrivariateLegendConfig} */ confi
     function shortName(name) {
         const short = name.match(/\(([^()]*)\)\s*$/)?.[1] || name
         return short.length > 14 ? short.slice(0, 13).trimEnd() + '…' : short
+    }
+
+    // a single layer has no tooltip of its own: it is the map's
+    function tooltipHost() {
+        return map._tooltip || out.map?._tooltip || map.map?._tooltip
     }
 
     function drawTricoloreLegend() {
@@ -113,6 +120,7 @@ export const legend = function (map, /** @type {TrivariateLegendConfig} */ confi
             contrast: map.ternarySettings_.contrast,
             spread: map.ternarySettings_.spread,
             values: map.ternarySettings_.sextantColors,
+            corners: map.ternarySettings_.colors ? { colors: map.ternarySettings_.colors, neutral: map.ternarySettings_.neutralColor } : undefined,
             labels: axisNames(),
             labelPosition: out.labelPosition,
             showCenter: out.showCenter,
@@ -203,6 +211,14 @@ export const legend = function (map, /** @type {TrivariateLegendConfig} */ confi
                     }
 
                     el.attr('stroke', 'red').attr('stroke-width', 2).raise()
+
+                    if (out.triangleTooltipFunction) {
+                        tooltipHost()?.mouseover(out.triangleTooltipFunction(colourInfo(map, color, axisNames()), map), e)
+                    }
+                },
+
+                mousemove: (e) => {
+                    if (out.colorTarget === 'triangles' && out.triangleTooltipFunction) tooltipHost()?.mousemove(e)
                 },
 
                 mouseout: (e) => {
@@ -212,6 +228,7 @@ export const legend = function (map, /** @type {TrivariateLegendConfig} */ confi
                     el.attr('stroke', null).attr('stroke-width', null).lower()
                     activeLegendElement = null
                     isHighlighting = false
+                    tooltipHost()?.mouseout()
                     scheduleReset(map)
                 },
             },
@@ -234,7 +251,7 @@ export const legend = function (map, /** @type {TrivariateLegendConfig} */ confi
             }
             activeLegendElement = null
             isHighlighting = false
-            map._tooltip?.mouseout()
+            tooltipHost()?.mouseout()
             scheduleReset(map)
         })
     }
@@ -246,28 +263,61 @@ export const legend = function (map, /** @type {TrivariateLegendConfig} */ confi
 // Highlight Logic (Non-destructive)
 // --------------------------------------------------
 
-function highlightRegionsByClass(map, classIndex) {
-    const selector = getLegendRegionsSelector(map)
-    const regions = map.svg_.selectAll(selector).selectAll('[ecl]')
-
-    regions.each(function () {
-        const sel = select(this)
-        const ecl = +sel.attr('ecl')
-        sel.style('opacity', ecl === classIndex ? 1 : 0.15)
+// Only the regions whose opacity changes are touched: restyling thousands of them on every move is slow.
+function setOpacities(map, opacityOf) {
+    const regions = map.svg_?.node()?.querySelectorAll(getLegendRegionsSelector(map) + ' [ecl], ' + getLegendRegionsSelector(map) + '[ecl]')
+    regions?.forEach((region) => {
+        const opacity = String(opacityOf(region))
+        if (region.style.opacity !== opacity) region.style.opacity = opacity
     })
 }
 
+function highlightRegionsByClass(map, classIndex) {
+    setOpacities(map, (region) => (+region.getAttribute('ecl') === classIndex ? 1 : 0.15))
+}
+
 function highlightRegionsByColor(map, color) {
-    const selector = getLegendRegionsSelector(map)
-    const regions = map.svg_.selectAll(selector).selectAll('[ecl]')
-
     const target = normalizeColor(color)
+    setOpacities(map, (region) => (normalizeColor(region.getAttribute('fill___')) === target ? 1 : 0.15))
+}
 
-    regions.each(function () {
-        const sel = select(this)
-        const original = normalizeColor(sel.attr('fill___'))
-        sel.style('opacity', original === target ? 1 : 0.15)
+/**
+ * What the regions of one colour have in common: how many there are and their average composition, beside the
+ * composition the colours are compared with.
+ */
+function colourInfo(map, color, labels) {
+    const target = normalizeColor(color)
+    const ids = []
+    const sum = [0, 0, 0]
+    map._ternaryColorById_?.forEach((own, id) => {
+        if (normalizeColor(own) !== target) return
+        ids.push(id)
+        const values = map._ternaryData_[map._ternaryClassById_.get(id)]
+        const total = values[0] + values[1] + values[2]
+        values.forEach((v, i) => (sum[i] += v / total))
     })
+    return {
+        color,
+        ids,
+        count: ids.length,
+        shares: ids.length ? sum.map((v) => v / ids.length) : null,
+        average: map._ternaryCenter_,
+        labels,
+    }
+}
+
+function describeColourTooltip({ color, count, shares, average, labels }) {
+    const percent = (v) => Math.round(100 * v) + '%'
+    const rows = shares
+        ? labels.map((label, i) => `<tr><td>${label}</td><td>${percent(shares[i])}</td><td>${percent(average[i])}</td></tr>`).join('')
+        : ''
+    return `<div class="em-tooltip-bar"><span style="display:inline-block;width:12px;height:12px;margin-right:6px;background:${color};border:1px solid #ffffff"></span>${count || 'No'} region${count === 1 ? '' : 's'} in this colour</div>
+        <div class="em-tooltip-text">${
+            shares
+                ? `<table class="em-tooltip-table"><thead><tr><th></th><th>Here</th><th>Average</th></tr></thead><tbody>${rows}</tbody></table>
+                   Shares of the three together`
+                : 'No region has this mix'
+        }</div>`
 }
 
 function describeColourCell(map, color) {
@@ -283,9 +333,7 @@ function describeColourCell(map, color) {
 }
 
 function resetRegions(map) {
-    if (!map.svg_) return
-    const selector = getLegendRegionsSelector(map)
-    map.svg_.selectAll(selector).selectAll('[ecl]').style('opacity', 1)
+    setOpacities(map, () => 1)
 }
 
 // --------------------------------------------------
@@ -300,11 +348,20 @@ function getRegionByClassIndex(map, classIndex) {
     return map.Geometries.getRegionFeatures()?.find((f) => f.properties.id === id) || null
 }
 
+// any CSS colour in one form, remembered: a map has few colours and many regions
+const normalized = new Map()
+let colorContext
+
 function normalizeColor(c) {
     if (!c) return null
-    const ctx = document.createElement('canvas').getContext('2d')
-    ctx.fillStyle = c
-    return ctx.fillStyle.toLowerCase()
+    let result = normalized.get(c)
+    if (!result) {
+        colorContext ||= document.createElement('canvas').getContext('2d')
+        colorContext.fillStyle = c
+        result = colorContext.fillStyle.toLowerCase()
+        normalized.set(c, result)
+    }
+    return result
 }
 
 function scheduleReset(map) {

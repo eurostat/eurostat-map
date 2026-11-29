@@ -1,4 +1,5 @@
 import type { LegendConfig } from '../LegendConfig'
+import type { TernaryColourInfo } from '../../core/TernaryColourInfo'
 
 export interface TrivariateLegendConfig extends LegendConfig {
     /** Radius of the Venn diagram circles in SVG pixels. @default 26 */
@@ -31,4 +32,6 @@ export interface TrivariateLegendConfig extends LegendConfig {
     showData?: boolean
     /** Offsets for the center annotation label and curve. */
     centerAnnotationOffsets?: { labelX: number; labelY: number; curveX: number; curveY: number }
+    /** Tooltip of a colour area of the triangle (colorTarget 'triangles'). False for none. */
+    triangleTooltipFunction?: ((info: TernaryColourInfo, map: any) => string) | false
 }

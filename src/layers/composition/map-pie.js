@@ -1,4 +1,5 @@
 import { select } from 'd3-selection'
+import { showSymbolRing, hideSymbolRing } from '../../core/symbol-ring'
 import { arc, pie } from 'd3-shape'
 import { interpolate } from 'd3-interpolate'
 import { buildSingleLayerMap } from '../../core/stat-map'
@@ -54,6 +55,7 @@ export const decoratePieLayer = function (out, config) {
         strokeFill: 'white',
         strokeWidth: 0,
         hoverOutline: true,
+        hoverRing: false,
         radarValueMode: 'share',
         reverseOrder: false,
         stripesOrientation: 0,
@@ -588,6 +590,7 @@ export const decoratePieLayer = function (out, config) {
                             .style('stroke-width', settings.strokeWidth + 1)
                             .style('stroke', 'black')
                     }
+                    if (settings.hoverRing) showSymbolRing(this)
                     if (map._tooltip) map._tooltip.mouseover(out.tooltip_.textFunction(rg, map))
                 })
                 .on('mousemove', function (e, rg) {
@@ -599,6 +602,7 @@ export const decoratePieLayer = function (out, config) {
                     if (settings.hoverOutline !== false) {
                         select(this).style('stroke-width', settings.strokeWidth).style('stroke', settings.strokeFill)
                     }
+                    if (settings.hoverRing) hideSymbolRing()
                     if (map._tooltip) map._tooltip.mouseout()
                 })
         })
