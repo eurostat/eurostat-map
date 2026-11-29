@@ -129,6 +129,9 @@ export const buildInsets = function (out, withCenterPoints, mapType) {
             let drawnInset = inset.buildMapTemplateBase()
             out.insetTemplates_[config.geo] = drawnInset
         }
+
+        // after buildInset(), which gives the config its default size. The 'image' preset has one box for all insets
+        if (presetName !== 'image') drawInsetBox(config)
     }
 
     if (presetName === 'image') {
@@ -137,6 +140,23 @@ export const buildInsets = function (out, withCenterPoints, mapType) {
 
     return out
 }
+/**
+ * Draws the box of an inset behind it, styled like the legend box (.em-inset-box). It cannot be the frame: a frame
+ * without fill or outline casts no shadow. Insets in containers supplied by the page have no wrapper, hence no box.
+ */
+const drawInsetBox = function (config) {
+    const wrapper = select('#em-inset-' + config.svgId)
+    if (wrapper.empty()) return
+    wrapper.select('.em-inset-box').remove()
+    wrapper
+        .insert('rect', ':first-child')
+        .attr('class', 'em-inset-box')
+        .attr('rx', BOX_CORNER_RADIUS)
+        .attr('ry', BOX_CORNER_RADIUS)
+        .attr('width', config.width)
+        .attr('height', config.height)
+}
+
 /** Build template for inset, based on main one */
 const buildInset = function (config, out, withCenterPoints, mapType) {
     //TODO find a better way to do that

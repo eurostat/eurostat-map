@@ -66,7 +66,8 @@ export function drawCircleSizeLegend(out, container, values, sizeScale, title, t
 
     const itemContainer = circleLegend
         .selectAll('g')
-        .data(values.filter((d) => sizeScale(d))) // Filter data before binding
+        // a value far below the data gets a negative radius from a scale whose domain does not start at zero
+        .data(values.filter((d) => sizeScale(d) > 0))
         .join('g')
         .attr('class', 'em-legend-item')
 

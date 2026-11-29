@@ -30,15 +30,18 @@
 .em-insets-image .em-inset-detail-frame {
     stroke: #696969 !important;
 }
-.em-insets .em-frame {
-    /* this will give a frame to inset maps */
+/* the 'image' preset frames its small detail insets */
+.em-insets-image .em-frame {
     stroke: grey;
     stroke-width: 0.3px !important;
 }
-/* inset boxes share the legend's drop shadow (see .em-legend-background in legend/legend.css). The 'image' preset
-   draws one background box for all its insets instead, so the shadow goes on that and not on each inset */
-.em-insets:not(.em-insets-image) .em-frame {
+/* inset boxes look like the legend box (see .em-legend-background in legend/legend.css): white, no outline, the same
+   shadow and opacity. The 'image' preset draws one background box for all its insets instead */
+.em-inset-box {
+    fill: white;
+    opacity: 0.9;
     filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.25));
+    pointer-events: none;
 }
 .em-insets-background {
     filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.25));

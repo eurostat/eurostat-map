@@ -101,6 +101,7 @@ Muted map types keep their scaled-down widths in every mode:
 .em-insets
 .em-inset-title
 .em-inset-subtitle
+.em-inset-box
 ```
 
 To target a class within all insets use:

@@ -308,7 +308,8 @@ export const decoratePieLayer = function (out, config) {
     }
 
     function drawPieSegments(container, data, arcFn, pie_, animated) {
-        const pieData = pie_(data)
+        // an empty slice would still be outlined, as a radius across the pie
+        const pieData = pie_(data.filter((d) => +d.value > 0))
 
         const paths = container
             .selectAll('path')

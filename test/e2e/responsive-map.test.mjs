@@ -132,7 +132,7 @@ test('a responsive map scales down to fit but does not grow beyond its configure
         const inset = page.locator('#test-inset')
         assert.equal((await svg.boundingBox()).width, 600)
         const insetWidth = (await inset.boundingBox()).width
-        assert.ok(insetWidth > 100)
+        assert.ok(Math.abs(insetWidth - 100) < 1, `inset rendered ${insetWidth}px wide, configured 100`)
         assert.equal(await svg.getAttribute('width'), '600')
         await page.setViewportSize({ width: 1100, height: 900 })
         assert.equal((await svg.boundingBox()).width, 600)
