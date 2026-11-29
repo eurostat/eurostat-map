@@ -3,6 +3,11 @@ import { applyComputedStylesToSVG, ensureSvgSize, getDownloadURL } from './utils
 /** The copyright notice of the boundaries the library loads. */
 export const BOUNDARY_ATTRIBUTION = 'Administrative boundaries: \u00A9EuroGeographics \u00A9OpenStreetMap'
 
+/** Removes the on-screen controls (zoom, insets and legend buttons), which do nothing in an image. */
+const removeControls = function (svg) {
+    svg.querySelectorAll('.em-zoom-buttons, .em-button').forEach((node) => node.remove())
+}
+
 /** The notice to write on an exported image of a map, or null for none. */
 const exportAttribution = function (out) {
     if (out.exportAttribution_ === false) return null
@@ -69,6 +74,7 @@ export const exportMapToSVG = function (out, filename) {
     applyComputedStylesToSVG(svgNodeClone)
     //set explicit width / height / viewBox for reliable export
     ensureSvgSize(svgNodeClone)
+    removeControls(svgNodeClone)
     addAttributionLine(svgNodeClone, exportAttribution(out))
 
     // Remove the cloned SVG from the document after applying styles
@@ -146,6 +152,7 @@ export const exportSvgToPNG = async function (svgNode, options = {}) {
     // Inline computed styles and set explicit size/viewBox (must run while clone is in DOM)
     applyComputedStylesToSVG(svgNodeClone)
     ensureSvgSize(svgNodeClone)
+    removeControls(svgNodeClone)
     addAttributionLine(svgNodeClone, options.attribution)
 
     // Insert a background rect as first child if none present
