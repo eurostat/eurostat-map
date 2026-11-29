@@ -14,8 +14,8 @@ export interface TrivariateLegendConfig extends LegendConfig {
     type?: 'continuous' | 'discrete'
     /** Whether to show the center point and guide lines. @default true */
     showCenter?: boolean
-    /** Label for the center annotation. @default 'Average' */
-    centerLabel?: string
+    /** Label for the center annotation; false for the centre point and its lines alone. @default 'Average' */
+    centerLabel?: string | false
     /** Whether to show grid lines. @default false */
     showLines?: boolean
     /** Number of major grid breaks. @default 5 */

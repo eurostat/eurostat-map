@@ -138,7 +138,7 @@
 }
 
 .em-tooltip-text {
-    max-width: 320px;
+    max-width: var(--em-tooltip-max-width, 320px);
     box-sizing: border-box;
     overflow: hidden;
     padding: 0;

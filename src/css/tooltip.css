@@ -21,6 +21,13 @@
     z-index: 99999999;
     box-sizing: border-box;
 }
+/* a region pointed out by zoomToRegion() */
+.em-map path.em-found {
+    stroke: #000000 !important;
+    stroke-width: 3px !important;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
 /* the ring around a hovered symbol (symbol-ring.js) */
 .em-symbol-ring {
     position: absolute;

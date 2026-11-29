@@ -3,6 +3,8 @@ import { select } from 'd3-selection'
 import { taperedPolygonForLink } from '../layers/flow/sankey'
 import { isCompact } from './layout-profile'
 import { hideCollidingLabels } from './decoration/label-layout'
+import { setMapMoving } from './map-motion'
+import { hideSymbolRing } from './symbol-ring'
 
 //types
 /** @typedef {import('../types/core/MapInstance').MapInstance} MapInstance */
@@ -78,7 +80,8 @@ export const defineGeographicZoom = function (map) {
         .translateExtent(translateExtent)
 
         .on('start', (e) => {
-            if (e.sourceEvent && e.sourceEvent.type !== 'wheel') {
+            // (not on very large maps: the cursor is inherited, so the class restyles every element of the map)
+            if (e.sourceEvent && e.sourceEvent.type !== 'wheel' && !hasManyElements(map)) {
                 svg.classed('em-dragging', true)
             }
         })
@@ -94,16 +97,19 @@ export const defineGeographicZoom = function (map) {
 
             map.__lastTransform = t
 
+            // a gesture of the reader, not a click which moves nothing or a view set by code
+            if (e.sourceEvent && (t.k !== previousT.k || t.x !== previousT.x || t.y !== previousT.y)) startMotion(map)
+
             if (t.k !== previousT.k) {
                 if (map.lockPanUntilZoom_) panUnlocked = true
                 zoomHandler(e, previousT, map)
                 zoomGroup.attr('data-zoom', t.k).attr('transform', t)
-                hideCollidingLabels(map) // measures the screen, so it needs the new transform
+                map.__labelsMoved = true
                 previousT = t
             } else if (!map.lockPanUntilZoom_ || panUnlocked) {
                 panHandler(e, map)
                 zoomGroup.attr('transform', t)
-                hideCollidingLabels(map)
+                map.__labelsMoved = true
                 previousT = t
             } else {
                 snappingBack = true
@@ -111,6 +117,13 @@ export const defineGeographicZoom = function (map) {
             }
         })
         .on('end', (e) => {
+            setMapMoving(false)
+            // finding colliding labels measures the screen, which makes the browser lay out the whole map: once the
+            // movement is over rather than at every step of it
+            if (map.__labelsMoved) {
+                map.__labelsMoved = false
+                hideCollidingLabels(map)
+            }
             unfreezeStrokeWidths(map)
             svg.classed('em-dragging', false)
             map.onZoomEnd_?.(e, map)
@@ -131,6 +144,13 @@ export const defineGeographicZoom = function (map) {
     // In the compact layout a single finger scrolls the page (d3-zoom would otherwise claim every touch, trapping
     // the page under the map); a horizontal drag still pans and two fingers pinch or pan the map.
     if (isCompact(map)) svg.style('touch-action', 'pan-y')
+}
+
+/** Puts away what belongs to the place under the pointer, for as long as the map moves. */
+function startMotion(map) {
+    setMapMoving(true)
+    hideSymbolRing()
+    map._tooltip?.mouseout()
 }
 
 export function setMapView(map, pos) {
@@ -398,6 +418,11 @@ const scaleLocations = function (transform, map) {
     zoomGroup.selectAll(`#em-locations-${map.svgId_} .em-loc-label, #em-locations-${map.svgId_} .em-loc-label-halo`).attr('transform', t)
 }
 
+// above this many elements, restyling the whole map is slow enough to be felt
+const MANY_ELEMENTS = 20000
+
+const hasManyElements = (map) => (map.svg_?.node()?.getElementsByTagName('*').length ?? 0) > MANY_ELEMENTS
+
 /**
  * Elements whose stroke width follows the zoom, found once per set of map elements (not on every zoom event: a map has
  * thousands of them, and asking the browser for the computed style of each one is what made zooming laggy).
@@ -465,7 +490,9 @@ const freezeStrokeWidths = function (map) {
 }
 
 const unfreezeStrokeWidths = function (map) {
-    if (!map.__strokesFrozen) return
+    // A very large map stays frozen: it looks the same, and each change of the class or of the variable behind the
+    // widths restyles every element, which takes a noticeable part of a second
+    if (!map.__strokesFrozen || hasManyElements(map)) return
     map.__strokesFrozen = false
     map.svg_.classed('em-zooming', false)
     scaleStrokeWidths(map.__lastTransform ?? zoomIdentity, map, 'plain')

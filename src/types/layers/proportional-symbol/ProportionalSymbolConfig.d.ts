@@ -29,7 +29,7 @@ export interface ProportionalSymbolSettings {
     ringColor?: string
     /** Color of the full ring track. Use 'none' to hide the track. @default '#00000026' */
     ringTrackColor?: string
-    /** Circle the symbol under the pointer. @default false */
+    /** Circle the symbol under the pointer, instead of changing its colour. @default false */
     hoverRing?: boolean
     sizeScale?: 'sqrt' | 'linear'
     minSize?: number

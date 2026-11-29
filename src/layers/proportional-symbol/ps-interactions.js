@@ -78,9 +78,12 @@ const addMouseEventsToSymbols = function (map, layer) {
     symbols
         .on('mouseover', function (e, rg) {
             const sel = select(this.childNodes[0])
-            sel.attr('fill___', sel.style('fill'))
-            sel.style('fill', map.hoverColor_)
+            // the ring points the symbol out without hiding its colour
             if (layer.psHoverRing_) showSymbolRing(this.childNodes[0])
+            else {
+                sel.attr('fill___', sel.style('fill'))
+                sel.style('fill', map.hoverColor_)
+            }
             if (tooltipHost) tooltipHost.mouseover(layer.tooltip_.textFunction(rg, layer))
             if (map.onRegionMouseOver_) map.onRegionMouseOver_(e, rg, this, map)
         })
@@ -89,12 +92,16 @@ const addMouseEventsToSymbols = function (map, layer) {
             if (map.onRegionMouseMove_) map.onRegionMouseMove_(e, rg, this, map)
         })
         .on('mouseout', function (e, rg) {
-            if (layer.psHoverRing_) hideSymbolRing()
-            const sel = select(this.childNodes[0])
-            let newFill = sel.attr('fill___')
-            if (newFill) {
-                sel.style('fill', newFill)
+            if (layer.psHoverRing_) {
+                hideSymbolRing()
                 if (tooltipHost) tooltipHost.mouseout()
+            } else {
+                const sel = select(this.childNodes[0])
+                let newFill = sel.attr('fill___')
+                if (newFill) {
+                    sel.style('fill', newFill)
+                    if (tooltipHost) tooltipHost.mouseout()
+                }
             }
             if (map.onRegionMouseOut_) map.onRegionMouseOut_(e, rg, this, map)
         })

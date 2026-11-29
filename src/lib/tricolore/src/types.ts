@@ -97,7 +97,7 @@ export interface VisualizationOptions extends TricoloreOptions {
 
     colorTarget?: 'triangles' | 'points'
 
-    centerLabel?: string
+    centerLabel?: string | false
 
     centerAnnotationOffsets?: { labelX: number; labelY: number; curveX: number; curveY: number }
 

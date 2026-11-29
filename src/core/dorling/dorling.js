@@ -2,6 +2,7 @@ import { forceSimulation, forceX, forceY, forceCollide } from 'd3-force'
 import { executeForAllInsets } from '../utils'
 import { getCentroidsGroup } from '../geo/centroids'
 import { showSpinner, hideSpinner } from '../decoration/spinner'
+import { positionFollowingLabels } from '../decoration/follow-labels'
 // the code of dorling-worker.js, built separately and embedded as a string (see webpack/dorling-worker.js)
 import dorlingWorkerSource from 'eurostat-map-dorling-worker-source'
 
@@ -93,6 +94,7 @@ export function runDorlingSimulation(layerOrMap, radiusAccessor, padding = 0) {
                     if (i % 10 === 0) tickTransform(containers)
                 }
                 tickTransform(containers)
+                positionFollowingLabels(map)
                 updateDorlingProgress(1, targetLayer)
                 return sim
             }
@@ -132,6 +134,7 @@ export function runDorlingSimulation(layerOrMap, radiusAccessor, padding = 0) {
                         node.y = finalNodes[i].y
                     })
                     tickTransform(containers)
+                    positionFollowingLabels(map)
                     updateDorlingProgress(1, targetLayer)
                     finish()
                 }
@@ -154,6 +157,7 @@ export function runDorlingSimulation(layerOrMap, radiusAccessor, padding = 0) {
             .force('y', forceY((d) => d.properties.centroid[1]).strength(strengthY))
             .force('collide', forceCollide((d) => Math.max(0, radiusAccessor(d) + effectivePadding)).iterations(iterations))
             .on('tick', () => tickTransform(containers))
+            .on('end', () => positionFollowingLabels(map))
 
         return targetLayer.simulation
     }

@@ -1597,6 +1597,8 @@ A label can be placed beside its point rather than on it, with a dot on the poin
 map.labels({ labels: [{ text: 'Madrid', x: 560, y: 380, dx: 4, dy: -3, anchor: 'start', marker: true }] })
 ```
 
+On a Dorling cartogram, `follow` ties a label to the symbol of a region, so that it moves with it: `{ text: 'Madrid', x: 560, y: 380, follow: 'ES30', anchor: 'start' }`.
+
 You can use the 'class' attribute to customise the labels accordingly (e.g. class: 'ocean' can be styled with .em-label-ocean).
 
 These are the default classes used to style the labels:
@@ -1951,7 +1953,7 @@ In addition to [the default legend parameters](#map-legend), trivariate chorople
 | **labels**                  | string[3]                  | _['Variable 1', 'Variable 2', 'Variable 3']_   | Axis corner labels.                                                    |
 | **labelPosition**           | 'corner' or 'edge'         | _'edge'_                                       | Where the axis labels are placed.                                      |
 | **showCenter**              | boolean                    | _true_                                         | Show the center point and guide lines.                                 |
-| **centerLabel**             | string                     | _'Average'_                                    | Label of the center annotation.                                        |
+| **centerLabel**             | string or false            | _'Average'_                                    | Label of the center annotation; false for none.                        |
 | **centerAnnotationOffsets** | Object                     | _undefined_                                    | Offsets `{ labelX, labelY, curveX, curveY }` of the center annotation. |
 | **showLines**               | boolean                    | _false_                                        | Show grid lines.                                                       |
 | **gridBreaks**              | number                     | _5_                                            | Number of major grid breaks.                                           |
@@ -2658,6 +2660,7 @@ After changing some parameters, one of the following methods need to be executed
 | _map_.**recalculateLayout**()    | void   | Recalculate map/header/footer layout after structural changes.                                                                          |
 | _map_.**updateLegend**()         | _this_ | Force-update the legend after data or style changes.                                                                                    |
 | _map_.**restyle**()              | _this_ | Applies colour and style settings changed after `build()` (e.g. `categoryShading`, or `psSettings` fills and strokes) without resizing, recreating or rearranging symbols, so Dorling cartograms stay as they are. |
+| _map_.**zoomToRegion**(_ids_, _options_) | Promise  | Glides to a region (or several) and points it out, on its symbol where there is one. For a search box, say. Options: `duration` (ms) and `fill` (share of the map the region should take). Resolves to `false` if there is no such region. |
 | _map_.**updateRankedBarChart**() | _this_ | Force-update the [ranked bar chart](#ranked-bar-chart) after data or style changes.                                                     |
 | _map_.**updateLocations**()      | _this_ | Redraw the custom point location markers.                                                                                               |
 | _map_.**updateBackgroundMap**()  | _this_ | Show or hide the background map on an already-built map to match the current `backgroundMap()` value, without a full rebuild.           |

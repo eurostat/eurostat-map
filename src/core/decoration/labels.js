@@ -3,6 +3,7 @@ import { applyZoomToLabels } from '../zoom'
 import { forceSimulation, forceX, forceY, forceCollide } from 'd3-force'
 import { spaceAsThousandSeparator, executeForAllInsets, ensureGroup, getTextColorForBackground, compactFormatter } from '../utils'
 import { flowNodeLabelPlacement, hideCollidingLabels } from './label-layout'
+import { positionFollowingLabels } from './follow-labels'
 import { DEFAULTLABELS, DEFAULTSTATLABELPOSITIONS } from './default-labels'
 
 export { DEFAULTLABELS }
@@ -161,6 +162,7 @@ export const addLabelsToMap = function (map, zg) {
     }
 
     hideCollidingLabels(map)
+    positionFollowingLabels(map)
 }
 
 /**

@@ -7,6 +7,7 @@ import { Geometries } from './geo/geometries'
 import { appendStamp } from './decoration/stamps'
 import { appendMinimap } from './minimaps'
 import { setMapView, zoomMapTo } from './zoom'
+import { zoomToRegion } from './zoom-to-region'
 import { appendCoastalMargin } from './decoration/coastal-margin.js'
 import { getDefaultScalebarConfig, mergeScalebarConfig } from './decoration/scalebar.js'
 import { attachLocationsApi } from './locations.js'
@@ -609,6 +610,11 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
         out.position_ = v
         setMapView(out, v)
         return out
+    }
+
+    /** Glides to a region (or several) and points it out: see zoom-to-region.js. */
+    out.zoomToRegion = function (ids, options) {
+        return zoomToRegion(out, ids, options)
     }
 
     out.zoomTo = function (pos, options) {

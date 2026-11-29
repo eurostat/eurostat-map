@@ -2,6 +2,8 @@
 // to miss. The ring is a separate HTML element laid over the page: drawing it inside the SVG would make the browser
 // repaint every symbol of the map on each move, which is slow with thousands of them.
 
+import { isMapMoving } from './map-motion.js'
+
 const ID = 'em-symbol-ring'
 const MIN_SIZE = 14
 // room between the symbol and the ring
@@ -9,6 +11,7 @@ const MARGIN = 3
 
 /** @param {Element} element the symbol to point out */
 export function showSymbolRing(element) {
+    if (isMapMoving()) return
     const box = element.getBoundingClientRect()
     let ring = document.getElementById(ID)
     if (!ring) {

@@ -1,3 +1,4 @@
+import { isMapMoving } from '../core/map-motion.js'
 import { select } from 'd3-selection'
 import { placeTooltip } from './placement'
 
@@ -50,6 +51,7 @@ export const tooltip = function (config) {
     }
 
     my.mouseover = function (html, pointerEvent) {
+        if (isMapMoving()) return // the map is being panned or zoomed under the pointer
         // Only update HTML if it actually changed - avoids expensive DOM operations
         if (html !== currentHtml) {
             tooltip.html(html)

@@ -139,7 +139,7 @@ export class TricoloreViz {
             this.addDataPoints(showData ? data : [], size, options.dataPointHandlers, showCenter, center, undefined, colorTarget)
         }
 
-        if (showCenter) {
+        if (showCenter && options.centerLabel !== false) {
             this.addCenterAnnotation(size, center, options.centerLabel ?? 'Average value', options.centerAnnotationOffsets)
         }
 
@@ -264,7 +264,7 @@ export class TricoloreViz {
             )
         }
 
-        if (showCenter) {
+        if (showCenter && options.centerLabel !== false) {
             this.addCenterAnnotation(size, center, options.centerLabel ?? 'Average value', options.centerAnnotationOffsets)
         }
 
@@ -376,7 +376,7 @@ export class TricoloreViz {
             this.addDataPoints(showData ? data : [], size, options.dataPointHandlers, showCenter, center, undefined, colorTarget)
         }
 
-        if (showCenter) {
+        if (showCenter && options.centerLabel !== false) {
             this.addCenterAnnotation(size, center, options.centerLabel ?? 'Average value', options.centerAnnotationOffsets)
         }
 

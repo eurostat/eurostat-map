@@ -17,6 +17,11 @@ export interface Label {
     anchor?: 'start' | 'middle' | 'end'
     /** Draw a dot on the point. @default false */
     marker?: boolean
+    /**
+     * Id of a region whose symbol the label belongs to: a Dorling cartogram, which moves symbols, moves the label
+     * with it, to its top right with `anchor: 'start'` or else to its middle.
+     */
+    follow?: string
     letterSpacing?: number
     /** Country code, when this label represents a country. */
     cc?: string
