@@ -21,6 +21,10 @@
     z-index: 99999999;
     box-sizing: border-box;
 }
+/* breaking anywhere lets a table squeeze its columns until headings and figures split in two */
+.em-tooltip table {
+    overflow-wrap: break-word;
+}
 .em-tooltip-text {
     background: #ffffff;
     padding: 4px;
