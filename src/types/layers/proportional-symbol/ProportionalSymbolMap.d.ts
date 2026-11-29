@@ -1,3 +1,4 @@
+import type { SymbolCategoryShading } from '../../core/CategoryShading'
 import { MapInstance } from '../../core/MapInstance'
 import type { ProportionalSymbolSettings } from './ProportionalSymbolConfig'
 
@@ -10,6 +11,10 @@ export interface ProportionalSymbolMap extends MapInstance {
 
     categoryText(): { [rawValue: string]: string } | undefined
     categoryText(v: { [rawValue: string]: string }): this
+
+    /** Colour symbols by the category of the 'color' statistic, shaded by the 'shade' statistic. */
+    categoryShading(): SymbolCategoryShading | undefined
+    categoryShading(v: SymbolCategoryShading | undefined): this
 
     psSettings(): ProportionalSymbolSettings
     psSettings(v: ProportionalSymbolSettings): this

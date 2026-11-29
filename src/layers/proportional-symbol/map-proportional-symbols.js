@@ -6,6 +6,7 @@ import * as ProportionalSymbolLegend from '../../legend/proportional-symbol/lege
 import * as RankedBarChart from '../../core/decoration/ranked-bar-chart.js'
 import { spaceAsThousandSeparator, executeForAllInsets, toCategoryEcl, getRegionsSelector, getTextColorForBackground } from '../../core/utils.js'
 import { applyPatternFill } from '../../core/decoration/pattern-fill.js'
+import { shadeClass, shadeColor } from '../../core/category-shading.js'
 import { runDorlingSimulation, stopDorlingSimulation } from '../../core/dorling/dorling.js'
 import { applyClassificationToMap, defineClassifiers } from './ps-classification.js'
 import { updateBackgroundColor } from './ps-background.js'
@@ -91,6 +92,8 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
     layer.psBrightenFactor_ = 0.9
     layer.categoryFillStyle_ = undefined
     layer.categoryText_ = undefined
+    /** Colours symbols by category (the 'color' statistic), shaded by the 'shade' statistic: { thresholds, colors, ... } */
+    layer.categoryShading_ = undefined
 
     //the threshold, when the classification method is 'threshold'
     layer.psThresholds_ = [0]
@@ -222,6 +225,7 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
         'psBrightenFactor_',
         'categoryFillStyle_',
         'categoryText_',
+        'categoryShading_',
         'dorlingSettings_',
     ]
     paramNames.forEach(function (att) {
@@ -315,7 +319,7 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
         if (!hasBaseLayer) {
             // update region color according to symbol color
             const backgroundSymbolFill = layer.classifierColor_ ? layer.psClassToFillStyle_((layer._classCount ?? layer.psClasses_) - 1, layer._classCount ?? layer.psClasses_) : layer.psFill_
-            updateBackgroundColor(map, usesNeutralBackground(layer) ? '#000000' : backgroundSymbolFill)
+            updateBackgroundColor(map, layer.categoryShading_ || usesNeutralBackground(layer) ? '#000000' : backgroundSymbolFill)
         }
 
         // Render symbols against the main layer group on the main map, but against
@@ -468,6 +472,7 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
      * @param {*} sizeData the size dataset, which gives the sign of each value
      */
     function setSymbolStyles(symb, sizeData) {
+        if (layer.categoryShading_) return setShadedSymbolStyles(symb)
         const styleOf = function (node) {
             let classColor
             if (layer.classifierColor_) {
@@ -500,6 +505,35 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
                 }
             })
         }
+    }
+
+    /** Category shading: each symbol takes the colour of its category, in the shade of its 'shade' value. */
+    function setShadedSymbolStyles(symb) {
+        const settings = layer.categoryShading_
+        const categoryData = getCategoryData(layer)
+        const shadeData = getShadeData(layer)
+        const classify = function (node) {
+            const id = select(node.parentNode).datum()?.properties?.id
+            const category = categoryData?.get(id)?.value
+            const color = settings.colors?.[category]
+            const shade = shadeClass(shadeData?.get(id)?.value, settings.thresholds)
+            return color === undefined || shade === undefined ? {} : { category, shade, fill: shadeColor(settings, color, shade) }
+        }
+        const fill = function () {
+            return classify(this).fill || layer.noDataFillStyle_ || 'gray'
+        }
+        symb.attr('fill-opacity', layer.psFillOpacity_)
+            .attr('stroke-opacity', layer.psStrokeOpacity_)
+            .attr('stroke', layer.psStroke_)
+            .attr('stroke-width', layer.psStrokeWidth_)
+            .attr('data-category', function () {
+                return classify(this).category ?? null
+            })
+            .attr('data-shade', function () {
+                return classify(this).shade ?? null
+            })
+            .style('fill', fill)
+            .attr('fill___', fill)
     }
 
     /**
@@ -712,6 +746,10 @@ export function getSizeStatData(layerOrMap) {
     return map.statData()
 }
 
+const getCategoryData = (layer) => layer.getEncodingStatData?.('color', undefined, 'color') || layer.map.statData('color')
+
+const getShadeData = (layer) => layer.getEncodingStatData?.('shade', undefined, 'shade') || layer.map.statData('shade')
+
 /**
  * Specific function for tooltip text.
  *
@@ -753,7 +791,13 @@ const tooltipTextFunPs = function (region, layerOrMap) {
         if (legacyColorData?.getArray()?.length) v2 = legacyColorData
     }
 
-    if (v2) {
+    if (layer.categoryShading_) {
+        const category = getCategoryData(layer)?.get(regionId)?.value
+        const shade = getShadeData(layer)
+        const label = layer.categoryShading_.labels?.[category] ?? category
+        row2 = `<tr><td>${label ?? map.noDataText_ ?? 'Data not available'}</td></tr>
+          <tr><td>${formatValue(shade?.get(regionId)?.value, shade?.unitText?.() || '', map.noDataText_)}</td></tr>`
+    } else if (v2) {
         const sv2 = v2.get(region.properties.id)
         const unit2 = v2.unitText?.() || ''
         row2 = `<tr><td>${formatValue(sv2?.value, unit2, map.noDataText_)}</td></tr>`

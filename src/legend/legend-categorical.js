@@ -4,6 +4,7 @@ import { executeForAllInsets, getLegendRegionsSelector } from '../core/utils'
 import { appendPatternFillLegend } from './legend-pattern-fill'
 import { highlightRegions, unhighlightRegions } from './legend'
 import { appendLegendSwatchRows, swatchStackStart, legibleSwatchHeight } from './legend-swatch'
+import { appendShadingLegend } from './legend-category-shading'
 //types
 /** @typedef {import('../types/core/MapInstance').MapInstance} MapInstance */
 
@@ -71,6 +72,14 @@ export const legend = function (map, config) {
         //get category codes
         const domain = map.classToFillStyle() ? Object.keys(map.classToFillStyle()) : map.classifier_.domain()
         const ecls = out.order ? out.order : domain
+
+        const shading = out.layer?.categoryShading_ || map.categoryShading_
+        if (shading) {
+            // the legend title is already drawn above
+            const categories = ecls.map((key) => ({ key, color: map.classToFillStyle_[key], label: map.classToText()?.[key] ?? key }))
+            appendShadingLegend(out, container, { categories, settings: shading })
+            return
+        }
 
         //draw legend elements for classes: rectangle + label
         const items = ecls.map((ecl_) => {

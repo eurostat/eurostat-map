@@ -4,6 +4,7 @@ import { appendPatternFillLegend } from '../legend-pattern-fill'
 import { drawSizeLegend } from './legend-symbol-size'
 import { drawDiscreteLegend, buildDiscreteLabelFormatter, appendCategoryLegendItems } from '../legend-discrete'
 import { getCentroidsGroup } from '../../core/geo/centroids'
+import { appendShadingLegend } from '../legend-category-shading'
 //types
 /** @typedef {import('../../types/core/MapInstance').MapInstance} MapInstance */
 
@@ -136,7 +137,21 @@ export const legend = function (map, config) {
             if (map.classifierSize_ && out.sizeLegend && !out.layer._psNoSizes) {
                 drawSizeLegend(out, baseX, baseY)
             }
-            if (map.classifierColor_ && out.colorLegend) {
+            const shading = out.layer.categoryShading_
+            if (shading && out.colorLegend) {
+                let y = baseY
+                if (out._sizeLegendContainer) {
+                    y += out._sizeLegendContainer.node().getBBox().height + out.colorLegend.marginTop
+                }
+                const container = lgg.append('g').attr('class', 'em-category-shading-legend').attr('transform', `translate(${baseX},${y})`)
+                const keys = shading.order || Object.keys(shading.colors || {})
+                appendShadingLegend(out, container, {
+                    categories: keys.map((key) => ({ key, color: shading.colors[key], label: shading.labels?.[key] ?? key })),
+                    settings: shading,
+                    title: out.colorLegend.title,
+                    titlePadding: out.colorLegend.titlePadding,
+                })
+            } else if (map.classifierColor_ && out.colorLegend) {
                 // default point of divergence to the middle of the classes, mirroring choropleth legend behaviour
                 // (rounded so it lines up with an actual class index in the discrete legend)
                 if (out.colorLegend.pointOfDivergenceLabel && !out.colorLegend.pointOfDivergence) {

@@ -13,8 +13,10 @@ import { hasNegativeValues, sizeByMagnitude } from './ps-sign.js'
 export function defineClassifiers(layer) {
     defineSizeClassifier(layer)
 
-    // colour
-    if (getColorData(layer)?.getArray()) {
+    // colour: with category shading the colour statistic holds categories, which are not classified
+    if (layer.categoryShading_) {
+        layer.classifierColor(undefined)
+    } else if (getColorData(layer)?.getArray()) {
         defineColorClassifier(layer)
     }
 }

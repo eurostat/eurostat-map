@@ -1,4 +1,5 @@
 import type { MapInstance } from '../core/MapInstance'
+import type { CategoryShading } from '../core/CategoryShading'
 
 /**
  * Categorical map type.
@@ -11,6 +12,10 @@ export interface CategoricalMap extends MapInstance {
     /** Legend/tooltip label for each category value. */
     classToText(): Record<string, string> | undefined
     classToText(v: Record<string, string>): this
+
+    /** Shade each category's colour by the 'shade' statistic. */
+    categoryShading(): CategoryShading | undefined
+    categoryShading(v: CategoryShading | undefined): this
 
     noDataFillStyle(): string
     noDataFillStyle(v: string): this

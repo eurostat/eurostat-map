@@ -7,6 +7,7 @@ import { applyPatternFill } from '../core/decoration/pattern-fill'
 import { buildSingleLayerMap } from '../core/stat-map'
 import { registerLayerType } from '../core/layer-registry'
 import { DEFAULT_CATEGORICAL_COLORS } from '../core/color-palettes'
+import { shadeClass, shadeColor } from '../core/category-shading'
 //types
 /** @typedef {import('../types/core/MapInstance').MapInstance} MapInstance */
 /** @typedef {import('../types/layers/CateogricalMapConfig').CategoricalMapConfig} CategoricalMapConfig */
@@ -33,6 +34,8 @@ export const decorateCategoricalLayer = function (out, config) {
 
     //the classifier: a function which returns a class number from a stat value.
     out.classifier_ = undefined
+    /** Shades each category's colour by a second statistic ('shade'): { thresholds, title, ... } */
+    out.categoryShading_ = undefined
 
     /**
      * Definition of getters/setters for all previously defined attributes.
@@ -41,7 +44,7 @@ export const decorateCategoricalLayer = function (out, config) {
      *  - To get the attribute value, call the method without argument.
      *  - To set the attribute value, call the same method with the new value as single argument.
      */
-    const paramNames = ['classToFillStyle_', 'classToText_', 'noDataFillStyle_', 'classifier_']
+    const paramNames = ['classToFillStyle_', 'classToText_', 'noDataFillStyle_', 'classifier_', 'categoryShading_']
     paramNames.forEach(function (att) {
         out[att.substring(0, att.length - 1)] = function (v) {
             if (!arguments.length) return out[att]
@@ -116,6 +119,17 @@ export const decorateCategoricalLayer = function (out, config) {
 
         let selector = getRegionsSelector(map)
         classifyRegions(map.svg().selectAll(selector))
+
+        if (out.categoryShading_) {
+            const shadeData = getShadeData()
+            map.svg()
+                .selectAll(selector)
+                .attr('data-category', function (rg) {
+                    const ecl = this.getAttribute('ecl')
+                    return ecl && ecl !== 'nd' ? out.classifier().domain()[ecl] : null
+                })
+                .attr('data-shade', (rg) => shadeClass(shadeData?.get(rg.properties.id)?.value, out.categoryShading_.thresholds) ?? null)
+        }
 
         // Handle mixed NUTS level, separating NUTS level 0
         if (map.nutsLevel_ === 'mixed') {
@@ -226,7 +240,17 @@ export const decorateCategoricalLayer = function (out, config) {
             })
     }
 
+    const getShadeData = () => out.getEncodingStatData?.('shade', undefined, 'shade') || out.statData('shade')
+
+    // the category's colour, in the shade of the region's 'shade' value when category shading is on
     const regionsFillFunction = function (rg) {
+        const fill = categoryFill.call(this, rg)
+        if (!out.categoryShading_ || !this.getAttribute('data-category')) return fill
+        const shade = this.getAttribute('data-shade')
+        return shade === null ? out.noDataFillStyle() || 'gray' : shadeColor(out.categoryShading_, fill, +shade)
+    }
+
+    const categoryFill = function (rg) {
         const ecl = select(this).attr('ecl') // 'this' refers to the current DOM element
         if (out.Geometries.userGeometries) {
             if (!ecl) return null // no inline fill: the stylesheet's land fill applies (incl. darkMode)

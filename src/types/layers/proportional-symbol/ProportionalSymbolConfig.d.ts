@@ -1,4 +1,5 @@
 import type { MapConfig } from '../../core/MapConfig'
+import type { SymbolCategoryShading } from '../../core/CategoryShading'
 
 export interface ProportionalSymbolSettings {
     /** Symbol shape. Accepted values: 'circle', 'bar', 'square', 'star', 'diamond', 'wye', 'cross', 'triangle', 'spike'. */
@@ -55,6 +56,9 @@ export interface ProportionalSymbolConfig extends MapConfig {
     categoryFillStyle?: { [rawValue: string]: string }
     /** Legend and tooltip labels for categorical exceptions, keyed by raw value. */
     categoryText?: { [rawValue: string]: string }
+
+    /** Colour symbols by the category of the 'color' statistic, shaded by the 'shade' statistic. */
+    categoryShading?: SymbolCategoryShading
 
     /** Dorling cartogram. */
     dorling?: boolean

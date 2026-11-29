@@ -524,6 +524,7 @@ Please be aware that by using this method you will essentially be turning the ma
 | _map_.**psSpikeWidth**([*value*])           | number           | _7_                                                                | Width of spike symbols when `psShape("spike")` is used.                                                                                                                                                                    |
 | _map_.**psCodeLabels**([*value*])           | boolean          | _false_                                                            | Deprecated alias of `psSettings({ codeLabels })`. Show region codes inside proportional symbols.                                                                                                                           |
 | _map_.**psBrightenFactor**([*value*])       | number           | _0.9_                                                              | Brightening factor used for region background color beneath symbols.                                                                                                                                                       |
+| _map_.**categoryShading**([*value*])        | object           | _undefined_                                                        | Colours symbols by category (the `color` statistic), shaded by the `shade` statistic: see [category shading](#category-shading). |
 | _map_.**noDataFillStyle**([*value*])        | String           | _"lightgray"_                                                      | The fill style to be used for regions where no data is available.                                                                                                                                                          |
 
 ### Proportional pie chart map
@@ -682,6 +683,50 @@ eurostatmap
 | _map_.**classToFillStyle**([*value*]) | Object | _auto_        | An object giving the fill style depending on the class code. If not specify, use default colors.          |
 | _map_.**classToText**([*value*])      | Object | _auto_        | An object giving the legend label text depending on the class code. If not specified, use the class code. |
 | _map_.**noDataFillStyle**([*value*])  | String | _"lightgray"_ | The fill style to be used for regions where no data is available.                                         |
+| _map_.**categoryShading**([*value*]) | Object | _undefined_   | Shades each category's colour by a second statistic: see [category shading](#category-shading).            |
+
+#### Category shading
+
+`categoryShading` keeps the colour of each category and shades it by a second, numeric statistic named `shade` (or bound with `encoding('shade', ...)`): light for low values, dark for high ones. A typical use is the winner of an election, shaded by its share of the vote. The legend becomes one row of shades per category.
+
+```javascript
+const map = eurostatmap
+    .map('categorical')
+    .classToFillStyle({ a: '#e30613', b: '#1d84ce' })
+    .classToText({ a: 'Party A', b: 'Party B' })
+    .categoryShading({ thresholds: [30, 40, 50, 60], title: 'Share of vote (%)' })
+map.statData().setData(winners) // { regionId: 'a' | 'b' }
+map.statData('shade').setData(winnerShares) // { regionId: percentage }
+map.build()
+```
+
+On a [proportional symbol map](#proportional-symbol-map) the categories are the values of the `color` statistic, and the setting also gives their colours and texts:
+
+```javascript
+const map = eurostatmap.map('proportionalSymbol').categoryShading({
+    thresholds: [30, 40, 50, 60],
+    title: 'Share of vote (%)',
+    colors: { a: '#e30613', b: '#1d84ce' },
+    labels: { a: 'Party A', b: 'Party B' },
+})
+map.statData('size').setData(votes)
+map.statData('color').setData(winners)
+map.statData('shade').setData(winnerShares)
+map.build()
+```
+
+| Setting           | Type     | Default | Description                                                                                          |
+| ----------------- | -------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| **thresholds**    | number[] |         | Ascending class boundaries of the `shade` statistic: n thresholds give n + 1 shades.                 |
+| **title**         | string   |         | What the shades measure, written above the legend swatches.                                          |
+| **shades**        | Function | _auto_  | `(color, count) => colors`: your own shades of a category colour, from light to dark.                |
+| **labelFormatter** | Function | _none_  | Formats the thresholds in the legend.                                                                |
+| **swatchWidth**, **swatchHeight** | number | _22, 16_ | Size of the legend swatches.                                                      |
+| **colors**        | Object   |         | Proportional symbol maps: colour of each category.                                                   |
+| **labels**        | Object   |         | Proportional symbol maps: legend and tooltip text of each category.                                  |
+| **order**         | string[] | _all_   | Proportional symbol maps: categories shown in the legend, in order (on categorical maps, `legend({ order })`). |
+
+A region or symbol with a category but no `shade` value takes the no data style.
 
 In addition to [the default legend parameters](#map-legend), categorical maps have [these specific legend parameters](#categorical-legends):
 
