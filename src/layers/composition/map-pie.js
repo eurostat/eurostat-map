@@ -53,6 +53,7 @@ export const decoratePieLayer = function (out, config) {
         maxSize: 15,
         strokeFill: 'white',
         strokeWidth: 0,
+        hoverOutline: true,
         radarValueMode: 'share',
         reverseOrder: false,
         stripesOrientation: 0,
@@ -582,9 +583,11 @@ export const decoratePieLayer = function (out, config) {
             chartNode
                 .on('mouseover', function (e, rg) {
                     if (out.tooltip_.omitRegions?.includes(rg.properties.id)) return
-                    select(this)
-                        .style('stroke-width', settings.strokeWidth + 1)
-                        .style('stroke', 'black')
+                    if (settings.hoverOutline !== false) {
+                        select(this)
+                            .style('stroke-width', settings.strokeWidth + 1)
+                            .style('stroke', 'black')
+                    }
                     if (map._tooltip) map._tooltip.mouseover(out.tooltip_.textFunction(rg, map))
                 })
                 .on('mousemove', function (e, rg) {
@@ -593,7 +596,9 @@ export const decoratePieLayer = function (out, config) {
                 })
                 .on('mouseout', function (e, rg) {
                     if (out.tooltip_.omitRegions?.includes(rg.properties.id)) return
-                    select(this).style('stroke-width', settings.strokeWidth).style('stroke', settings.strokeFill)
+                    if (settings.hoverOutline !== false) {
+                        select(this).style('stroke-width', settings.strokeWidth).style('stroke', settings.strokeFill)
+                    }
                     if (map._tooltip) map._tooltip.mouseout()
                 })
         })

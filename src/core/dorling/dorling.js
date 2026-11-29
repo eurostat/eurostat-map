@@ -1,10 +1,19 @@
 import { forceSimulation, forceX, forceY, forceCollide } from 'd3-force'
 import { executeForAllInsets } from '../utils'
 import { getCentroidsGroup } from '../geo/centroids'
+import { showSpinner, hideSpinner } from '../decoration/spinner'
 // the code of dorling-worker.js, built separately and embedded as a string (see webpack/dorling-worker.js)
 import dorlingWorkerSource from 'eurostat-map-dorling-worker-source'
 
 let dorlingWorkerURL = null
+
+const OVERLAY_ID = 'em-dorling-overlay'
+
+/** The element holding the map's HTML overlays. Insets have none of their own. */
+const getWrapper = (map) => {
+    const parent = map?.svg_?.node?.()?.parentNode
+    return parent?.classList?.contains('em-map-wrapper') ? parent : null
+}
 
 /** A worker running dorling-worker.js from a Blob URL, or null when workers can't run here. */
 function createDorlingWorker() {
@@ -92,7 +101,12 @@ export function runDorlingSimulation(layerOrMap, radiusAccessor, padding = 0) {
             const worker = useWorker ? createDorlingWorker() : null
             if (!worker) return runOnMainThread()
             targetLayer.dorlingWorker_ = worker
+            // the symbols only move once the worker is done: say that something is going on
+            const wrapper = map.isInset ? null : getWrapper(map)
+            showSpinner(wrapper, 'Arranging symbols…', OVERLAY_ID)
+            targetLayer.dorlingWrapper_ = wrapper
             const finish = () => {
+                hideSpinner(wrapper, OVERLAY_ID)
                 worker.terminate()
                 if (targetLayer.dorlingWorker_ === worker) targetLayer.dorlingWorker_ = null
             }
@@ -107,6 +121,7 @@ export function runDorlingSimulation(layerOrMap, radiusAccessor, padding = 0) {
                 if (targetLayer.dorlingWorker_ !== worker) return // superseded by a newer simulation
                 const { type, nodes: finalNodes, progress, total } = e.data
                 if (type === 'progress') {
+                    showSpinner(wrapper, `Arranging symbols… ${Math.round((100 * progress) / total)}%`, OVERLAY_ID)
                     updateDorlingProgress(progress / total, targetLayer)
                     return
                 }
@@ -179,6 +194,7 @@ export function stopDorlingSimulation(map) {
     }
 
     if (map.dorlingWorker_) {
+        hideSpinner(map.dorlingWrapper_, OVERLAY_ID)
         map.dorlingWorker_.terminate()
         map.dorlingWorker_ = null
     }

@@ -18,6 +18,8 @@ export interface PieMapConfig extends MapConfig {
         maxSize?: number
         strokeFill?: string
         strokeWidth?: number
+        /** Outline the symbol under the pointer. Turn off on maps with thousands of symbols, where redrawing is slow. @default true */
+        hoverOutline?: boolean
         reverseOrder?: boolean
         /** Category code order for composition rendering. */
         order?: string[]
