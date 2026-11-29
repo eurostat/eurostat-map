@@ -38,6 +38,7 @@
         'choropleth/spain.html',
         'choropleth/world.html',
         'composition/composition.html',
+        'composition/striped-circles.html',
         'coxcomb/coxcomb.html',
         'dot-density/population-dot-density.html',
         'flow/commuting-corridors-insee.html',

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Striped circles</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 8px;
+            }
+
+            /* a phone: the map fills the screen */
+            @media (max-width: 900px) {
+                body {
+                    padding: 0;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <svg id="map"></svg>
+        <script src="../../build/eurostatmap.js"></script>
+
+        <script>
+            eurostatmap
+                .map('pie')
+                .title('Utilised agricultural area by main use')
+                .nutsLevel(2)
+                .statPie({
+                    eurostatDatasetCode: 'ef_lus_main',
+                    filters: { crops: 'UAA', so_eur: 'TOTAL', uaarea: 'TOTAL', unit: 'HA', time: '2020' },
+                    categoryParameter: 'crops',
+                    categoryCodes: ['ARA', 'J0000T', 'PECR'],
+                    categoryLabels: ['Arable land', 'Permanent grassland', 'Permanent crops'],
+                    categoryColors: ['#e6c619', '#5aa02c', '#a0522d'],
+                    totalCode: 'UAA',
+                    unitText: 'ha',
+                })
+                .compositionSettings({
+                    type: 'stripedCircle',
+                    order: ['ARA', 'J0000T', 'PECR', 'other'], // from left to right
+                    minSize: 3,
+                    maxSize: 16,
+                    strokeFill: '#333333',
+                    strokeWidth: 0.4,
+                })
+                .legend({
+                    x: 10,
+                    y: 130,
+                    colorLegend: { title: 'Main use' },
+                    sizeLegend: { title: 'Area (ha)', values: [3000000, 1000000, 100000], titlePadding: 20 },
+                })
+                .build()
+        </script>
+    </body>
+</html>

@@ -624,12 +624,32 @@ When `customData` is supplied, `eurostatDatasetCode` and `categoryParameter` are
 
 | Method                                    | Type    | Default value | Description                                                                                                                                                                                                                                  |
 | ----------------------------------------- | ------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| _map_.**compositionSettings**([*value*])  | object  | _auto_        | Composition-level settings for chart symbols: `type`, `radarValueMode` (`share` or `absolute`), `minSize`, `maxSize`, `strokeFill`, `strokeWidth`, `stripesOrientation`, `offsetAngle`, `agePyramidHeightFactor`, `otherColor`, `otherText`. |
+| _map_.**compositionSettings**([*value*])  | object  | _auto_        | Composition-level settings for chart symbols: `type`, `radarValueMode` (`share` or `absolute`), `minSize`, `maxSize`, `strokeFill`, `strokeWidth`, `stripesOrientation`, `offsetAngle`, `agePyramidHeightFactor`, `otherColor`, `otherText`. `type` is one of `pie` (default), `ring`, `flag`, `segment`, `radar`, `agepyramid`, `halftone` or `stripedCircle` (see below). |
 | _map_.**pieSettings**([*value*])          | object  | _auto_        | Pie-specific settings. Currently supports `innerRadius` to render donut charts.                                                                                                                                                              |
 | _map_.**catColors**([*value*])            | object  | _auto_        | The colors of the slices, indexed by category code. If not specified, different colors are proposed.                                                                                                                                         |
 | _map_.**catLabels**([*value*])            | object  | _auto_        | The colors of the slices, indexed by category code.                                                                                                                                                                                          |
 | _map_.**showOnlyWhenComplete**([*value*]) | boolean | _false_       | Draw a region only when data is available for all categories. If one is missing, the region is considered as with 'no data'. If not, the value of missing data is set to 0.                                                                  |
 | _map_.**noDataFillStyle**([*value*])      | string  | _"darkgray"_  | The fill style to be used for regions where no data is available.                                                                                                                                                                            |
+
+#### Striped circles
+
+`compositionSettings({ type: 'stripedCircle' })` draws each region as a circle (area scaled between `minSize` and `maxSize` by the region total) cut into parallel stripes, one per category. Everything else (statistics, `compositionTotalCode`, legend, tooltip, `dorling`) works as for pie charts.
+
+- `order`: category codes from left to right.
+- `stripesOrientation`: rotation of the stripes in degrees. `0` (default) gives vertical stripes.
+- `stripedCircleProportion`: `'area'` (default) makes each stripe's area proportional to its share; `'width'` makes its width proportional, which is easier to compare by eye but under-represents the outer stripes.
+
+```javascript
+eurostatmap
+    .map('pie')
+    .statPie({ customData, categoryCodes: ['A', 'B', 'C'], categoryColors: ['#e30613', '#1d84ce', '#63be21'] })
+    .compositionSettings({ type: 'stripedCircle', order: ['A', 'B', 'C'], minSize: 3, maxSize: 25 })
+    .build()
+```
+
+The stripe geometry comes from [StripedCircle](https://github.com/jgaffuri/StripedCircle) by Julien Gaffuri.
+
+Symbol maps (pie, proportional symbols, bar...) also work with [custom geometries](#custom-geometries): each symbol is placed on the largest part of its statistical region.
 
 In addition to [the default legend parameters](#map-legend), proportional pie chart maps have the [these specific legend parameters](#pie-chart-legends):
 

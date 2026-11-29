@@ -11,6 +11,36 @@ const getLayerAndMap = function (layerOrMap) {
     return { layer: layerOrMap, map: layerOrMap }
 }
 
+/**
+ * A point feature per custom statistical region, placed at the centroid of the region's largest part (the centroid
+ * of a whole multipolygon can fall in the sea). Works with any projection that has `invert`, including planar
+ * ones such as d3.geoIdentity() for pre-projected geometries.
+ */
+const getUserRegionCentroids = function (map) {
+    const features = map.Geometries.statisticalRegions?.features || []
+    return features.map((feature) => {
+        let largest = feature
+        if (feature.geometry?.type === 'MultiPolygon') {
+            let maxArea = -Infinity
+            for (const coordinates of feature.geometry.coordinates) {
+                const part = { type: 'Feature', geometry: { type: 'Polygon', coordinates } }
+                const area = map._pathFunction.area(part)
+                if (area > maxArea) {
+                    maxArea = area
+                    largest = part
+                }
+            }
+        }
+        const projected = map._pathFunction.centroid(largest)
+        const coordinates = map._projection.invert ? map._projection.invert(projected) : geoCentroid(largest)
+        return {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates },
+            properties: { ...feature.properties, id: feature.properties?.id ?? feature.id },
+        }
+    })
+}
+
 const setupBaseCentroids = function (map) {
     // Guards against a premature call (e.g. an optimistic first symbol-placement pass that
     // fires before this map/inset's own async geometry fetch has resolved). Without this, an
@@ -23,7 +53,10 @@ const setupBaseCentroids = function (map) {
 
     let centroidFeatures
 
-    if (map.geo_ == 'WORLD') {
+    if (map.Geometries.userGeometries) {
+        // Custom geometries come without centroid files: symbols go on the user's statistical regions.
+        centroidFeatures = getUserRegionCentroids(map)
+    } else if (map.geo_ == 'WORLD') {
         // World maps do not have separate centroid files; derive them from country polygons.
         // Check the map type first so stale or malformed NUTS centroid state cannot select
         // the level-indexed centroid path below.

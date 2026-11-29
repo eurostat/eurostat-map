@@ -11,7 +11,7 @@ export interface PieMapConfig extends MapConfig {
     }
     /** Consolidated composition symbol settings. */
     compositionSettings?: {
-        type?: 'flag' | 'pie' | 'ring' | 'segment' | 'radar' | 'agepyramid' | 'halftone'
+        type?: 'flag' | 'pie' | 'ring' | 'segment' | 'radar' | 'agepyramid' | 'halftone' | 'stripedCircle'
         /** Radar wedge radius mode: share within symbol (default) or absolute values across map. */
         radarValueMode?: 'share' | 'absolute'
         minSize?: number
@@ -22,6 +22,8 @@ export interface PieMapConfig extends MapConfig {
         /** Category code order for composition rendering. */
         order?: string[]
         stripesOrientation?: number
+        /** `stripedCircle` only: whether stripe areas (default) or widths are proportional to the shares. */
+        stripedCircleProportion?: 'area' | 'width'
         offsetAngle?: number
         agePyramidHeightFactor?: number
         otherColor?: string

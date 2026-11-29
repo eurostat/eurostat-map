@@ -26,6 +26,7 @@ import {
 } from './composition-map'
 import { getCentroidsGroup } from '../../core/geo/centroids'
 import { getMobileSymbolScale, getResponsiveSymbolSize } from '../../core/responsive'
+import { stripedCirclePaths } from '../../lib/striped-circle'
 
 //types
 /** @typedef {import('../../types/core/MapInstance').MapInstance} MapInstance */
@@ -55,6 +56,7 @@ export const decoratePieLayer = function (out, config) {
         radarValueMode: 'share',
         reverseOrder: false,
         stripesOrientation: 0,
+        stripedCircleProportion: 'area',
         offsetAngle: 0,
         agePyramidHeightFactor: 1,
         otherColor: '#FFCC80',
@@ -335,6 +337,31 @@ export const decoratePieLayer = function (out, config) {
         return paths
     }
 
+    // stripes are vertical, read from left to right in the order of `data`; stripesOrientation rotates them (degrees)
+    function drawStripedCircle(container, data, r, settings) {
+        // categories without a total code may not add up to exactly 1: the stripes always fill the circle
+        const sum = data.reduce((s, d) => s + (+d.value || 0), 0)
+        if (!sum) return
+        const paths = stripedCirclePaths(
+            data.map((d) => (+d.value || 0) / sum),
+            r,
+            settings.stripedCircleProportion !== 'width'
+        )
+        const stripes = container.append('g').attr('class', 'em-striped-circle')
+        if (settings.stripesOrientation) stripes.attr('transform', `rotate(${settings.stripesOrientation})`)
+        data.forEach((d, i) => {
+            if (!paths[i]) return
+            stripes
+                .append('path')
+                .attr('d', paths[i])
+                .attr('code', d.code)
+                .attr('fill', out.catColors_[d.code] || 'lightgray')
+                .attr('stroke', 'none')
+        })
+        // the symbol stroke (and the hover stroke) outlines the circle, not every stripe
+        container.append('circle').attr('r', r).attr('fill', 'none')
+    }
+
     function drawCompositionSymbol(container, data, r, animated) {
         const settings = getResponsiveCompositionSettings()
         const type = settings.type || 'pie'
@@ -380,7 +407,9 @@ export const decoratePieLayer = function (out, config) {
         const maxVal = orderedData.reduce((m, d) => Math.max(m, +d.value || 0), 0) || 1
         const nbCat = orderedData.length || 1
 
-        if (type === 'flag' || type === 'segment') {
+        if (type === 'stripedCircle') {
+            drawStripedCircle(container, orderedData, r, settings)
+        } else if (type === 'flag' || type === 'segment') {
             let cumul = 0
             const segmentThickness = s * 0.35
             orderedData.forEach((d) => {
@@ -657,6 +686,31 @@ export const decoratePieLayer = function (out, config) {
         .innerRadius(_tooltipRadius * 0.9)
         .outerRadius(_tooltipRadius * 0.9)
 
+    function buildStripedCircleTooltip(data) {
+        const r = _tooltipRadius * 0.9
+        const settings = out.compositionSettings_
+        const order = Array.isArray(settings.order) ? settings.order : []
+        const rank = (d) => (order.includes(d.code) ? order.indexOf(d.code) : order.length)
+        const ordered = [...data].sort((a, b) => rank(a) - rank(b))
+        if (settings.reverseOrder) ordered.reverse()
+        const sum = ordered.reduce((s, d) => s + (+d.value || 0), 0) || 1
+        const paths = stripedCirclePaths(
+            ordered.map((d) => (+d.value || 0) / sum),
+            r,
+            settings.stripedCircleProportion !== 'width'
+        )
+            .map((path, i) => (path ? `<path d="${path}" fill="${out.catColors()[ordered[i].code] || 'lightgray'}"></path>` : ''))
+            .join('')
+
+        return `
+        <div class='em-tooltip-piechart-container'>
+            <svg viewBox="${-_tooltipWidth / 2} ${-_tooltipHeight / 2} ${_tooltipWidth} ${_tooltipHeight}"
+                 width="${_tooltipWidth}" height="${_tooltipHeight - _tooltipMargin / 2}">
+                <g transform="rotate(${settings.stripesOrientation || 0})">${paths}</g>
+            </svg>
+        </div>`
+    }
+
     const pieChartTooltipFunction = function (rg, map) {
         const regionName = rg.properties.na || rg.properties.name
         const regionId = rg.properties.id
@@ -668,6 +722,11 @@ export const decoratePieLayer = function (out, config) {
         if (!data.length) {
             html += `<div class="em-tooltip-text">${out.noDataText()}</div>`
             return html
+        }
+
+        if (out.compositionSettings_.type === 'stripedCircle') {
+            html += buildStripedCircleTooltip(data)
+            return html + buildTooltipBreakdownHTML(regionId, out, _getRegionTotal, spaceAsThousandSeparator)
         }
 
         const pieData = _tooltipPie(data)
