@@ -3,7 +3,7 @@
  * `encoding('shade', ...)`): light for low values, dark for high ones. The legend shows one row per category.
  */
 export interface CategoryShading {
-    /** Ascending class boundaries of the 'shade' statistic: n thresholds give n + 1 shades. */
+    /** Ascending class boundaries of the 'shade' statistic: n thresholds give n + 1 shades. None: the plain colours. */
     thresholds: number[]
     /** What the shades measure, written above the legend swatches, e.g. 'Share of vote (%)'. */
     title?: string

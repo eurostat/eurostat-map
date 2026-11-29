@@ -354,6 +354,24 @@ export const createStatMap = function (config, withCenterPoints, mapType) {
         return out
     }
 
+    /**
+     * Applies colour and style settings changed after the map was built. Unlike a rebuild, and unlike updateLegend(),
+     * it leaves symbols where they are: nothing is sized, created or arranged (Dorling) again.
+     */
+    out.restyle = function () {
+        if (!out.svg_) return out
+        for (const l of out.layers_ || []) {
+            if (l.restyleSymbols) l.restyleSymbols()
+            else {
+                l.updateClassification?.()
+                l.updateStyle?.()
+            }
+            l.legendObj_?.update()
+        }
+        applyLegendVisibility()
+        return out
+    }
+
     // override rankedBarChart for updating after build. Deliberately independent of legend_/
     // legendObj_ above - its own container/positioning, so it can render into an entirely
     // different SVG element to the legend's rather than being a sub-feature of it.

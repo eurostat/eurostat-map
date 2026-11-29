@@ -32,7 +32,7 @@ export function appendShadingLegend(legend, container, { categories, settings, t
         y += fontSize + 6
     }
 
-    // thresholds, centred on the boundaries between swatches
+    // thresholds, centred on the boundaries between swatches. Without any, each category has its one colour
     thresholds.forEach((threshold, i) => {
         appendLegendSwatchLabel(container, {
             x: (i + 1) * width,
@@ -41,7 +41,7 @@ export function appendShadingLegend(legend, container, { categories, settings, t
             text: settings.labelFormatter ? settings.labelFormatter(threshold) : threshold,
         })
     })
-    y += fontSize + 4
+    if (thresholds.length) y += fontSize + 4
 
     categories.forEach((category, row) => {
         const top = y + row * (height + gap)

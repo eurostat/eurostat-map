@@ -2657,6 +2657,7 @@ After changing some parameters, one of the following methods need to be executed
 | _map_.**updateStyle**()          | _this_ | Update the map when parameters on the styling have changed.                                                                             |
 | _map_.**recalculateLayout**()    | void   | Recalculate map/header/footer layout after structural changes.                                                                          |
 | _map_.**updateLegend**()         | _this_ | Force-update the legend after data or style changes.                                                                                    |
+| _map_.**restyle**()              | _this_ | Applies colour and style settings changed after `build()` (e.g. `categoryShading`, or `psSettings` fills and strokes) without resizing, recreating or rearranging symbols, so Dorling cartograms stay as they are. |
 | _map_.**updateRankedBarChart**() | _this_ | Force-update the [ranked bar chart](#ranked-bar-chart) after data or style changes.                                                     |
 | _map_.**updateLocations**()      | _this_ | Redraw the custom point location markers.                                                                                               |
 | _map_.**updateBackgroundMap**()  | _this_ | Show or hide the background map on an already-built map to match the current `backgroundMap()` value, without a full rebuild.           |

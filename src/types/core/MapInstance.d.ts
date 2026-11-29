@@ -301,6 +301,13 @@ export interface MapInstance {
     /** Force-update the legend after data or style changes. */
     updateLegend(): this
 
+    /**
+     * Applies colour and style settings changed after build() (e.g. categoryShading, psSettings fills and strokes)
+     * without resizing, recreating or rearranging symbols.
+     * @example map.categoryShading(shading).restyle()
+     */
+    restyle(): this
+
     /** Ranked bar chart. */
 
     /**

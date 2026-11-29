@@ -711,6 +711,19 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
         }
     }
 
+    /** Colours and outlines the symbols already on the map again, where they are (see map.restyle()). */
+    layer.restyleSymbols = function () {
+        layer.updateClassification()
+        const restyle = (map) => {
+            if (!map.svg_) return
+            // the symbol of each anchor: labels may follow it
+            setSymbolStyles(map.svg().selectAll('g.em-centroid > :first-child'), getSizeStatData(layer))
+        }
+        restyle(layer.map)
+        if (layer.map.insetTemplates_) executeForAllInsets(layer.map.insetTemplates_, layer.map.svgId_, restyle)
+        return layer
+    }
+
     //@override
     layer.getLegendConstructor = function () {
         return ProportionalSymbolLegend.legend
