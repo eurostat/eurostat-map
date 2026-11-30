@@ -190,8 +190,10 @@ export const exportSvgToPNG = async function (svgNode, options = {}) {
         parseFloat(svgNodeClone.getAttribute('height')) || svgNodeClone.viewBox.baseVal.height || svgNodeClone.getBoundingClientRect().height
     if (!svgNodeClone.querySelector('rect[data-export-background]')) {
         const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
-        bg.setAttribute('x', 0)
-        bg.setAttribute('y', 0)
+        // where the picture starts: a key above the map is at negative y
+        const box = svgNodeClone.viewBox?.baseVal
+        bg.setAttribute('x', box?.x || 0)
+        bg.setAttribute('y', box?.y || 0)
         bg.setAttribute('width', String(svgWidth))
         bg.setAttribute('height', String(svgHeight))
         bg.setAttribute('fill', background)

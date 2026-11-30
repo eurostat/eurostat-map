@@ -196,9 +196,19 @@ export const legend = function (map) {
         if (!map || !container || !container.node()) return
         // compact layout: the legends sit under the map (see core/legend-below.js)
         if (legendsBelowMap(map) && !out._hasExternalSvgId) {
+            const above = map._legendsAboveHeight_ || 0
             const height = placeLegendsBelow(map, (map._headerHeight_ || 0) + map.height())
-            // the legends are drawn once the data is in: make room for them under the map
-            if (height !== map._legendsBelowHeight_) recalculateLayout(map)
+            // the legends are drawn once the data is in: make room for them under the map, or above it. (Making room
+            // places them again: a difference of a pixel or two then must not start it all over.)
+            const changed = Math.abs(height - (map._legendsBelowHeight_ ?? -9)) > 2 || Math.abs((map._legendsAboveHeight_ || 0) - above) > 2
+            if (changed && !map._makingRoomForLegends_) {
+                map._makingRoomForLegends_ = true
+                try {
+                    recalculateLayout(map)
+                } finally {
+                    map._makingRoomForLegends_ = false
+                }
+            }
             return
         }
 

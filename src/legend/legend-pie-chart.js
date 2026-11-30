@@ -179,9 +179,10 @@ export const legend = function (map, config) {
                 ? out.titleFontSize + titleClearance(out.colorLegend.titlePadding, out.titleFontSize)
                 : out.colorLegend.titlePadding
             const y = titleSpace + i * (config.shapeHeight + config.shapePadding)
+            // one group per class: its swatch and its label
+            const item = out._colorLegendContainer.append('g').attr('class', 'em-legend-item')
             //rectangle
-            out._colorLegendContainer
-                .append('rect')
+            item.append('rect')
                 .attr('class', 'em-legend-rect')
                 .attr('x', 0)
                 .attr('y', y)
@@ -203,8 +204,7 @@ export const legend = function (map, config) {
                 })
 
             //label
-            out._colorLegendContainer
-                .append('text')
+            item.append('text')
                 .attr('class', 'em-legend-label')
                 .attr('x', config.shapeWidth + config.labelOffsets.x)
                 .attr('y', y + config.shapeHeight * 0.5)

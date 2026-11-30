@@ -148,12 +148,14 @@ export const updateResponsiveMap = function (out) {
     if (!standalone) return
 
     wrapper.classList.toggle('em-map-wrapper--responsive', !!out.responsive_)
-    if (out.responsive_) {
+    // a key above the map is drawn at negative y: the viewBox reaches up to it
+    const above = out._legendsAboveHeight_ || 0
+    if (out.responsive_ || above) {
         // The viewBox is ours when there was none or when the library set it: a map built again into the same svg
         // (a new map() call, as examples do when a setting changes) must update it, not keep the one of the map before.
         if (!svg.hasAttribute('viewBox') || svg.hasAttribute('data-em-viewbox')) out._responsiveViewBoxNode = svg
         if (out._responsiveViewBoxNode === svg) {
-            svg.setAttribute('viewBox', `0 0 ${svg.getAttribute('width')} ${svg.getAttribute('height')}`)
+            svg.setAttribute('viewBox', `0 ${above ? -above : 0} ${svg.getAttribute('width')} ${svg.getAttribute('height')}`)
             svg.setAttribute('data-em-viewbox', '')
         }
     } else if (out._responsiveViewBoxNode === svg || svg.hasAttribute('data-em-viewbox')) {
@@ -208,7 +210,8 @@ export const recalculateLayout = function (out) {
     clipRect.attr('x', 0).attr('y', 0).attr('width', out.width_).attr('height', out.height_)
 
     // --- Resize entire SVG ---
-    const totalHeight = out.height_ + headerHeight + legendsHeight + footerHeight + footerMapPadding
+    // (a key above the map takes room above it, at negative y: see updateResponsiveMap)
+    const totalHeight = out.height_ + headerHeight + legendsHeight + footerHeight + footerMapPadding + (out._legendsAboveHeight_ || 0)
     svg.attr('width', out.width_).attr('height', totalHeight)
     updateResponsiveMap(out)
 

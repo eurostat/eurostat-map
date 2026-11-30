@@ -48,22 +48,23 @@ export const appendZoomButtons = (map) => {
         .attr('y', buttonSize / 2 + buttonSize * 0.2)
         .text('-')
 
-    zoomInBtn.on('click', function (event) {
-        event.preventDefault()
-        event.stopPropagation()
-        zoomIn(map)
-    })
-
-    zoomOutBtn.on('click', function (event) {
-        event.preventDefault()
-        event.stopPropagation()
-        zoomOut(map)
-    })
+    onPress(zoomInBtn, () => zoomIn(map))
+    onPress(zoomOutBtn, () => zoomOut(map))
 
     makeButtonAccessible(zoomInBtn, 'Zoom in')
     makeButtonAccessible(zoomOutBtn, 'Zoom out')
 
     if (map.zoomButtonsReset_) appendResetButton(map, buttonGroup, buttonSize)
+}
+
+/** Acts on a click, and on the touch itself: after a swipe a phone may not send the click which should follow. */
+function onPress(button, action) {
+    const act = (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        action()
+    }
+    button.on('click', act).on('touchend', act)
 }
 
 // an arrow turning back anticlockwise, drawn in a 24 x 24 square
@@ -89,11 +90,7 @@ function appendResetButton(map, buttonGroup, buttonSize) {
         .attr('stroke-width', 2.2)
         .attr('stroke-linecap', 'round')
         .attr('stroke-linejoin', 'round')
-    button.on('click', function (event) {
-        event.preventDefault()
-        event.stopPropagation()
-        map.resetView()
-    })
+    onPress(button, () => map.resetView())
     makeButtonAccessible(button, label)
 }
 

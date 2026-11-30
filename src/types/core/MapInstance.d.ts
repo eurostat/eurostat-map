@@ -78,9 +78,12 @@ export interface MapInstance {
     layout(): 'auto' | 'desktop' | 'compact'
     layout(profile: 'auto' | 'desktop' | 'compact'): this
 
-    /** Where the legends go in the compact layout: `'below'` the map (default), or `'keep'` where `legend()` puts them. */
-    legendCompactPosition(): 'below' | 'keep'
-    legendCompactPosition(position: 'below' | 'keep'): this
+    /**
+     * Where the legends go in the compact layout: `'below'` the map (default), `'above'` it as a compact key, or
+     * `'keep'` where `legend()` puts them.
+     */
+    legendCompactPosition(): 'below' | 'above' | 'keep'
+    legendCompactPosition(position: 'below' | 'above' | 'keep'): this
 
     /** Geography. */
 

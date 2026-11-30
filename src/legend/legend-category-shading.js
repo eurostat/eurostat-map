@@ -47,8 +47,9 @@ export function appendShadingLegend(legend, container, { categories, settings, t
 
     categories.forEach((category, row) => {
         const top = y + row * (height + gap)
+        const item = container.append('g').attr('class', 'em-legend-item')
         for (let i = 0; i < count; i++) {
-            appendLegendSwatch(container, {
+            appendLegendSwatch(item, {
                 x: i * width,
                 y: top,
                 width,
@@ -58,7 +59,7 @@ export function appendShadingLegend(legend, container, { categories, settings, t
                 onLeave: () => highlightShade(legend.map),
             })
         }
-        appendLegendSwatchLabel(container, { x: count * width + 6, y: top + height / 2, dy: '0.35em', text: category.label })
+        appendLegendSwatchLabel(item, { x: count * width + 6, y: top + height / 2, dy: '0.35em', text: category.label })
     })
 }
 

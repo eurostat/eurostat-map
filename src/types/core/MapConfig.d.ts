@@ -91,10 +91,11 @@ export interface MapConfig {
     layout?: 'auto' | 'desktop' | 'compact'
 
     /**
-     * Where the legends go in the compact layout: `'below'` the map, or `'keep'` where `legend()` puts them.
+     * Where the legends go in the compact layout: `'below'` the map; `'above'` it, as a compact key with the items side
+     * by side (size legends stay below); or `'keep'` where `legend()` puts them.
      * @default 'below'
      */
-    legendCompactPosition?: 'below' | 'keep'
+    legendCompactPosition?: 'below' | 'above' | 'keep'
 
     /** Map texts. */
     /** Map title. */

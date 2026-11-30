@@ -72,7 +72,12 @@ export function hideCollidingLabels(map) {
 
     const labels = [...zoomGroup.querySelectorAll('#em-labels .em-flow-node-label'), ...zoomGroup.querySelectorAll('#em-labels .em-geographic-label')]
     const haloById = new Map([...zoomGroup.querySelectorAll('.em-label-halos text')].map((halo) => [halo.id, halo]))
-    const obstacles = [...svgNode.querySelectorAll(OBSTACLE_SELECTOR)].map((element) => element.getBoundingClientRect())
+    // a legend which is a key above the map has parts on both sides of it: each is an obstacle, not the box round all,
+    // which would cover the map between them
+    const split = map.legendCompactPosition_ === 'above'
+    const obstacles = [...svgNode.querySelectorAll(OBSTACLE_SELECTOR)]
+        .flatMap((element) => (split && element.classList.contains('em-legend') ? [...element.children] : [element]))
+        .map((element) => element.getBoundingClientRect())
 
     const visible = chooseVisibleLabels(
         labels.map((label) => label.getBoundingClientRect()),
