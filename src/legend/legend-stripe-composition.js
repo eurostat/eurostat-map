@@ -14,6 +14,7 @@ export const legend = function (map, config) {
 
     //colour legend config (aligned with pie chart color legend)
     out.colorLegend = {
+        order: undefined, // category codes to list, in this order (default: all)
         title: null,
         titlePadding: 10,
         marginTop: 33,
@@ -96,7 +97,7 @@ export const legend = function (map, config) {
 
         let i = 0
         const scs = map.catColors()
-        for (let code in scs) {
+        for (const code of config.order || Object.keys(scs)) {
             const titleSpace = config.title ? out.titleFontSize + titleClearance(legendTitlePadding, out.titleFontSize) : legendTitlePadding
             const y = titleSpace + i * (config.shapeHeight + config.shapePadding)
 

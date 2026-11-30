@@ -27,6 +27,9 @@ export interface PieChartSizeLegendConfig {
  * Configuration for color legend in pie chart maps.
  */
 export interface PieChartColorLegendConfig {
+    /** Category codes to list, in this order, e.g. only those which can be seen on the map. @default all */
+    order?: string[]
+
     /** Title for the color legend. */
     title?: string | null
 

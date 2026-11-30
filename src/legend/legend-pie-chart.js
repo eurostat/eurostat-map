@@ -28,6 +28,7 @@ export const legend = function (map, config) {
     out.colorLegend = {
         title: null,
         titlePadding: 10, //padding between title and body
+        order: undefined, // category codes to list, in this order (default: all)
         marginTop: 33, // margin top (distance between color and size legend)
         labelOffsets: { x: 5, y: 5 }, //the distance between the legend box elements to the corresponding text label
         shapeWidth: 25, //the width of the legend box elements
@@ -173,7 +174,7 @@ export const legend = function (map, config) {
         let i = 0
         const scs = layer.catColors()
         const labels = layer.catLabels()
-        for (let code in scs) {
+        for (const code of config.order || Object.keys(scs)) {
             //the vertical position of the legend element
             const titleSpace = config.title
                 ? out.titleFontSize + titleClearance(out.colorLegend.titlePadding, out.titleFontSize)

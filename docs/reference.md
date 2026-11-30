@@ -111,7 +111,9 @@ Specify the map SVG element.
 | _map_.**height**([*value*])      | int      | _auto_                        | The height of the map, in pixel. A function `(map) => px` is asked at every build, e.g. `height(() => window.innerHeight - 60)` to fill the window, or `height((m) => m.width())` for a square map at any width. If not specified, the height is set automatically as 85% of the width.                                                                                                                                                |
 | _map_.**responsive**([*value*])  | boolean  | _true_                        | Scale a standalone root SVG down to fit its container while preserving aspect ratio and its original coordinate viewBox; it never grows beyond its configured width. Nested SVG/group maps such as IMAGE are not altered. |
 | _map_.**layout**([*value*])      | string   | _'auto'_                      | How the layout adapts to the room the map has: `'auto'` follows the width of the map's container (not the device) and rebuilds the map when it is resized across the 768 px breakpoint; `'desktop'` and `'compact'` fix the profile. The compact layout draws the map at its real size, puts the legends under the map and lets a finger scroll the page. See [responsive.md](responsive.md). |
-| _map_.**legendCompactPosition**([*value*]) | string | _'below'_             | Where the legends go in the compact layout: `'below'` the map, or `'keep'` where `legend()` puts them. |
+| _map_.**legendCompactPosition**([*value*]) | string | _'below'_ | Where the legends go in the compact layout: `'below'` the map; `'above'` it, as a compact key under the titles with the items side by side (size legends stay below); or `'keep'` where `legend()` puts them. |
+| _map_.**legendCompactLines**([*value*]) | number | _undefined_ | A key above the map shows only so many lines of items, followed by a "+n more" which shows the rest. Exported images are written with the whole key. |
+| _map_.**legendCompactText**([*value*]) | object | _undefined_ | The words of that toggle: `{ more: '+{n} more', less: 'Show less' }`. |
 | _map_.**layers**([*value*])      | Array    | _[]_                          | Multi-layer stack declaration. Use only when `map()` is created without a map type. Each item is a layer config object (for example `{ type: 'choropleth', encoding: { fill: { stat: 'density' } } }`). See [Multi-layer guide](multi-layer-guide.md). |
 | _map_.**addLayer**([*value*])    | Function | _undefined_                   | Add one layer to a multi-layer map and return the layer instance for chaining. Example: `map.addLayer('choropleth').encoding('fill', { stat: 'density' })`. See [Multi-layer guide](multi-layer-guide.md).                                             |
 | _map_.**layer**([*ref*])         | Layer    | -                             | Returns a layer of a multi-layer map by index or id (the active layer if omitted).                                                                                                                                                                     |
@@ -2090,6 +2092,7 @@ The following parameters are properties of the **colorLegend** object:
 | **shapeHeight**  | number  | _20_          | Height of the legend box elements.                                        |
 | **shapePadding** | number  | _1_           | Distance between consecutive legend box elements.                         |
 | **labelOffsets** | Object  | _{x:5,y:5}_   | Distance between the legend box elements to the corresponding text label. |
+| **order** | Array | all | Category codes to list, in this order, e.g. only those which can be seen on the map. |
 | **noData**       | boolean | _true_        | Show/hide 'no data' legend box element.                                   |
 | **noDataText**   | string  | _"No data"_   | 'No data' label text.                                                     |
 
@@ -2142,6 +2145,7 @@ In addition to [the default legend parameters](#map-legend), stripe composition 
 | **shapeWidth**   | Number  | _25_               | Width of the legend box elements.                                     |
 | **shapeHeight**  | Number  | _20_               | Height of the legend box elements.                                    |
 | **shapePadding** | Number  | _1_                | Distance between consecutive legend box elements.                     |
+| **order** | Array | all | Category codes to list, in this order, e.g. only those which can be seen on the map. |
 | **noData**       | Boolean | _true_             | Show/hide the 'no data' legend box element.                           |
 | **noDataText**   | String  | _map.noDataText()_ | 'No data' label text.                                                 |
 
@@ -2577,6 +2581,8 @@ You can add zoom buttons with `map.zoomButtons(true)` and an inset toggle with `
 | ----------------------------------------------- | ------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | _map_.**zoomButtons**([*value*])                | Boolean       | -             | Show the zoom buttons.                                                                                                        |
 | _map_.**zoomButtonsPosition**([*value*])        | Array ([x,y]) | auto          | Position adjustment of the zoom buttons.                                                                                      |
+| _map_.**zoomButtonsReset**([*value*])           | boolean or string | false     | A third button under the zoom buttons, back to the first view. A string is its label (default "Reset view"). |
+| _map_.**cooperativeZoom**([*value*])            | boolean or string | false     | The mouse wheel scrolls the page, and zooms the map only with Ctrl or ⌘ held (as a trackpad pinch does). A string is the hint shown over the map, in which `{key}` stands for the key. |
 | _map_.**resetViewButton**([*value*])            | boolean or string | false     | Shows a button while the map is zoomed which takes it back to its first view. A string is its text (default "Reset view"). It is an HTML element with the class `em-reset-view`. |
 | _map_.**insetsButton**([*value*])               | Boolean       | -             | Show the insets toggle button.                                                                                                |
 | _map_.**insetsButtonPosition**([*value*])       | Array ([x,y]) | auto          | Position adjustment of the insets button.                                                                                     |
@@ -2674,6 +2680,7 @@ After changing some parameters, one of the following methods need to be executed
 | _map_.**restyle**()              | _this_ | Applies colour and style settings changed after `build()` (e.g. `categoryShading`, or `psSettings` fills and strokes) without resizing, recreating or rearranging symbols, so Dorling cartograms stay as they are. |
 | _map_.**zoomToRegion**(_ids_, _options_) | Promise  | Glides to a region (or several) and points it out, on its symbol where there is one. For a search box, say. Options: `duration` (ms), `fill` (share of the map the region should take) and `tooltip` (show its tooltip on arriving). Resolves to `false` if there is no such region. |
 | _map_.**zoomBy**(_factor_) | _this_ | Zooms in (factor above 1) or out about the middle of the map, for zoom buttons of a page's own. |
+| _map_.**resetView**()          | _this_ | Glides back to the first view. |
 | _map_.**updateRankedBarChart**() | _this_ | Force-update the [ranked bar chart](#ranked-bar-chart) after data or style changes.                                                     |
 | _map_.**updateLocations**()      | _this_ | Redraw the custom point location markers.                                                                                               |
 | _map_.**updateBackgroundMap**()  | _this_ | Show or hide the background map on an already-built map to match the current `backgroundMap()` value, without a full rebuild.           |

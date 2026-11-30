@@ -4,6 +4,9 @@ import { LegendConfig } from '../LegendConfig'
  * Configuration for the color legend in stripe composition maps.
  */
 export interface StripeCompositionColorLegendConfig {
+    /** Category codes to list, in this order, e.g. only those which can be seen on the map. @default all */
+    order?: string[]
+
     /** Title for the color legend. */
     title?: string | null
 
