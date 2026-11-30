@@ -9,6 +9,8 @@ export interface StripeMapConfig extends MapConfig {
     stripeSettings?: {
         width?: number
         orientation?: number
+        /** keeps the stripes as wide on screen at every zoom */
+        fixedWidth?: boolean
         otherColor?: string
         otherText?: string
     }

@@ -14,8 +14,10 @@ export interface StripeMap extends MapInstance {
         orientation: number
         otherColor: string
         otherText: string
+        fixedWidth: boolean
     }
-    stripeSettings(v: { width?: number; orientation?: number; otherColor?: string; otherText?: string }): this
+    /** `fixedWidth` keeps the stripes as wide on screen at every zoom */
+    stripeSettings(v: { width?: number; orientation?: number; otherColor?: string; otherText?: string; fixedWidth?: boolean }): this
 
     /** @deprecated Use stripeSettings({ width }) */
     stripeWidth(): number

@@ -58,6 +58,7 @@ export const decorateStripeLayer = function (out, config) {
         orientation: out.stripeOrientation_,
         otherColor: out.stripeOtherColor_,
         otherText: out.stripeOtherText_,
+        fixedWidth: false,
     }
 
     out.stripeSettings_ = { ...defaultStripeSettings, ...(config?.stripeSettings || {}) }
@@ -89,6 +90,7 @@ export const decorateStripeLayer = function (out, config) {
                 orientation: out.stripeOrientation_,
                 otherColor: out.stripeOtherColor_,
                 otherText: out.stripeOtherText_,
+                fixedWidth: out.stripeSettings_.fixedWidth,
             }
         }
 
@@ -228,7 +230,11 @@ export const decorateStripeLayer = function (out, config) {
                     .attr('height', 1)
                     .attr('patternUnits', 'userSpaceOnUse')
 
-                if (out.stripeOrientation()) {
+                if (out.stripeSettings_.fixedWidth) {
+                    // kept as wide on screen at every zoom: core/zoom.js rewrites the transform when a zoom ends
+                    const k = out.map.__lastTransform?.k || 1
+                    patt.attr('data-em-fixed-width', out.stripeOrientation() || 0).attr('patternTransform', `scale(${1 / k}) rotate(${out.stripeOrientation() || 0})`)
+                } else if (out.stripeOrientation()) {
                     patt.attr('patternTransform', 'rotate(' + out.stripeOrientation() + ')')
                 }
 

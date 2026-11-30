@@ -148,6 +148,7 @@ export const defineGeographicZoom = function (map) {
                 hideCollidingLabels(map)
             }
             unfreezeStrokeWidths(map)
+            keepPatternWidths(map, e.transform.k)
             svg.classed('em-dragging', false)
             map.onZoomEnd_?.(e, map)
             window.dispatchEvent(new CustomEvent('estatmap:zoomend-' + map.svgId_, { detail: map }))
@@ -665,4 +666,14 @@ const scaleStrokeWidths = function (transform, map, part = 'all') {
 
         el.attr('d', dPoly)
     })
+}
+
+// fill patterns which keep their width on screen (stripe maps with fixedWidth) are scaled against the zoom
+function keepPatternWidths(map, k) {
+    if (map.__patternScale === k) return
+    map.__patternScale = k
+    map.svg_
+        ?.node()
+        ?.querySelectorAll('pattern[data-em-fixed-width]')
+        .forEach((pattern) => pattern.setAttribute('patternTransform', `scale(${1 / k}) rotate(${pattern.getAttribute('data-em-fixed-width')})`))
 }
