@@ -394,7 +394,13 @@ export function cellCartogram(regions: CellCartogramRegion[], options: CellCarto
 export function dotDensity(
     features: any[],
     counts: (feature: any) => Record<string, number>,
-    options: { perDot: number; batches?: number; seed?: number }
+    options: {
+        perDot: number
+        batches?: number
+        seed?: number
+        /** where within an area its amounts are, such as the cells of a population grid */
+        places?: (feature: any) => { x: number; y: number; weight: number; size?: number }[] | undefined
+    }
 ): { features: any[]; dots: Record<string, number> }
 
 /**

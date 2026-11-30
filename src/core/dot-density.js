@@ -54,6 +54,36 @@ function scatter(feature, next) {
 }
 
 /**
+ * Returns a function giving random points where the amounts are known to be: a place is chosen in proportion to its
+ * weight, and a point within its square which falls inside the feature. Without any, or after many misses, the point
+ * is anywhere in the feature.
+ */
+function scatterIn(places, feature, next) {
+    const anywhere = scatter(feature, next)
+    let total = 0
+    const upTo = places.map((place) => (total += Math.max(0, place.weight) || 0))
+    if (!total) return anywhere
+    const parts = polygonsOf(feature.geometry)
+    const inside = (point) => parts.some(([outer, ...holes]) => polygonContains(outer, point) && !holes.some((hole) => polygonContains(hole, point)))
+    return () => {
+        for (let attempt = 0; attempt < 20; attempt++) {
+            const at = next() * total
+            let low = 0
+            let high = upTo.length - 1
+            while (low < high) {
+                const middle = (low + high) >> 1
+                if (upTo[middle] > at) high = middle
+                else low = middle + 1
+            }
+            const { x, y, size = 0 } = places[low]
+            const candidate = [x + (next() - 0.5) * size, y + (next() - 0.5) * size]
+            if (inside(candidate)) return candidate
+        }
+        return anywhere()
+    }
+}
+
+/**
  * Dot density: dots standing for equal amounts, scattered at random within each area, in one or several categories.
  *
  * Amounts smaller than a dot are carried to the next area (in the order given) rather than rounded away, so that the
@@ -70,10 +100,13 @@ function scatter(feature, next) {
  * @param {number} options.perDot the amount one dot stands for
  * @param {number} [options.batches=8] features per category
  * @param {number} [options.seed=1] another seed gives another scatter
+ * @param {(feature: object) => ({x: number, y: number, weight: number, size?: number}[]|undefined)} [options.places]
+ * where within an area its amounts are, such as the cells of a population grid: dots go to a place in proportion to its
+ * weight, anywhere in a square of its `size` around x, y that lies inside the area (a dasymetric dot map)
  * @returns {{features: object[], dots: Object<string, number>}} the features, with properties `id` and `category`,
  * and the number of dots of each category
  */
-export function dotDensity(features, counts, { perDot, batches = 8, seed = 1 } = {}) {
+export function dotDensity(features, counts, { perDot, batches = 8, seed = 1, places } = {}) {
     if (!(perDot > 0)) throw new Error('dotDensity: perDot has to be a positive number')
     const next = random(seed)
     const carried = {}
@@ -88,7 +121,7 @@ export function dotDensity(features, counts, { perDot, batches = 8, seed = 1 } =
             const n = Math.floor(sum / perDot)
             carried[category] = sum - n * perDot
             if (!n) continue
-            place ||= scatter(feature, next)
+            place ||= places ? scatterIn(places(feature) || [], feature, next) : scatter(feature, next)
             for (let i = 0; i < n; i++) {
                 const point = place()
                 if (point) (points[category] ||= []).push(point)

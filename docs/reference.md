@@ -1526,6 +1526,8 @@ const { features, dots } = eurostatmap.dotDensity(municipalities, (f) => votes[f
 // .dot-layer path { stroke-width: 1.5px; stroke-linecap: round; fill: none }
 ```
 
+Where it is known whereabouts in an area the amounts are, `places: (feature) => [{ x, y, weight, size }]` puts the dots there: each goes to a place in proportion to its weight, within a square of `size` around it and inside the area. With the cells of a population grid this gives a dasymetric dot map, which shows towns where they are.
+
 Amounts smaller than a dot are carried to the next area, so the dots of each category add up to its total. Each feature has `properties.category`; each category is split into several features listed in turn (`batches`), so that no category is painted wholly over another. The same data and `seed` always give the same dots. The positions are random within each area: they do not show where anyone is, and are best read at the scale the areas were drawn for.
 
 #### Dorling Cartograms

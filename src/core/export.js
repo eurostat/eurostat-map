@@ -227,6 +227,16 @@ export const exportSvgToPNG = async function (svgNode, options = {}) {
     const w = Math.round(width || sourceWidth * factor)
     const h = Math.round(height || sourceHeight * factor)
 
+    // strokes which keep their width on screen (vector-effect: non-scaling-stroke) would keep it in pixels of the
+    // picture too, and come out thinner the larger the picture: they grow with it
+    // (against the picture on the page: the clone takes the size of wherever it was put)
+    const enlarged = w / (svgNode.getBoundingClientRect().width || sourceWidth)
+    for (const element of svgNodeClone.querySelectorAll('*')) {
+        if (element.style?.vectorEffect !== 'non-scaling-stroke') continue
+        const stroke = parseFloat(element.style.strokeWidth)
+        if (stroke) element.style.strokeWidth = `${stroke * enlarged}px`
+    }
+
     // Give the image that size itself, so the browser draws the vectors at full resolution instead of enlarging a smaller picture
     svgNodeClone.setAttribute('width', String(w))
     svgNodeClone.setAttribute('height', String(h))
