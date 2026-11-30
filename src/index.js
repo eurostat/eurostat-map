@@ -18,7 +18,8 @@ import * as StripeComposition from './layers/composition/map-stripe.js'
 
 import { DEFAULTLABELS } from './core/decoration/labels'
 import { createStatMap } from './core/stat-map'
-export { contiguousCartogram, cellCartogram, demersCartogram } from './core/cartogram-geometry'
+export { contiguousCartogram, nonContiguousCartogram, cellCartogram, demersCartogram } from './core/cartogram-geometry'
+export { shadeClass, shadeColor, shadePalette } from './core/category-shading'
 export { dotDensity } from './core/dot-density'
 
 // set default d3 locale

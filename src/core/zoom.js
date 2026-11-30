@@ -8,6 +8,7 @@ import { hideSymbolRing } from './symbol-ring'
 import { MARKER_OFFSET } from './decoration/placenames'
 import { scrollWithOneFinger, updateTouchAction } from './touch-scroll'
 import { updateResetViewButton } from './buttons/reset-view-button'
+import { updateSwipeCompare } from './swipe-compare'
 
 //types
 /** @typedef {import('../types/core/MapInstance').MapInstance} MapInstance */
@@ -77,7 +78,7 @@ export const defineGeographicZoom = function (map) {
         // gestures starting on the legend, titles or footnote leave the map alone: there a finger scrolls the page and
         // a wheel scrolls it too
         .filter((e) => {
-            if (e.target.closest('.em-zoom-buttons, .em-button, .em-legend, .em-title, .em-subtitle, .em-footnote, .em-footer')) return false
+            if (e.target.closest('.em-zoom-buttons, .em-button, .em-swipe, .em-legend, .em-title, .em-subtitle, .em-footnote, .em-footer')) return false
             // nor do those starting off the map itself: between the items of a key above or below it, say, where there
             // is nothing to be the target
             if (!startsOnMap(map, e)) return false
@@ -115,6 +116,7 @@ export const defineGeographicZoom = function (map) {
             }
 
             map.__lastTransform = t
+            updateSwipeCompare(map)
 
             // a gesture of the reader, not a click which moves nothing or a view set by code
             if (e.sourceEvent && (t.k !== previousT.k || t.x !== previousT.x || t.y !== previousT.y)) startMotion(map)

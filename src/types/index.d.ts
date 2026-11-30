@@ -397,5 +397,20 @@ export function dotDensity(
     options: { perDot: number; batches?: number; seed?: number }
 ): { features: any[]; dots: Record<string, number> }
 
+/**
+ * Non-contiguous area cartogram: each region keeps its shape and place and is scaled until its area follows a value.
+ * `reference` is the quantile of the densities kept at full size (default 1: nothing grows, nothing overlaps).
+ */
+export function nonContiguousCartogram(features: any[], value: (feature: any) => number, options?: { reference?: number }): any[]
+
+/** Which class of thresholds a value falls in (0 below the first), or undefined without a number. */
+export function shadeClass(value: unknown, thresholds: number[]): number | undefined
+
+/** Shades of a category's colour, from light to dark, as maps with categoryShading draw them. */
+export function shadePalette(color: string, count: number): string[]
+
+/** The colour of a category in a shade class. */
+export function shadeColor(settings: { thresholds: number[]; shades?: (color: string, count: number) => string[] }, color: string, index: number): string
+
 /** A Demers cartogram: each region a square whose area follows a value, near where it is. */
 export function demersCartogram(regions: DemersCartogramRegion[], options: DemersCartogramOptions): DemersCartogramResult

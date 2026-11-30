@@ -50,6 +50,40 @@
 }
 
 /* shows the rest of a shortened key (core/legend-below.js) */
+/* the divider of a swipe comparison (core/swipe-compare.js) */
+.em-swipe {
+    cursor: ew-resize;
+    touch-action: none;
+}
+.em-swipe-line {
+    stroke: #222222;
+    stroke-width: 2px;
+}
+.em-swipe-label {
+    font: bold 14px Arial, Helvetica, sans-serif;
+    fill: #222222;
+    stroke: #ffffff;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+}
+.em-swipe-handle circle {
+    fill: #ffffff;
+    stroke: #222222;
+    stroke-width: 2px;
+}
+.em-swipe-handle:focus-visible circle {
+    stroke: #1a5fd0;
+    stroke-width: 4px;
+}
+.em-swipe-arrows {
+    fill: none;
+    stroke: #222222;
+    stroke-width: 2.5px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 .em-legend-more-target {
     pointer-events: all;
     cursor: pointer;

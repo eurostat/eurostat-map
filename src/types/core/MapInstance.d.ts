@@ -160,6 +160,22 @@ export interface MapInstance {
     /** Zooms in (factor above 1) or out about the middle of the map, e.g. for buttons of a page's own. */
     zoomBy(factor: number): this
 
+    /**
+     * On a built map, shows other colours of the regions to the left of a divider which the reader drags or moves with
+     * the arrow keys. `false` removes it.
+     */
+    swipeCompare(
+        options:
+            | false
+            | {
+                  fill: (id: string, feature: any) => string
+                  labels?: string[]
+                  position?: number
+                  label?: string
+                  onChange?: (position: number) => void
+              }
+    ): this
+
     /** Glides back to the first view. */
     resetView(): this
 

@@ -1,6 +1,8 @@
 // Cartogram geometries computed from planar (already projected) coordinates. The results are plain GeoJSON, to be drawn
 // as custom geometries with projectionFunction(d3.geoIdentity()):
 //  - contiguousCartogram(): regions stretched until their areas follow a value, staying joined to their neighbours;
+//  - nonContiguousCartogram(): each region keeps its shape and place, and is shrunk or grown until its area follows
+//    the value;
 //  - cellCartogram(): each region made of a number of equal hexagons or squares (seats, tiles...) near where it is.
 //  - demersCartogram(): each region a square sized by a value, near where it is.
 import { geoPath } from 'd3-geo'
@@ -73,6 +75,43 @@ export function contiguousCartogram(features, value, { iterations = 8 } = {}) {
         current = current.map((f) => ({ ...f, geometry: { type: f.geometry.type, coordinates: mapCoordinates(f.geometry.coordinates, move) } }))
     }
     return current
+}
+
+/**
+ * Non-contiguous area cartogram (Olson, 1976): every region keeps its shape and its place, and is scaled about its
+ * middle until its area follows a value. The region of the reference density keeps its size.
+ *
+ * @param {object[]} features GeoJSON polygon features in planar coordinates
+ * @param {(feature: object) => number} value the quantity the areas should follow
+ * @param {object} [options]
+ * @param {number} [options.reference=1] the quantile of the densities (value per area) kept at full size: 1, the
+ * densest, so that no region grows and none overlaps; lower, and the densest grow beyond their outlines
+ * @returns {object[]} new features, with the same properties, the largest first (so that small ones are drawn on top).
+ * Regions without a positive value are left out
+ */
+export function nonContiguousCartogram(features, value, { reference = 1 } = {}) {
+    const items = features
+        .map((feature) => ({ feature, value: Number(value(feature)), area: Math.abs(planar.area(feature)) }))
+        .filter((d) => d.value > 0 && d.area > 0)
+    if (!items.length) return []
+    const densities = items.map((d) => d.value / d.area).sort((a, b) => a - b)
+    const full = densities[Math.max(0, Math.min(densities.length - 1, Math.round(reference * (densities.length - 1))))]
+    return items
+        .map(({ feature, value, area }) => {
+            const factor = Math.sqrt(value / area / full)
+            // scaled about the middle of the largest part, so that a region with islands stays where its mainland is
+            const { type, coordinates } = feature.geometry
+            const parts = type === 'MultiPolygon' ? coordinates : [coordinates]
+            const largest = parts.reduce((best, rings) => {
+                const size = Math.abs(planar.area({ type: 'Polygon', coordinates: rings }))
+                return !best || size > best.size ? { size, rings } : best
+            }, null)
+            const [x, y] = planar.centroid({ type: 'Polygon', coordinates: largest.rings })
+            const scale = ([px, py]) => [x + factor * (px - x), y + factor * (py - y)]
+            return { size: area * factor * factor, feature: { ...feature, geometry: { type, coordinates: mapCoordinates(coordinates, scale) } } }
+        })
+        .sort((a, b) => b.size - a.size)
+        .map((d) => d.feature)
 }
 
 /** Cell lattices: centre of a column/row, outline, and the neighbour across each edge (edge k joins corners k, k + 1). */

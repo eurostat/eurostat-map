@@ -13,6 +13,7 @@ import { getDefaultScalebarConfig, mergeScalebarConfig } from './decoration/scal
 import { attachLocationsApi } from './locations.js'
 import { applyMapAccessibility, setupKeyboardNavigation, setupLegendNavigation, prefersReducedMotion } from './accessibility.js'
 import { zoomIdentity } from 'd3-zoom'
+import { swipeCompare } from './swipe-compare'
 import { applyBorderModeClasses, updateResponsiveMap } from './layout'
 import { DEFAULT_FIT_ZOOM } from './geo/projection'
 import { attachMapTemplate } from './map-template'
@@ -631,6 +632,11 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
     /** Zooms in (factor > 1) or out about the middle of the map, for buttons of a page's own. */
     out.zoomBy = function (factor) {
         if (out.svg_ && out.__zoomBehavior) out.svg_.transition().duration(350).call(out.__zoomBehavior.scaleBy, factor)
+        return out
+    }
+
+    out.swipeCompare = function (options) {
+        swipeCompare(out, options)
         return out
     }
 

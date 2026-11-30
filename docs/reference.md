@@ -1512,6 +1512,10 @@ const { squares, centers, sides } = eurostatmap.demersCartogram(
 
 `cells` are polygon features with the properties `id` (`region-index`), `region` and `index`; `outlines` is a line feature with the borders between regions; `centers` gives the middle of each region's cells, for labels. Use `shape: 'square'` and a count of 1 for a tile map.
 
+#### Non-contiguous cartograms
+
+`nonContiguousCartogram(features, value, { reference })` keeps each region's shape and place and scales it until its area follows the value. With the default `reference: 1` the densest region keeps its size, so nothing overlaps; a lower quantile lets the densest grow beyond their outlines. The largest come first in the result, so that small ones are drawn on top.
+
 #### Dot density
 
 `dotDensity` scatters dots standing for equal amounts within planar polygons, in one or several categories:
@@ -2698,6 +2702,7 @@ After changing some parameters, one of the following methods need to be executed
 | _map_.**zoomToRegion**(_ids_, _options_) | Promise  | Glides to a region (or several) and points it out, on its symbol where there is one. For a search box, say. Options: `duration` (ms), `fill` (share of the map the region should take) and `tooltip` (show its tooltip on arriving). Resolves to `false` if there is no such region. |
 | _map_.**zoomBy**(_factor_) | _this_ | Zooms in (factor above 1) or out about the middle of the map, for zoom buttons of a page's own. |
 | _map_.**resetView**()          | _this_ | Glides back to the first view. |
+| _map_.**swipeCompare**(_options_) | _this_ | On a built map, shows other colours of the regions left of a divider which the reader drags, or moves with the arrow keys: `{ fill: (id) => colour, labels: ['2023', '2026'], position: 0.5, label, onChange }`. `false` removes it. |
 | _map_.**updateRankedBarChart**() | _this_ | Force-update the [ranked bar chart](#ranked-bar-chart) after data or style changes.                                                     |
 | _map_.**updateLocations**()      | _this_ | Redraw the custom point location markers.                                                                                               |
 | _map_.**updateBackgroundMap**()  | _this_ | Show or hide the background map on an already-built map to match the current `backgroundMap()` value, without a full rebuild.           |
