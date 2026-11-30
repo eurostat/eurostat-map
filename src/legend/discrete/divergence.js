@@ -1,11 +1,45 @@
 // The point-of-divergence line and labels of diverging discrete legends
 import { getFontSizeFromClass } from '../../core/utils'
 
-export function drawDivergingLine(out, y, config, scaleTopY, scaleBottomY) {
+/**
+ * Where a legend's classes diverge. With `divergenceValue` the legend finds it among the class limits: at a limit, the
+ * line goes there (`below` classes lie under it); inside a class, that whole class is the middle (`neutral`, counted
+ * from the lowest) and there is a range of divergence instead of a threshold. Without it, `pointOfDivergence` counts
+ * the boundary from the top of the vertical legend.
+ *
+ * @returns {{index: number}|{neutral: number}|null} index: the boundary, as `pointOfDivergence` counts it
+ */
+export function resolveDivergence(out, config, n) {
+    if (!config.pointOfDivergenceLabel) return null
+    const value = config.divergenceValue
+    const classifier = out.getColorClassifier?.(out)
+    if (value !== undefined && value !== null && classifier?.invertExtent) {
+        const close = (a) => Number.isFinite(a) && Math.abs(a - value) <= 1e-9 * Math.max(1, Math.abs(value))
+        const indexOf = (below) => ({ index: out.ascending ? n - below : below })
+        for (let ecl = 0; ecl < n; ecl++) {
+            const [low, high] = classifier.invertExtent(ecl)
+            if (close(high)) return indexOf(ecl + 1)
+            if (ecl === 0 && close(low)) return indexOf(0)
+            if (!(low > value) && !(high <= value)) return { neutral: ecl }
+        }
+        return null
+    }
+    return config.pointOfDivergence === undefined || config.pointOfDivergence === null ? null : { index: config.pointOfDivergence }
+}
+
+/**
+ * @param {object} [range] for a middle class: no line across the legend, the arrows leave from the top (`y`) and the
+ * bottom of its swatch, and a side without further classes has no arrow
+ * @param {number} range.bottom
+ * @param {boolean} range.up
+ * @param {boolean} range.down
+ */
+export function drawDivergingLine(out, y, config, scaleTopY, scaleBottomY, range) {
     const container = out._discreteLegendContainer.append('g').attr('class', 'em-legend-divergence-container')
     const markerHeight = 6
     const x = 0
-    if (config.labelType == 'ranges') y = y + config.pointOfDivergencePadding / 2 // move to the middle of the space between legend item
+    if (config.labelType == 'ranges' && !range) y = y + config.pointOfDivergencePadding / 2 // move to the middle of the space between legend item
+    const bottomY = range ? range.bottom : y
     const maxLabelLength = out._discreteLegendContainer
         .selectAll('.em-legend-label')
         .filter(function () {
@@ -17,7 +51,7 @@ export function drawDivergingLine(out, y, config, scaleTopY, scaleBottomY) {
     const lineLength =
         config.divergingLineLength || config.shapeWidth + config.labelOffsets?.x + maxLabelLength + config.labelOffsets?.x + divergingLinePadding // rect > offset > label > offset > padding > vertical line
 
-    const showDivergingLine = config.showDivergingLine ?? true
+    const showDivergingLine = !range && (config.showDivergingLine ?? true)
     if (showDivergingLine) {
         // Draw the horizontal divergence line
         container
@@ -53,7 +87,7 @@ export function drawDivergingLine(out, y, config, scaleTopY, scaleBottomY) {
         const extremesArrowMargin = 20
         const autoExtendArrows = labelsAtExtremes && config.divergingArrowLength == null
         const upLength = autoExtendArrows ? Math.max(y - scaleTopY - extremesArrowMargin, markerHeight) : directionLineLength
-        const downLength = autoExtendArrows ? Math.max(scaleBottomY - y - extremesArrowMargin, markerHeight) : directionLineLength
+        const downLength = autoExtendArrows ? Math.max(scaleBottomY - bottomY - extremesArrowMargin, markerHeight) : directionLineLength
 
         // Add arrowhead marker definition
         const defs = container.append('defs')
@@ -83,9 +117,9 @@ export function drawDivergingLine(out, y, config, scaleTopY, scaleBottomY) {
             .append('line')
             .attr('class', 'em-legend-diverging-line')
             .attr('x1', directionLineX)
-            .attr('y1', y)
+            .attr('y1', bottomY)
             .attr('x2', directionLineX)
-            .attr('y2', y + downLength)
+            .attr('y2', bottomY + downLength)
             .attr('marker-end', 'url(#arrowhead)')
 
         // Labels for the upward and downward arrows: either beside the arrow (default) or
@@ -93,7 +127,7 @@ export function drawDivergingLine(out, y, config, scaleTopY, scaleBottomY) {
         // the divergence point (default) or up near the top/bottom of the whole scale ('at
         // extremes').
         const upTipY = y - upLength
-        const downTipY = y + downLength
+        const downTipY = bottomY + downLength
 
         if (labelsStacked) {
             // Gap in pixels between an arrow tip and its label, when not positioned at the
@@ -142,13 +176,26 @@ export function drawDivergingLine(out, y, config, scaleTopY, scaleBottomY) {
                 .attr('dy', '0.3em')
                 .text(labels[1])
         }
+        if (range) {
+            // nothing lies beyond the middle class on this side: neither arrow nor label
+            const arrows = container.selectAll('line.em-legend-diverging-line').nodes()
+            const texts = container.selectAll('text').nodes()
+            for (const [shown, i] of [
+                [range.up, 0],
+                [range.down, 1],
+            ]) {
+                if (shown) continue
+                arrows[i]?.remove()
+                texts[i]?.remove()
+            }
+        }
     } else {
         // just the single label
         container
             .append('text')
             .attr('class', 'em-legend-diverging-label em-legend-label')
             .attr('x', x + lineLength + 5)
-            .attr('y', y)
+            .attr('y', (y + bottomY) / 2)
             .attr('dy', '0.3em')
             .text(config.pointOfDivergenceLabel)
     }
@@ -173,7 +220,10 @@ export function drawDivergingLine(out, y, config, scaleTopY, scaleBottomY) {
 }
 
 export function drawHorizontalDivergence(out, config, c) {
-    const { xSeam, barWidth, titlePadding, tickLength, labelFontSize } = c
+    // a middle class: the arrows leave from the two sides of its swatch (from..to) and no line crosses the bar
+    const { xSeam, range, barWidth, titlePadding, tickLength, labelFontSize } = c
+    const from = range ? range.from : xSeam
+    const to = range ? range.to : xSeam
     const container = out._discreteLegendContainer.append('g').attr('class', 'em-legend-divergence-container')
     const markerHeight = 6
     const labels = config.pointOfDivergenceLabel.split('|')
@@ -181,7 +231,7 @@ export function drawHorizontalDivergence(out, config, c) {
     // the line runs down from the top of the bar, past the labels
     const lineLength = config.divergingLineLength || config.shapeHeight + tickLength + 2 + labelFontSize + (config.divergingLinePadding ?? 15)
     const yEnd = titlePadding + lineLength
-    const showDivergingLine = config.showDivergingLine ?? true
+    const showDivergingLine = !range && (config.showDivergingLine ?? true)
     if (showDivergingLine) {
         container
             .append('line')
@@ -231,36 +281,36 @@ export function drawHorizontalDivergence(out, config, c) {
             const leftLabel = makeLabel(leftText, 0, yEnd, 'start', '0.3em')
             const rightLabel = makeLabel(rightText, barWidth, yEnd, 'end', '0.3em')
             if (config.divergingArrowLength == null) {
-                leftLen = Math.max(xSeam - leftLabel.node().getBBox().width - 10, markerHeight)
-                rightLen = Math.max(barWidth - xSeam - rightLabel.node().getBBox().width - 10, markerHeight)
+                leftLen = Math.max(from - leftLabel.node().getBBox().width - 10, markerHeight)
+                rightLen = Math.max(barWidth - to - rightLabel.node().getBBox().width - 10, markerHeight)
             }
         }
         container
             .append('line')
             .attr('class', 'em-legend-diverging-line')
-            .attr('x1', xSeam)
+            .attr('x1', from)
             .attr('y1', yEnd)
-            .attr('x2', xSeam - leftLen)
+            .attr('x2', from - leftLen)
             .attr('y2', yEnd)
             .attr('marker-end', 'url(#arrowhead)')
         container
             .append('line')
             .attr('class', 'em-legend-diverging-line')
-            .attr('x1', xSeam)
+            .attr('x1', to)
             .attr('y1', yEnd)
-            .attr('x2', xSeam + rightLen)
+            .attr('x2', to + rightLen)
             .attr('y2', yEnd)
             .attr('marker-end', 'url(#arrowhead)')
 
         if (!atExtremes) {
             if (stacked) {
                 // above each arrow, running outwards from the line
-                makeLabel(leftText, xSeam - 6, yEnd - 4, 'end', '0')
-                makeLabel(rightText, xSeam + 6, yEnd - 4, 'start', '0')
+                makeLabel(leftText, from - 6, yEnd - 4, 'end', '0')
+                makeLabel(rightText, to + 6, yEnd - 4, 'start', '0')
             } else {
                 // beyond each arrow tip
-                makeLabel(leftText, xSeam - leftLen - 8, yEnd, 'end', '0.3em')
-                makeLabel(rightText, xSeam + rightLen + 8, yEnd, 'start', '0.3em')
+                makeLabel(leftText, from - leftLen - 8, yEnd, 'end', '0.3em')
+                makeLabel(rightText, to + rightLen + 8, yEnd, 'start', '0.3em')
             }
         }
 
@@ -274,6 +324,22 @@ export function drawHorizontalDivergence(out, config, c) {
                 .attr('x', xSeam)
                 .attr('y', yEnd + 4)
                 .attr('dy', '0.9em')
+        }
+        if (range) {
+            const arrows = container.selectAll('line.em-legend-diverging-line').nodes()
+            for (const [shown, i, text] of [
+                [range.left, 0, leftText],
+                [range.right, 1, rightText],
+            ]) {
+                if (shown) continue
+                arrows[i]?.remove()
+                container
+                    .selectAll('text')
+                    .filter(function () {
+                        return this.textContent === text
+                    })
+                    .remove()
+            }
         }
     } else {
         // single label under the end of the line; it replaces the threshold value at that seam

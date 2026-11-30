@@ -1,7 +1,7 @@
 // Vertical discrete colour legend: a stack of class swatches labelled by range or by threshold
 import { appendLegendSwatchRows, rangesDecorator, swatchStackLayout, thresholdsDecorator } from '../legend-swatch'
 import { highlightClass, getTitlePadding } from './shared'
-import { drawDivergingLine } from './divergence'
+import { drawDivergingLine, resolveDivergence } from './divergence'
 import { appendVerticalMaxMin } from './max-min'
 
 /** Swatches as {color, hover handlers} items, in legend order (descending legends list the top class first). */
@@ -24,11 +24,17 @@ function classItems(out, numberOfClasses) {
 }
 
 /** Draw the point-of-divergence line once the labels exist, so it can clear the widest one. */
-function appendDivergence(out, config, numberOfClasses, titlePadding) {
-    if (!config.pointOfDivergenceLabel) return
+function appendDivergence(out, config, numberOfClasses, titlePadding, divergence) {
+    if (!divergence) return
     const stack = swatchStackLayout({ count: numberOfClasses, shapeHeight: config.shapeHeight, startY: titlePadding })
+    if (divergence.neutral !== undefined) {
+        const row = out.ascending ? numberOfClasses - divergence.neutral - 1 : divergence.neutral
+        const range = { bottom: stack.rowY(row) + config.shapeHeight, up: row > 0, down: row < numberOfClasses - 1 }
+        drawDivergingLine(out, stack.rowY(row), config, stack.top, stack.bottom, range)
+        return
+    }
     for (let i = 0; i < numberOfClasses; i++) {
-        if (i == config.pointOfDivergence) drawDivergingLine(out, stack.rowY(i), config, stack.top, stack.bottom)
+        if (i == divergence.index) drawDivergingLine(out, stack.rowY(i), config, stack.top, stack.bottom)
     }
 }
 
@@ -40,6 +46,7 @@ export function createThresholdsLegend(out, config) {
     const classifier = out.getColorClassifier(out)
     const labelFormatter = out.getLabelFormatter(out)
     const sepLineLength = config.sepLineLength ?? config.shapeWidth
+    const divergence = resolveDivergence(out, config, numberOfClasses)
 
     appendLegendSwatchRows(out._discreteLegendContainer, classItems(out, numberOfClasses), {
         shapeWidth: config.shapeWidth,
@@ -58,7 +65,7 @@ export function createThresholdsLegend(out, config) {
             },
             // mark the label at the divergence so drawDivergingLine can move it
             onLabel: (label, i) => {
-                if (config.pointOfDivergenceLabel && i == config.pointOfDivergence - 1) label.attr('class', 'em-legend-label em-legend-label-divergence')
+                if (divergence && i == divergence.index - 1) label.attr('class', 'em-legend-label em-legend-label-divergence')
             },
         }),
     })
@@ -71,7 +78,7 @@ export function createThresholdsLegend(out, config) {
         classifier,
         labelFormatter,
     })
-    appendDivergence(out, config, numberOfClasses, titlePadding)
+    appendDivergence(out, config, numberOfClasses, titlePadding, divergence)
 }
 
 /** Swatches each labelled with its own range (the 'ranges' label type). */
@@ -82,10 +89,11 @@ export function createRangesLegend(out, config) {
     const titlePadding = getTitlePadding(out)
     const sepLineLength = config.sepLineLength ?? config.shapeWidth
 
+    const divergence = resolveDivergence(out, config, numberOfClasses)
     const items = classItems(out, numberOfClasses).map((item, i) => ({
         ...item,
         // shift legend items down after the point of divergence if applicable
-        yOffset: config.pointOfDivergenceLabel && i >= config.pointOfDivergence ? config.pointOfDivergencePadding : 0,
+        yOffset: i >= divergence?.index ? config.pointOfDivergencePadding : 0,
         label: config.labels ? config.labels[i] : labelFormatter(colorClassifier.invertExtent(item.ecl)[out.ascending ? 0 : 1], i),
     }))
     appendLegendSwatchRows(out._discreteLegendContainer, items, {
@@ -96,5 +104,5 @@ export function createRangesLegend(out, config) {
         decorate: rangesDecorator(sepLineLength),
     })
 
-    appendDivergence(out, config, numberOfClasses, titlePadding)
+    appendDivergence(out, config, numberOfClasses, titlePadding, divergence)
 }

@@ -121,6 +121,7 @@ export const LEGEND_OPTIONS = [
     'padding',
     'pattern',
     'patternId',
+    'divergenceValue',
     'pointOfDivergence',
     'pointOfDivergenceLabel',
     'pointOfDivergenceLabelsAtExtremes',

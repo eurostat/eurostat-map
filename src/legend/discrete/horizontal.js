@@ -4,7 +4,7 @@ import { getFontSizeFromClass } from '../../core/utils'
 import { appendLegendSwatch, appendLegendSwatchLabel, swatchBarLayout, assignLabelRows } from '../legend-swatch'
 import { highlightClass, getTitlePadding } from './shared'
 import { appendExtraSwatchRow, extraSwatchRows } from './extras'
-import { drawHorizontalDivergence } from './divergence'
+import { drawHorizontalDivergence, resolveDivergence } from './divergence'
 import { resolveMaxMin } from './max-min'
 import { legendsBelowMap } from '../../core/legend-below'
 
@@ -35,10 +35,12 @@ export function createHorizontalLegend(out, config) {
 
     // Point of divergence: s = number of classes to the left of the divergence seam. The config index counts
     // from the top of the equivalent vertical legend, so it is mirrored when the vertical one would be ascending.
-    const hasDivergence = !!config.pointOfDivergenceLabel && config.pointOfDivergence != null
+    const divergence = resolveDivergence(out, config, n)
+    const neutral = divergence?.neutral
+    const hasDivergence = divergence?.index !== undefined
     let s = null
     if (hasDivergence) {
-        const idx = config.pointOfDivergence
+        const idx = divergence.index
         s = out.ascending ? n - idx : idx
         if (!(s >= 0 && s <= n)) s = null
     }
@@ -120,6 +122,9 @@ export function createHorizontalLegend(out, config) {
     if (hasDivergence && s !== null) {
         const xSeam = bar.breakX
         drawHorizontalDivergence(out, config, { xSeam, barWidth, titlePadding, tickLength, labelFontSize })
+    } else if (neutral !== undefined) {
+        const range = { from: itemX(neutral), to: itemX(neutral) + itemWidth, left: neutral > 0, right: neutral < n - 1 }
+        drawHorizontalDivergence(out, config, { xSeam: (range.from + range.to) / 2, range, barWidth, titlePadding, tickLength, labelFontSize })
     }
 }
 

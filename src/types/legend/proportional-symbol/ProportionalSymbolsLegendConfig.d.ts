@@ -128,6 +128,8 @@ export interface ProportionalSymbolColorLegendConfig {
 
     /** Value at the point of divergence in diverging legends. */
     pointOfDivergence?: number
+    /** The value the classes diverge from, used instead of pointOfDivergence: at a class limit, or the whole middle class */
+    divergenceValue?: number
 
     /** Padding around divergence point in pixels. @default 7 */
     pointOfDivergencePadding?: number

@@ -38,6 +38,8 @@ export interface ChoroplethLegendConfig extends LegendConfig {
 
     /** Class index/value position used for diverging legends. */
     pointOfDivergence?: number
+    /** The value the classes diverge from, used instead of pointOfDivergence: at a class limit, or the whole middle class */
+    divergenceValue?: number
 
     /** Extra padding around the divergence marker in pixels. @default 7 */
     pointOfDivergencePadding?: number
