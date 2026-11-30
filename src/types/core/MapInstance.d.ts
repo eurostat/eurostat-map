@@ -456,6 +456,22 @@ export interface MapInstance {
     placenames(): boolean
     placenames(show: boolean): this
 
+    /** URL of a CSV of place names (name, lon, lat, rs, r1). @default Eurostat's euronym */
+    placenamesSource(): string | undefined
+    placenamesSource(url: string): this
+
+    /** From [longitude, latitude] to the map, for custom geometries which the page projected itself. */
+    placenamesProjection(): ((point: [number, number]) => [number, number]) | undefined
+    placenamesProjection(fn: (point: [number, number]) => [number, number]): this
+
+    /** Place names appear from this zoom factor on. */
+    placenamesMinZoom(): number | undefined
+    placenamesMinZoom(k: number): this
+
+    /** Font size of the place names, in pixels. @default 13 */
+    placenamesFontSize(): number | undefined
+    placenamesFontSize(px: number): this
+
     /**
      * Get or set label configuration for country names, statistical values, etc.
      * @example map.labels({ values: true, backgrounds: true, backgroundFill: '#B19122', statLabelTextColor: '#fff', backgroundPadding: { x: 6, y: 3 }, backgroundBorderRadius: 4 })

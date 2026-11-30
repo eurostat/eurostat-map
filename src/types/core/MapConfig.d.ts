@@ -283,6 +283,18 @@ export interface MapConfig {
     /** Show/hide placename labels. */
     placenames?: boolean
 
+    /** URL of a CSV of place names (columns name, lon, lat, rs, r1, as Eurostat's euronym, the default). */
+    placenamesSource?: string
+
+    /** From [longitude, latitude] to the map, for custom geometries which the page projected itself. */
+    placenamesProjection?: (point: [number, number]) => [number, number]
+
+    /** Place names appear from this zoom factor on. */
+    placenamesMinZoom?: number
+
+    /** Font size of the place names, in pixels. @default 13 */
+    placenamesFontSize?: number
+
     /** Filter function for placename labels. */
     placenamesFilter?: (name: any) => boolean
 

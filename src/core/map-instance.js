@@ -74,6 +74,10 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
     out.position_ = { x: undefined, y: undefined, z: undefined } // initial map view
     out.placenames_ = false // load placenames from placenames.js
     out.placenamesFilter_ = undefined // function to filter placenames
+    out.placenamesSource_ = undefined // URL of a CSV of place names (name, lon, lat, rs, r1); default: Eurostat's euronym
+    out.placenamesProjection_ = undefined // [lon, lat] -> [x, y], for geometries the page projected itself
+    out.placenamesMinZoom_ = undefined // names appear from this zoom factor on
+    out.placenamesFontSize_ = undefined // @default 13
 
     //cartograms
     out.gridCartogram_ = false // draw geometries as grid cells

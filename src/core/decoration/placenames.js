@@ -18,7 +18,7 @@ export async function loadPlacenames(out, url = defaultPlacenamesURL()) {
 
 export async function addPlacenameLabels(out) {
     if (!out._placenameLabels) {
-        await loadPlacenames(out)
+        await loadPlacenames(out, out.placenamesSource_)
     }
 
     // Initial append
@@ -60,8 +60,8 @@ export function appendPlacenameLabels(out) {
         .text((d) => d.name)
         .attr('class', 'em-placename')
         // Font-size scaled immediately based on zoom
-        .attr('data-fs', (d) => 13 * d.sizeFactor) // base size, used by the live counter-scaling in zoom.js
-        .attr('font-size', (d) => `${(13 * d.sizeFactor) / zoomFactor}px`)
+        .attr('data-fs', (d) => (out.placenamesFontSize_ || 13) * d.sizeFactor) // base size, used by the live counter-scaling in zoom.js
+        .attr('font-size', (d) => `${((out.placenamesFontSize_ || 13) * d.sizeFactor) / zoomFactor}px`)
         .attr('font-weight', (d) => (d.sizeFactor > 1 ? 'bold' : 'normal'))
         .attr('dy', '-0.35em')
 
@@ -96,33 +96,66 @@ const getFilteredPlacenames = function (out) {
     const y1 = t.invertY(height) + padding
 
     const filtered = []
+    // a projection of the page's own, from longitude and latitude to the map: for geometries it projected itself
+    const own = out.placenamesProjection_
+    if (t.k < (out.placenamesMinZoom_ || 0)) return filtered
+    // the most prominent places first: they are the ones kept where there is not room for all
+    const labels = own ? [...out._placenameLabels].sort((a, b) => b.rs - a.rs) : out._placenameLabels
+    const taken = own ? labelsAlready(out, t) : []
 
-    for (const d of out._placenameLabels) {
+    for (const d of labels) {
         const rs = +d.rs
         const r1 = +d.r1
-        if (!rs || resolution > rs) continue
+        if (!rs || (!own && resolution > rs)) continue
 
         const lon = +d.lon
         const lat = +d.lat
 
         // 4326 → map CRS → base SVG
-        const [xMap, yMap] = projectToMap(out, lon, lat)
-        const [sx, sy] = projection([xMap, yMap])
+        const [sx, sy] = own ? own([lon, lat]) : projection(projectToMap(out, lon, lat))
 
         // viewport test in BASE coords
         if (sx < x0 || sx > x1 || sy < y0 || sy > y1) continue
+
+        let here = resolution
+        if (own) {
+            // metres to a pixel at this place, from the length on the map of a hundredth of a degree northwards
+            const [nx, ny] = own([lon, lat + 0.01])
+            here = 1111 / (Math.hypot(nx - sx, ny - sy) * t.k)
+            if (!(here <= rs)) continue
+            // the room the name takes, left out where another is already
+            const size = (out.placenamesFontSize_ || 13) / t.k
+            const box = [sx, sy - 1.35 * size, sx + 0.55 * size * d.name.length, sy]
+            if (taken.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue
+            taken.push(box)
+        }
 
         filtered.push({
             ...d,
             screenX: sx, // unchanged
             screenY: sy, // unchanged
-            sizeFactor: resolution > r1 ? 1 : 1.1,
+            sizeFactor: here > r1 ? 1 : 1.1,
         })
 
         if (filtered.length >= maxLabels) break
     }
 
     return filtered
+}
+
+/** The boxes, in map coordinates, of the names the map already shows (its labels). */
+function labelsAlready(out, t) {
+    const zoomGroup = out.svg_?.node()?.querySelector('#em-zoom-group-' + out.svgId_)
+    const frame = zoomGroup?.getScreenCTM?.()?.inverse()
+    if (!frame) return []
+    return Array.from(zoomGroup.querySelectorAll('#em-labels .em-geographic-label'))
+        .filter((label) => label.style.visibility !== 'hidden')
+        .map((label) => {
+            const r = label.getBoundingClientRect()
+            const from = new DOMPoint(r.left, r.top).matrixTransform(frame)
+            const to = new DOMPoint(r.right, r.bottom).matrixTransform(frame)
+            return [from.x, from.y, to.x, to.y]
+        })
 }
 
 /**

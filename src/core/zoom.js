@@ -1,5 +1,5 @@
 import { zoom, zoomIdentity } from 'd3-zoom'
-import { select } from 'd3-selection'
+import { select, pointer } from 'd3-selection'
 import { taperedPolygonForLink } from '../layers/flow/sankey'
 import { isCompact } from './layout-profile'
 import { hideCollidingLabels } from './decoration/label-layout'
@@ -77,6 +77,9 @@ export const defineGeographicZoom = function (map) {
         // a wheel scrolls it too
         .filter((e) => {
             if (e.target.closest('.em-zoom-buttons, .em-button, .em-legend, .em-title, .em-subtitle, .em-footnote, .em-footer')) return false
+            // nor do those starting off the map itself: between the items of a key above or below it, say, where there
+            // is nothing to be the target
+            if (!startsOnMap(map, e)) return false
             // cooperative zooming: the wheel scrolls the page, and zooms the map only with Ctrl or ⌘ held
             if (e.type === 'wheel' && map.cooperativeZoom_ && !e.ctrlKey && !e.metaKey) {
                 showZoomHint(map)
@@ -164,6 +167,17 @@ export const defineGeographicZoom = function (map) {
     // the page under the map), and moves the map when it starts sideways; two fingers pinch or pan it.
     if (isCompact(map)) scrollWithOneFinger(svg)
     updateResetViewButton(map, zoomIdentity) // removes the button of a previous build
+}
+
+/** Whether a gesture (every finger of it) starts within the rectangle the map is drawn in. */
+function startsOnMap(map, event) {
+    const drawing = map.svg_?.node()?.querySelector('#em-drawing-' + map.svgId_)
+    if (!drawing) return true
+    const points = event.touches ? Array.from(event.changedTouches) : [event]
+    return points.every((point) => {
+        const [x, y] = pointer(point, drawing)
+        return !Number.isFinite(x) || (x >= 0 && x <= map.width_ && y >= 0 && y <= map.height_)
+    })
 }
 
 /** Says over the map, for a moment, how to zoom it with the wheel. */

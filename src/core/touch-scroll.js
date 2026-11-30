@@ -20,7 +20,10 @@ const isHome = (node) => zoomTransform(node).k === 1
  * @param {{k: number}} transform the zoom transform now
  */
 export function updateTouchAction(svg, transform) {
-    svg.style('touch-action', transform.k === 1 ? 'pan-y' : 'none')
+    // the legends and titles around the map let the page scroll at every zoom. The map itself, once zoomed, does not
+    // (a browser which ignores this on part of an svg is held by d3-zoom cancelling the movements it follows)
+    svg.style('touch-action', 'pan-y')
+    svg.select('.em-drawing-group').style('touch-action', transform.k === 1 ? null : 'none')
 }
 
 /** @param {object} svg d3 selection of the map's svg, with its zoom behaviour already applied */
