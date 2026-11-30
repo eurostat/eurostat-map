@@ -1,3 +1,4 @@
+import { embedWebFonts } from './export-fonts'
 import { applyComputedStylesToSVG, ensureSvgSize, getDownloadURL } from './utils'
 
 /** The copyright notice of the boundaries the library loads. */
@@ -65,7 +66,9 @@ const addAttributionLine = function (svg, notice) {
         text.setAttribute('class', 'em-export-attribution')
         text.setAttribute('x', String(x + 5))
         text.setAttribute('y', String(y + height + (i + 1) * lineHeight - 2))
-        text.setAttribute('style', 'font: 11px Arial, sans-serif; fill: #555555; stroke: none')
+        const family = svg.querySelector('.em-footnote')?.style.fontFamily || 'Arial, sans-serif'
+        text.setAttribute('style', 'font-size: 11px; fill: #555555; stroke: none')
+        text.style.fontFamily = family
         text.textContent = line
         svg.appendChild(text)
     })
@@ -197,6 +200,7 @@ export const exportSvgToPNG = async function (svgNode, options = {}) {
     plainLinks(svgNodeClone)
     unwrapForeignObjects(svgNodeClone)
     addAttributionLine(svgNodeClone, options.attribution)
+    await embedWebFonts(svgNodeClone)
 
     // Insert a background rect as first child if none present
     const svgWidth =
