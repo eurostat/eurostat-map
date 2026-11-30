@@ -10,6 +10,8 @@ const defaultPlacenamesURL = () =>
         ? 'https://ec.europa.eu/eurostat/cache/GISCO/pub/euronym/v3/UTF_LATIN/50/EUR.csv'
         : 'https://raw.githubusercontent.com/eurostat/euronym/main/pub/v3/UTF_LATIN/50/EUR.csv'
 
+const listeners = new Map() // svg id -> its zoom listener
+
 // Load once and store all labels
 export async function loadPlacenames(out, url = defaultPlacenamesURL()) {
     const raw = await csv(url)
@@ -27,10 +29,12 @@ export async function addPlacenameLabels(out) {
     // Initial append
     appendPlacenameLabels(out)
 
-    // Update on zoom/pan
-    window.addEventListener('estatmap:zoomend-' + out.svgId_, (e) => {
-        updatePlacenameLabels(e.detail, e.detail.__lastTransform)
-    })
+    // Update on zoom/pan: one listener for each map's svg, however often it is built again
+    const event = 'estatmap:zoomend-' + out.svgId_
+    window.removeEventListener(event, listeners.get(out.svgId_))
+    const listener = (e) => updatePlacenameLabels(e.detail, e.detail.__lastTransform)
+    listeners.set(out.svgId_, listener)
+    window.addEventListener(event, listener)
 }
 
 /**

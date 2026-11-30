@@ -164,6 +164,17 @@ export const decoratePieLayer = function (out, config) {
         return maxRaw || 1
     }
 
+    // restyle(): the symbols drawn again with the settings as they now are, without being arranged again
+    out.restyleSymbols = function () {
+        out._restyling_ = true
+        try {
+            out.updateClassification()
+            out.updateStyle()
+        } finally {
+            out._restyling_ = false
+        }
+    }
+
     // ── Styling ──────────────────────────────────────────────────────────────
     //@override
     out.updateStyle = function () {
@@ -177,7 +188,10 @@ export const decoratePieLayer = function (out, config) {
             }
             applyStyleToMap(out)
 
-            if (out.dorling_ && !out.gridCartogram_) {
+            // restyled symbols of the same sizes stay where the arrangement put them
+            const sizes = `${out.compositionSettings_.minSize},${out.compositionSettings_.maxSize}`
+            if (out.dorling_ && !out.gridCartogram_ && !(out._restyling_ && out._arrangedSizes_ === sizes)) {
+                out._arrangedSizes_ = sizes
                 runDorlingSimulation(
                     out,
                     (d) => {
