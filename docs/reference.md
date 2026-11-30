@@ -1512,6 +1512,18 @@ const { squares, centers, sides } = eurostatmap.demersCartogram(
 
 `cells` are polygon features with the properties `id` (`region-index`), `region` and `index`; `outlines` is a line feature with the borders between regions; `centers` gives the middle of each region's cells, for labels. Use `shape: 'square'` and a count of 1 for a tile map.
 
+#### Dot density
+
+`dotDensity` scatters dots standing for equal amounts within planar polygons, in one or several categories:
+
+```javascript
+const { features, dots } = eurostatmap.dotDensity(municipalities, (f) => votes[f.properties.id], { perDot: 1000 })
+// draw them as a custom geometry layer; a stroke with round caps makes each line of no length a dot
+// .dot-layer path { stroke-width: 1.5px; stroke-linecap: round; fill: none }
+```
+
+Amounts smaller than a dot are carried to the next area, so the dots of each category add up to its total. Each feature has `properties.category`; each category is split into several features listed in turn (`batches`), so that no category is painted wholly over another. The same data and `seed` always give the same dots. The positions are random within each area: they do not show where anyone is, and are best read at the scale the areas were drawn for.
+
 #### Dorling Cartograms
 
 Can be used like so for maps with proportional symbols and charts:

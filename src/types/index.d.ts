@@ -387,5 +387,15 @@ export function contiguousCartogram(features: any[], value: (feature: any) => nu
 /** Cell cartogram: each region made of `count` equal hexagons or squares near its planar position. */
 export function cellCartogram(regions: CellCartogramRegion[], options: CellCartogramOptions): CellCartogramResult
 
+/**
+ * Dot density: dots standing for equal amounts, scattered at random within planar (projected) polygon features, in one
+ * or several categories. The features returned are MultiLineStrings of no length, drawn as dots by round stroke caps.
+ */
+export function dotDensity(
+    features: any[],
+    counts: (feature: any) => Record<string, number>,
+    options: { perDot: number; batches?: number; seed?: number }
+): { features: any[]; dots: Record<string, number> }
+
 /** A Demers cartogram: each region a square whose area follows a value, near where it is. */
 export function demersCartogram(regions: DemersCartogramRegion[], options: DemersCartogramOptions): DemersCartogramResult
