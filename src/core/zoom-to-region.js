@@ -13,9 +13,20 @@ const HIGHLIGHT = 'em-found'
  * @param {object} [options]
  * @param {number} [options.duration=1200] milliseconds of the movement
  * @param {number} [options.fill=0.2] share of the map the region should take up, as far as the zoom limits allow
+ * @param {boolean} [options.tooltip=false] show the tooltip of the (first) region on arriving, as hovering it would
  * @returns {Promise<boolean>} resolves once there: false if the map has no such region
  */
-export function zoomToRegion(map, ids, { duration = 1200, fill = 0.2 } = {}) {
+function showTooltip(map, node) {
+    const layer = map.layers_?.[0] || map
+    const write = layer.tooltip_?.textFunction || map.tooltip_?.textFunction
+    const datum = select(node).datum()
+    if (!map._tooltip || !write || !datum) return
+    const box = node.getBoundingClientRect()
+    const at = { pageX: box.left + box.width / 2 + window.scrollX, pageY: box.top + box.height / 2 + window.scrollY }
+    map._tooltip.mouseover(write(datum, layer), at)
+}
+
+export function zoomToRegion(map, ids, { duration = 1200, fill = 0.2, tooltip = false } = {}) {
     if (!map.svg_ || !map.__zoomBehavior) return Promise.resolve(false)
     const wanted = new Set([].concat(ids).map(String))
     const matches = (d) => wanted.has(String(d?.properties?.id))
@@ -50,6 +61,7 @@ export function zoomToRegion(map, ids, { duration = 1200, fill = 0.2 } = {}) {
             if (symbols.length) showSymbolRing(symbols[0].firstElementChild)
             // on top of its neighbours, so that its whole outline shows
             else regions.forEach((node) => select(node).classed(HIGHLIGHT, true).raise())
+            if (tooltip) showTooltip(map, targets[0])
             resolve(true)
         }
         // nothing to move (e.g. places spread over the whole map): arrive at once

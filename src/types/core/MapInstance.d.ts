@@ -302,7 +302,7 @@ export interface MapInstance {
      * Glides to a region (or several, shown together) and points it out. Resolves to false if there is none.
      * @example map.zoomToRegion('ES300', { duration: 800 })
      */
-    zoomToRegion(ids: string | string[], options?: { duration?: number; fill?: number }): Promise<boolean>
+    zoomToRegion(ids: string | string[], options?: { duration?: number; fill?: number; tooltip?: boolean }): Promise<boolean>
 
     /** Force-update the legend after data or style changes. */
     updateLegend(): this

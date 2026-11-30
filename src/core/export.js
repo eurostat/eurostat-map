@@ -8,6 +8,16 @@ const removeControls = function (svg) {
     svg.querySelectorAll('.em-zoom-buttons, .em-button').forEach((node) => node.remove())
 }
 
+/** Links cannot be followed in an image: they are written like the text around them. */
+const plainLinks = function (svg) {
+    svg.querySelectorAll('.em-footnote a').forEach((link) => {
+        for (const node of [link, ...link.querySelectorAll('*')]) {
+            node.style.setProperty('fill', 'inherit', 'important')
+            node.style.setProperty('text-decoration', 'none', 'important')
+        }
+    })
+}
+
 /**
  * Replaces each HTML wrapper which only holds a drawing (the ternary legend) by that drawing: a browser will not read
  * back a canvas on which an SVG with a foreignObject was painted, so no PNG could be made.
@@ -90,6 +100,7 @@ export const exportMapToSVG = function (out, filename) {
     //set explicit width / height / viewBox for reliable export
     ensureSvgSize(svgNodeClone)
     removeControls(svgNodeClone)
+    plainLinks(svgNodeClone)
     addAttributionLine(svgNodeClone, exportAttribution(out))
 
     // Remove the cloned SVG from the document after applying styles
@@ -168,6 +179,7 @@ export const exportSvgToPNG = async function (svgNode, options = {}) {
     applyComputedStylesToSVG(svgNodeClone)
     ensureSvgSize(svgNodeClone)
     removeControls(svgNodeClone)
+    plainLinks(svgNodeClone)
     unwrapForeignObjects(svgNodeClone)
     addAttributionLine(svgNodeClone, options.attribution)
 
