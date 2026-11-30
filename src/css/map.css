@@ -69,7 +69,9 @@ a text {
 .em-map.em-zooming .em-zoom-group polygon,
 .em-map.em-zooming .em-zoom-group rect,
 .em-map.em-zooming .em-zoom-group circle,
-.em-map.em-zooming .em-zoom-group ellipse {
+.em-map.em-zooming .em-zoom-group ellipse,
+.em-map.em-zooming .em-zoom-group text,
+.em-map.em-zooming .em-zoom-group tspan {
     vector-effect: non-scaling-stroke;
 }
 

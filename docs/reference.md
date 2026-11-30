@@ -2676,6 +2676,7 @@ Export the map as a PNG image or a SVG file.
 | _map_.**placenamesProjection**([*value*]) | function | _undefined_ | From `[longitude, latitude]` to the map, for custom geometries which the page projected itself: names then appear as the map is zoomed, without colliding. |
 | _map_.**placenamesMinZoom**([*value*]) | number | _undefined_ | Place names appear from this zoom factor on. |
 | _map_.**placenamesFontSize**([*value*]) | number | _13_ | Font size of the place names. |
+| _map_.**placenamesMarker**([*value*]) | boolean | _false_ | A dot on each place, its name to the top right. |
 | _map_.**getTime**()                            | String       | -                    | Return the _time_ parameter of the statistical data. When a filter such as _{ lastTimePeriod : 1 }_ is used, this method allows a retrieval of the map timestamp.                                                                                                                                                                                                |
 | _map_.**setFromURL**()                         | _this_       | -                    | Set some map parameters based on URL parameters: "w" for width, "h" for height, "x" for xGeoCenter, "y" for yGeoCenter, "z" for pixGeoSize, "s" for scale, "lvl" for nuts level, "time" for time, "proj" for the CRS, "geo" for the geographical territory, "ny" for the NUTS version, "language" for the language, "numberOfClasses" for the number of classes. |
 

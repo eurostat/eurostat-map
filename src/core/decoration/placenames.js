@@ -1,6 +1,9 @@
 import { csv } from 'd3-fetch'
 import { projectToMap } from '../geo/proj4'
 
+/** Radius of a place's dot and where its name starts from it, in screen pixels. */
+export const MARKER_OFFSET = { r: 2.2, dx: 4, dy: -3 }
+
 // resolved when used: nothing may touch `window` while the module loads (the package is importable in Node)
 const defaultPlacenamesURL = () =>
     window.location.hostname.includes('ec.europa.eu')
@@ -72,7 +75,21 @@ export function appendPlacenameLabels(out) {
         .lower()
         .attr('class', 'em-placename-halo')
         .attr('data-sw', baseStrokeWidth) // base width, used by scaleStrokeWidths in zoom.js
-        .attr('stroke-width', baseStrokeWidth / zoomFactor)
+        // as wide on screen at every zoom: the variable is the zoom factor, or 1 while strokes are kept by the browser
+        .style('stroke-width', `calc(${baseStrokeWidth}px / var(--em-zoom-k, 1))`)
+
+    if (out.placenamesMarker_) {
+        // a dot on each place, its name to the top right
+        group.selectAll('text').attr('dx', MARKER_OFFSET.dx / zoomFactor).attr('dy', MARKER_OFFSET.dy / zoomFactor)
+        group
+            .selectAll('circle')
+            .data(filtered)
+            .join('circle')
+            .attr('class', 'em-placename-marker')
+            .attr('cx', (d) => d.screenX)
+            .attr('cy', (d) => d.screenY)
+            .attr('r', MARKER_OFFSET.r / zoomFactor)
+    }
 
     out.placenameGroup_ = group
 }

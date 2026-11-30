@@ -78,6 +78,7 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
     out.placenamesProjection_ = undefined // [lon, lat] -> [x, y], for geometries the page projected itself
     out.placenamesMinZoom_ = undefined // names appear from this zoom factor on
     out.placenamesFontSize_ = undefined // @default 13
+    out.placenamesMarker_ = false // a dot on each place, its name to the top right
 
     //cartograms
     out.gridCartogram_ = false // draw geometries as grid cells

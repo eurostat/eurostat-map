@@ -2,6 +2,13 @@
     text-anchor: start;
 }
 
+.em-placename-marker {
+    fill: #222222;
+    stroke: #ffffff;
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+}
+
 .em-placename-halo {
     text-anchor: start;
     fill:none;

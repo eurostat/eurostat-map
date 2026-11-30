@@ -472,6 +472,10 @@ export interface MapInstance {
     placenamesFontSize(): number | undefined
     placenamesFontSize(px: number): this
 
+    /** A dot on each place, its name to the top right. */
+    placenamesMarker(): boolean
+    placenamesMarker(show: boolean): this
+
     /**
      * Get or set label configuration for country names, statistical values, etc.
      * @example map.labels({ values: true, backgrounds: true, backgroundFill: '#B19122', statLabelTextColor: '#fff', backgroundPadding: { x: 6, y: 3 }, backgroundBorderRadius: 4 })

@@ -5,6 +5,7 @@ import { isCompact } from './layout-profile'
 import { hideCollidingLabels } from './decoration/label-layout'
 import { setMapMoving } from './map-motion'
 import { hideSymbolRing } from './symbol-ring'
+import { MARKER_OFFSET } from './decoration/placenames'
 import { scrollWithOneFinger, updateTouchAction } from './touch-scroll'
 import { updateResetViewButton } from './buttons/reset-view-button'
 
@@ -465,6 +466,10 @@ const scaleLabelTexts = function (transform, map) {
 const scalePlacenames = function (transform, map) {
     const zoomGroup = map.svg_.select('#em-zoom-group-' + map.svgId_)
     const k = transform.k || 1
+    if (map.placenamesMarker_) {
+        zoomGroup.selectAll('#em-placenames text').attr('dx', MARKER_OFFSET.dx / k).attr('dy', MARKER_OFFSET.dy / k)
+        zoomGroup.selectAll('#em-placenames circle').attr('r', MARKER_OFFSET.r / k)
+    }
     zoomGroup.selectAll('#em-placenames text').each(function () {
         const element = select(this)
         const base = parseFloat(element.attr('data-fs'))

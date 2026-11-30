@@ -295,6 +295,9 @@ export interface MapConfig {
     /** Font size of the place names, in pixels. @default 13 */
     placenamesFontSize?: number
 
+    /** A dot on each place, its name to the top right. @default false */
+    placenamesMarker?: boolean
+
     /** Filter function for placename labels. */
     placenamesFilter?: (name: any) => boolean
 
