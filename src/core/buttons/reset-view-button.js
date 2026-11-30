@@ -18,6 +18,12 @@ export function updateResetViewButton(map, transform) {
         host.appendChild(button)
     }
     button.textContent = typeof map.resetViewButton_ === 'string' ? map.resetViewButton_ : 'Reset view'
-    button.onclick = () => map.svg_.transition().duration(400).call(map.__zoomBehavior.transform, zoomIdentity)
+    const reset = () => map.svg_.transition().duration(400).call(map.__zoomBehavior.transform, zoomIdentity)
+    button.onclick = reset
+    // on the touch itself: a phone may not send the click which should follow it
+    button.ontouchend = (event) => {
+        event.preventDefault()
+        reset()
+    }
     button.hidden = !moved
 }

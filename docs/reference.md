@@ -2640,7 +2640,7 @@ Export the map as a PNG image or a SVG file.
 | _map_.**exportMapToPNG**() | _this_ | Export the map as a PNG image in HD: twice its size, and at least 1920 px wide. On-screen controls such as the zoom buttons are left out of exported images. `exportMapToPNG(width, height, filename)` sets another size. |
 | _map_.**exportMapToSVG**() | _this_ | Export the map as a SVG image. |
 
-`eurostatmap.exportSvgToPNG(svg, { scale, width, height, filename, background })` renders any SVG element in the page to a PNG and downloads it, with the computed CSS inlined. Use it when the picture is not a single map: a composite SVG that nests several map SVGs, captions and a legend (see `examples/flow/flights/capital-airports.html`, a "Download PNG" button for sharing on social media). The PNG is HD by default (twice the SVG's size, and at least 1920 px wide); `scale: 3` triples the SVG's size instead.
+`eurostatmap.exportSvgToPNG(svg, { scale, width, height, filename, background, download })` renders any SVG element in the page to a PNG and downloads it, with the computed CSS inlined. Use it when the picture is not a single map: a composite SVG that nests several map SVGs, captions and a legend (see `examples/flow/flights/capital-airports.html`, a "Download PNG" button for sharing on social media). The PNG is HD by default (twice the SVG's size, and at least 1920 px wide); `scale: 3` triples the SVG's size instead. It resolves to the PNG as a `Blob`; with `download: false` it only does that, for example to hand the image to `navigator.share()`.
 
 ## Miscellaneous
 

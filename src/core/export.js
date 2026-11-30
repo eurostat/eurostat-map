@@ -154,7 +154,7 @@ const HD_WIDTH = 1920 // smallest default width of an exported PNG, in pixels
  * @returns {Promise<Blob>} Resolves to the PNG once the download has started.
  */
 export const exportSvgToPNG = async function (svgNode, options = {}) {
-    const { width, height, scale, filename = 'eurostat-map', background = '#ffffff' } = options
+    const { width, height, scale, filename = 'eurostat-map', background = '#ffffff', download = true } = options
 
     // Clone original SVG
     const svgNodeClone = svgNode.cloneNode(true)
@@ -238,6 +238,8 @@ export const exportSvgToPNG = async function (svgNode, options = {}) {
         const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
         if (!pngBlob) throw new Error('canvas.toBlob returned null: the canvas is probably tainted by a cross-origin resource, or too large.')
 
+        // e.g. to hand the image to the phone's share sheet instead
+        if (!download) return pngBlob
         pngUrl = URL.createObjectURL(pngBlob)
         const a = document.createElement('a')
         a.href = pngUrl

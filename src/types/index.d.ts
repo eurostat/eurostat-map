@@ -294,6 +294,8 @@ export interface ExportSvgToPNGOptions {
     filename?: string
     /** Background colour behind the SVG. @default '#ffffff' */
     background?: string
+    /** Download the image. False only returns it, e.g. to share it. @default true */
+    download?: boolean
 }
 
 /**
