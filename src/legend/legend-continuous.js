@@ -3,6 +3,7 @@
 // Stretched interpolators (e.g., stretchedColor using .valueTransform)
 // D3 diverging scales (d3.scaleDiverging(...).domain([-60, 0, 38.7]))
 import { pointer, select } from 'd3-selection'
+import { format } from 'd3-format'
 import { getChoroplethLabelFormatter } from './choropleth/legend-choropleth'
 import { highlightRegions, unhighlightRegions } from './legend'
 import { getCentroidsGroup } from '../core/geo/centroids'
@@ -58,6 +59,23 @@ function getTransformedDomain(map) {
     const valueTransform = map.valueTransform_ || ((d) => d)
     const rawDomain = getUntransformedDomain(map)
     return rawDomain.map(valueTransform)
+}
+
+/**
+ * Writes the numbers of a continuous scale: with the legend's own labelFormatter or decimals where set, and else with
+ * as many decimals as the spread of the data calls for (three significant figures or so), not those of each value,
+ * which between two data points are many.
+ */
+function getContinuousLabelFormatter(out) {
+    const base = getChoroplethLabelFormatter(out)
+    const set = (key) => (out[key] ?? out.colorLegend?.[key] ?? null) !== null
+    if (set('labelFormatter') || set('decimals')) return base
+    const stat = out.getColorStats(out)
+    const span = Math.abs(stat?.getMax?.() - stat?.getMin?.())
+    if (!(span > 0)) return base
+    const decimals = Math.max(0, Math.min(6, 2 - Math.floor(Math.log10(span))))
+    const write = format(`,.${decimals}~f`)
+    return (value) => (Number.isFinite(+value) ? write(+value).replace(/-/g, '−') : base(value))
 }
 
 function getTitlePadding(out) {
@@ -133,7 +151,7 @@ function drawTickLabels(out, legendLength, legendThickness, isVertical) {
     const map = out.map
     const domain = getUntransformedDomain(map)
     const tickGroup = out._continuousLegendContainer.append('g').attr('class', 'em-legend-ticks')
-    const labelFormatter = getChoroplethLabelFormatter(out)
+    const labelFormatter = getContinuousLabelFormatter(out)
     const transform = map.valueTransform_ || ((d) => d)
     const titleOffset = getTitlePadding(out)
 
@@ -379,7 +397,7 @@ function addMouseEvents(rect, out, legendLength, isVertical) {
     const titlePadding = getTitlePadding(out)
     const highlightFunction = getHighlightFunction(map)
     const unhighlightFunction = getUnHighlightFunction(map)
-    const formatter = getChoroplethLabelFormatter(out)
+    const formatter = getContinuousLabelFormatter(out)
     // NOTE: do NOT read tolerance here - config not yet merged at this point
 
     function valueToPixel(rawVal) {
@@ -446,7 +464,10 @@ function addMouseEvents(rect, out, legendLength, isVertical) {
         const halfBand = Math.max(Math.abs(pxHi - pxLo) / 2, MIN_BAND_PX / 2)
         const pxA = center - halfBand
         const pxB = center + halfBand
-        const label = `${formatter(loVal)} – ${formatter(hiVal)}`
+        // the band reaches beyond the pointer by half the tolerance: not beyond the figures there are, though
+        const stat = out.getColorStats(out)
+        const within = (v) => Math.min(Math.max(v, stat?.getMin?.() ?? v), stat?.getMax?.() ?? v)
+        const label = `${formatter(within(loVal))} – ${formatter(within(hiVal))}`
 
         ;[pxA, pxB].forEach((px) => {
             const x = isVertical ? 0 : px
