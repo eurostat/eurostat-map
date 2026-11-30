@@ -176,8 +176,11 @@ export function applyComputedStylesToSVG(svg) {
         'transform',
     ]
 
-    function inlineComputedStyle(el) {
+    // The styles of every element are read first and written afterwards. Writing between readings would make the
+    // browser work out the styles again for each element, which takes minutes in Safari on a map of thousands of them.
+    function readComputedStyle(el) {
         const cs = window.getComputedStyle(el)
+        const wanted = []
 
         PROPS.forEach((p) => {
             try {
@@ -192,10 +195,7 @@ export function applyComputedStylesToSVG(svg) {
                 // Skip '0px' for properties where that is meaningless (but keep it for stroke-width)
                 if (v === '0px' && p !== 'stroke-width') return
 
-                // Only set if not already present as inline style
-                if (!el.style.getPropertyValue(p)) {
-                    el.style.setProperty(p, v)
-                }
+                wanted.push([p, v])
             } catch (e) {
                 // ignore properties that error for this element
             }
@@ -204,12 +204,19 @@ export function applyComputedStylesToSVG(svg) {
         // for text elements ensure font-size is captured if computed
         if (el.tagName && el.tagName.toLowerCase() === 'text') {
             const fs = cs.getPropertyValue('font-size')
-            if (fs && !el.style.getPropertyValue('font-size')) el.style.setProperty('font-size', fs)
+            if (fs) wanted.push(['font-size', fs])
         }
+        return wanted
     }
 
-    inlineComputedStyle(svg)
-    svg.querySelectorAll('*').forEach((el) => inlineComputedStyle(el))
+    const elements = [svg, ...svg.querySelectorAll('*')]
+    const styles = elements.map(readComputedStyle)
+    elements.forEach((el, i) => {
+        for (const [property, value] of styles[i]) {
+            // Only set if not already present as inline style
+            if (!el.style.getPropertyValue(property)) el.style.setProperty(property, value)
+        }
+    })
 }
 export function ensureSvgSize(svg) {
     const rect = svg.getBoundingClientRect()
