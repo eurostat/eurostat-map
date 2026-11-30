@@ -640,6 +640,15 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
         return out
     }
 
+    out.zoomTransform = function (value) {
+        if (value === undefined) {
+            const { k = 1, x = 0, y = 0 } = out.__lastTransform || {}
+            return { k, x, y }
+        }
+        if (out.svg_ && out.__zoomBehavior) out.svg_.call(out.__zoomBehavior.transform, zoomIdentity.translate(value.x, value.y).scale(value.k))
+        return out
+    }
+
     out.resetView = function () {
         if (out.svg_ && out.__zoomBehavior) {
             const transition = out.svg_.transition().duration(prefersReducedMotion() ? 0 : 400)

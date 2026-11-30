@@ -176,6 +176,11 @@ export interface MapInstance {
               }
     ): this
 
+    /** The current zoom and pan: the map is drawn scaled by `k` and moved by `x`, `y` pixels. */
+    zoomTransform(): { k: number; x: number; y: number }
+    /** Sets the zoom and pan at once, e.g. to carry the view of a map over to another drawn in its place. */
+    zoomTransform(value: { k: number; x: number; y: number }): this
+
     /** Glides back to the first view. */
     resetView(): this
 
