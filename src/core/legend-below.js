@@ -67,10 +67,15 @@ export const placeLegendsBelow = function (map, mapBottom) {
     return placed ? y - mapBottom : 0
 }
 
-/** The legends as a key above the map, their size legends under it. Returns the height used under the map. */
+/**
+ * The titles, then the legends as a key, above the map; the size legends under it. Returns the height used under the
+ * map.
+ */
 function placeAsKey(map, legends, mapBottom) {
     const upper = [] // [part, its box], in the order they are read
     const lower = []
+    // a key held to a few lines shows no titles, and offers the rest of its items
+    const short = map.legendCompactLines_ > 0 && !map._legendKeyOpen_
     legends.forEach((legend) => {
         const node = legend.lgg.node()
         if (node.style.display === 'none') return
@@ -82,7 +87,14 @@ function placeAsKey(map, legends, mapBottom) {
                 continue
             }
             if (part.tagName !== 'g') continue
-            if (part.matches(LIST_PARTS)) flowItems(part, map.width_ - 2 * EDGE)
+            const left = short && part.matches('#em-legend-titles, .em-no-data-legend')
+            part.style.display = left ? 'none' : ''
+            if (left) continue
+            // nor any words over the items, such as a title or the classes of their shades
+            if (part.matches(LIST_PARTS)) {
+                part.querySelectorAll(':scope > text:not(.em-legend-more)').forEach((text) => (text.style.display = short ? 'none' : ''))
+            }
+            if (part.matches(LIST_PARTS)) flowItems(part, map.width_ - 2 * EDGE, map)
             let box
             try {
                 box = part.getBBox()
@@ -101,36 +113,81 @@ function placeAsKey(map, legends, mapBottom) {
         }
         return y - top
     }
-    const above = upper.reduce((sum, [, box]) => sum + Math.ceil(box.height) + GAP, 0)
+    const key = upper.reduce((sum, [, box]) => sum + Math.ceil(box.height) + GAP, 0)
+    // the titles are read first: they go above the key
+    const titles = [...(map.svg_?.node().querySelectorAll('.em-title, .em-subtitle') ?? [])]
+        .map((title) => [title, title.getBBox()])
+        .filter(([, box]) => box.height)
+    const top = Math.min(...titles.map(([, box]) => box.y))
+    const heading = titles.length ? Math.ceil(Math.max(...titles.map(([, box]) => box.y + box.height)) - top) + GAP : 0
+    const above = key + heading
     if (above) {
         map._legendsAboveHeight_ = above + GAP
-        stack(upper, -above)
+        titles.forEach(([title, box]) => title.setAttribute('transform', `translate(0,${-above + box.y - top - box.y})`))
+        stack(upper, -key)
     }
     map._legendsBelowMap_ = upper.length + lower.length > 0
     return lower.length ? stack(lower, mapBottom + GAP) + GAP : 0
 }
 
 /**
- * Writes the items of a legend part side by side, in lines no wider than the map. Safe to repeat: an item's own box
- * does not include its transform, which is what is set here.
+ * Writes the items of a legend part side by side, in lines no wider than the map. With `legendCompactLines(n)` only
+ * the items of the first n lines are shown, followed by a "+k more" which shows the rest (and then "Show less").
+ * Safe to repeat: an item's own box does not include its transform, which is what is set here.
  */
-function flowItems(part, width) {
+function flowItems(part, width, map) {
+    part.querySelector(':scope > .em-legend-more')?.remove()
     const items = [...part.querySelectorAll(':scope > .em-legend-item')]
     if (items.length < 2) return
+    items.forEach((item) => (item.style.display = ''))
     const boxes = items.map((item) => item.getBBox())
     const top = Math.min(...boxes.map((b) => b.y))
     let x = 0
     let y = top
     let line = 0
-    items.forEach((item, i) => {
-        const box = boxes[i]
+    let lines = 1
+    const places = boxes.map((box) => {
         if (x > 0 && x + box.width > width) {
             x = 0
             y += line + LINE_GAP
             line = 0
+            lines++
         }
-        item.setAttribute('transform', `translate(${x - box.x},${y - box.y})`)
+        const place = { x, y, line: lines, end: x + box.width }
         x += box.width + ITEM_GAP
         line = Math.max(line, box.height)
+        return place
     })
+    items.forEach((item, i) => item.setAttribute('transform', `translate(${places[i].x - boxes[i].x},${places[i].y - boxes[i].y})`))
+
+    const most = map.legendCompactLines_
+    if (!(most > 0) || lines <= most) return
+    const open = !!map._legendKeyOpen_
+    const texts = { more: '+{n} more', less: 'Show less', ...map.legendCompactText_ }
+    const toggle = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+    toggle.setAttribute('class', 'em-legend-label em-legend-more')
+    toggle.setAttribute('role', 'button')
+    toggle.setAttribute('tabindex', '0')
+    toggle.setAttribute('aria-expanded', String(open))
+    part.appendChild(toggle)
+    const write = (hidden) => (toggle.textContent = open ? texts.less : texts.more.replace('{n}', hidden))
+    let shown = open ? items.length : places.filter((p) => p.line <= most).length
+    write(items.length - shown)
+    // room for the toggle after the last item shown
+    while (!open && shown > 1 && places[shown - 1].end + ITEM_GAP + toggle.getBBox().width > width) write(items.length - --shown)
+    items.forEach((item, i) => (item.style.display = i < shown ? '' : 'none'))
+    const last = places[shown - 1]
+    const wraps = last.end + ITEM_GAP + toggle.getBBox().width > width
+    toggle.setAttribute('x', wraps ? 0 : last.end + ITEM_GAP)
+    const height = boxes[shown - 1].height
+    toggle.setAttribute('y', last.y + (wraps ? height + LINE_GAP : 0) + height / 2)
+    toggle.setAttribute('dy', '0.35em')
+    const press = (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        map._legendKeyOpen_ = !open
+        map._onLegendKeyToggle_?.()
+    }
+    toggle.addEventListener('click', press)
+    toggle.addEventListener('keydown', (event) => (event.key === 'Enter' || event.key === ' ') && press(event))
 }

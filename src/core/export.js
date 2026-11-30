@@ -5,7 +5,7 @@ export const BOUNDARY_ATTRIBUTION = 'Administrative boundaries: \u00A9EuroGeogra
 
 /** Removes the on-screen controls (zoom, insets and legend buttons), which do nothing in an image. */
 const removeControls = function (svg) {
-    svg.querySelectorAll('.em-zoom-buttons, .em-button').forEach((node) => node.remove())
+    svg.querySelectorAll('.em-zoom-buttons, .em-button, .em-legend-more').forEach((node) => node.remove())
 }
 
 /** Links cannot be followed in an image: they are written like the text around them. */
@@ -129,7 +129,22 @@ export const exportMapToSVG = function (out, filename) {
  * @returns {Promise<object>} Resolves to the map instance.
  */
 export const exportMapToPNG = async function (out, width, height, filename, options = {}) {
-    await exportSvgToPNG(out.svg_.node(), { width, height, filename, background: options.background, attribution: exportAttribution(out) })
+    // a key shortened on screen is written in full in the picture
+    const shortened = out.legendCompactLines_ > 0 && !out._legendKeyOpen_ && out._onLegendKeyToggle_
+    if (shortened) {
+        out._legendKeyOpen_ = true
+        out._onLegendKeyToggle_()
+    }
+    // the picture is then taller than asked for: keep its width, and the proportions it now has
+    const tall = shortened ? undefined : height
+    try {
+        await exportSvgToPNG(out.svg_.node(), { width, height: tall, filename, background: options.background, attribution: exportAttribution(out) })
+    } finally {
+        if (shortened) {
+            out._legendKeyOpen_ = false
+            out._onLegendKeyToggle_()
+        }
+    }
     return out
 }
 

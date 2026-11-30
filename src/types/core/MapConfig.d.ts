@@ -97,6 +97,18 @@ export interface MapConfig {
      */
     legendCompactPosition?: 'below' | 'above' | 'keep'
 
+    /** A key above the map shows only so many lines of items, with a "+n more" to show the rest. */
+    legendCompactLines?: number
+
+    /** The words of that toggle. @default { more: '+{n} more', less: 'Show less' } */
+    legendCompactText?: { more?: string; less?: string }
+
+    /**
+     * The wheel scrolls the page, and zooms the map only with Ctrl or ⌘ held (as a pinch on a trackpad does): true, or
+     * the hint shown over the map, in which `{key}` stands for the key. @default false
+     */
+    cooperativeZoom?: boolean | string
+
     /** Map texts. */
     /** Map title. */
     title?: string

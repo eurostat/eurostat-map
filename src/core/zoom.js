@@ -75,7 +75,15 @@ export const defineGeographicZoom = function (map) {
     map.__zoomBehavior = zoom()
         // gestures starting on the legend, titles or footnote leave the map alone: there a finger scrolls the page and
         // a wheel scrolls it too
-        .filter((e) => !e.target.closest('.em-zoom-buttons, .em-button, .em-legend, .em-title, .em-subtitle, .em-footnote, .em-footer'))
+        .filter((e) => {
+            if (e.target.closest('.em-zoom-buttons, .em-button, .em-legend, .em-title, .em-subtitle, .em-footnote, .em-footer')) return false
+            // cooperative zooming: the wheel scrolls the page, and zooms the map only with Ctrl or ⌘ held
+            if (e.type === 'wheel' && map.cooperativeZoom_ && !e.ctrlKey && !e.metaKey) {
+                showZoomHint(map)
+                return false
+            }
+            return true
+        })
         .extent([
             [0, 0],
             [map.width_, map.height_],
@@ -136,6 +144,11 @@ export const defineGeographicZoom = function (map) {
             window.dispatchEvent(new CustomEvent('estatmap:zoomend-' + map.svgId_, { detail: map }))
         })
 
+    // a notch of a wheel zooms the same with Ctrl held: d3's tenfold step is meant for the small ones of a pinch
+    if (map.cooperativeZoom_) {
+        map.__zoomBehavior.wheelDelta((e) => -e.deltaY * (e.deltaMode === 1 ? 0.05 : e.deltaMode ? 1 : 0.002) * (e.ctrlKey && Math.abs(e.deltaY) < 50 ? 10 : 1))
+    }
+
     map.__lastTransform = previousT
 
     // Compute baseline metres per pixel (k=1) from left/right edges
@@ -151,6 +164,25 @@ export const defineGeographicZoom = function (map) {
     // the page under the map), and moves the map when it starts sideways; two fingers pinch or pan it.
     if (isCompact(map)) scrollWithOneFinger(svg)
     updateResetViewButton(map, zoomIdentity) // removes the button of a previous build
+}
+
+/** Says over the map, for a moment, how to zoom it with the wheel. */
+function showZoomHint(map) {
+    const host = map.svg_?.node()?.parentNode
+    if (!host) return
+    let hint = host.querySelector(':scope > .em-zoom-hint')
+    if (!hint) {
+        hint = document.createElement('div')
+        hint.className = 'em-zoom-hint'
+        hint.setAttribute('aria-hidden', 'true')
+        host.appendChild(hint)
+        if (window.getComputedStyle(host).position === 'static') host.style.position = 'relative'
+    }
+    const key = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
+    hint.textContent = typeof map.cooperativeZoom_ === 'string' ? map.cooperativeZoom_.replace('{key}', key) : `Use ${key} + scroll to zoom the map`
+    hint.classList.add('em-zoom-hint--shown')
+    clearTimeout(hint._timer)
+    hint._timer = setTimeout(() => hint.classList.remove('em-zoom-hint--shown'), 1400)
 }
 
 /** Puts away what belongs to the place under the pointer, for as long as the map moves. */

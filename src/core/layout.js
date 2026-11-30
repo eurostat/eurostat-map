@@ -197,6 +197,11 @@ export const recalculateLayout = function (out) {
     out._headerHeight_ = headerHeight
 
     // --- Compact layout: the legends go under the map, which makes the svg taller ---
+    // (a shortened key above the map asks to be laid out again when it is opened or closed)
+    out._onLegendKeyToggle_ = () => {
+        recalculateLayout(out)
+        out.svg_?.node()?.querySelector('.em-legend-more')?.focus({ preventScroll: true })
+    }
     const legendsHeight = placeLegendsBelow(out, headerHeight + out.height_)
     out._legendsBelowHeight_ = legendsHeight
 

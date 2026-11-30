@@ -55,6 +55,9 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
     // 'below' (default): in the compact layout the legends sit under the map, wherever they were placed on a wide one;
     // 'keep': they stay where legend() puts them
     out.legendCompactPosition_ = 'below'
+    out.legendCompactLines_ = undefined // a key above the map shows so many lines of items, and offers the rest
+    out.legendCompactText_ = undefined // { more: '+{n} more', less: 'Show less' }
+    out.cooperativeZoom_ = false // the wheel zooms only with Ctrl or ⌘ held: true, or the hint ({key} is the key)
 
     //geographical focus
     out.nutsLevel_ = 3 // 0,1,2,3, or 'mixed'

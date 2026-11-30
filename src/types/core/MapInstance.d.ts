@@ -85,6 +85,18 @@ export interface MapInstance {
     legendCompactPosition(): 'below' | 'above' | 'keep'
     legendCompactPosition(position: 'below' | 'above' | 'keep'): this
 
+    /** A key above the map shows only so many lines of items, with a "+n more" to show the rest. */
+    legendCompactLines(): number | undefined
+    legendCompactLines(lines: number): this
+
+    /** The words of that toggle. */
+    legendCompactText(): { more?: string; less?: string } | undefined
+    legendCompactText(text: { more?: string; less?: string }): this
+
+    /** The wheel zooms the map only with Ctrl or ⌘ held: true, or the hint shown (`{key}` stands for the key). */
+    cooperativeZoom(): boolean | string
+    cooperativeZoom(v: boolean | string): this
+
     /** Geography. */
 
     /**

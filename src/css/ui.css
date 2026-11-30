@@ -28,6 +28,35 @@
     font-size: 20px;
     fill: #333333;
 }
+/* how to zoom with the wheel, where the wheel alone scrolls the page (core/zoom.js) */
+.em-zoom-hint {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 20;
+    transform: translate(-50%, -50%);
+    padding: 10px 18px;
+    border-radius: 6px;
+    background: rgba(30, 30, 30, 0.82);
+    font: 15px Arial, Helvetica, sans-serif;
+    white-space: nowrap;
+    color: #ffffff;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.em-zoom-hint--shown {
+    opacity: 1;
+}
+
+/* shows the rest of a shortened key (core/legend-below.js) */
+.em-legend-label.em-legend-more {
+    pointer-events: all;
+    fill: #0e47cb;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 .em-legend-button-rect {
     fill: #333 !important;
     stroke: #000 !important;
