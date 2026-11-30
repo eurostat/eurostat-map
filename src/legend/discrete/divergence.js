@@ -230,7 +230,13 @@ export function drawHorizontalDivergence(out, config, c) {
 
     // the line runs down from the top of the bar, past the labels
     const lineLength = config.divergingLineLength || config.shapeHeight + tickLength + 2 + labelFontSize + (config.divergingLinePadding ?? 15)
-    const yEnd = titlePadding + lineLength
+    let yEnd = titlePadding + lineLength
+    if (range) {
+        // below every label of the bar: a narrow one writes its end values on a further row
+        const labels = out._discreteLegendContainer.selectAll('.em-legend-label').nodes()
+        const lowest = Math.max(0, ...labels.map((node) => (node.getBBox ? node.getBBox().y + node.getBBox().height : 0)))
+        yEnd = Math.max(yEnd, lowest + 8)
+    }
     const showDivergingLine = !range && (config.showDivergingLine ?? true)
     if (showDivergingLine) {
         container
