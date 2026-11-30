@@ -2,6 +2,7 @@
 // as custom geometries with projectionFunction(d3.geoIdentity()):
 //  - contiguousCartogram(): regions stretched until their areas follow a value, staying joined to their neighbours;
 //  - cellCartogram(): each region made of a number of equal hexagons or squares (seats, tiles...) near where it is.
+//  - demersCartogram(): each region a square sized by a value, near where it is.
 import { geoPath } from 'd3-geo'
 
 const planar = geoPath()
@@ -255,4 +256,87 @@ export function cellCartogram(regions, { size, shape = 'hexagon', extent, gap = 
         }
     })
     return { cells, outlines: { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: borders } }, centers }
+}
+
+/**
+ * Demers cartogram (Bortins, Demers and Clarke, 2002): every region becomes a square whose area follows a value,
+ * placed as near to where it is as it can be without overlapping the others.
+ *
+ * Squares start on their positions. At each step they are pulled back towards them and any two which overlap are
+ * pushed apart along the direction in which they overlap least, the smaller one giving way more. The pull fades out,
+ * and the last steps only separate. Meant for tens or hundreds of regions: every pair is compared.
+ *
+ * @param {{id: string, x: number, y: number, value: number}[]} regions planar position and value of each
+ * @param {object} options
+ * @param {number} options.largest side of the square of the largest value
+ * @param {number} [options.padding=1] gap kept between squares
+ * @param {[[number, number], [number, number]]} [options.extent] area the squares have to stay in
+ * @param {number} [options.iterations=300]
+ * @returns {{squares: object[], centers: Map<string, [number, number]>, sides: Map<string, number>}} squares: polygon
+ * features with properties { id }; regions without a positive value are left out
+ */
+export function demersCartogram(regions, { largest, padding = 1, extent, iterations = 300 } = {}) {
+    if (!(largest > 0)) throw new Error('demersCartogram needs the side of the largest square')
+    const used = regions.filter((r) => r.value > 0)
+    const most = Math.max(...used.map((r) => r.value))
+    const nodes = used.map((r) => ({ id: r.id, ax: r.x, ay: r.y, x: r.x, y: r.y, side: largest * Math.sqrt(r.value / most) }))
+    const keepInside = (node) => {
+        if (!extent) return
+        const half = node.side / 2
+        node.x = Math.max(extent[0][0] + half, Math.min(extent[1][0] - half, node.x))
+        node.y = Math.max(extent[0][1] + half, Math.min(extent[1][1] - half, node.y))
+    }
+    /** Separates every overlapping pair once, and says whether there was any. */
+    const separate = () => {
+        let overlapped = false
+        for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+                const a = nodes[i]
+                const b = nodes[j]
+                const reach = (a.side + b.side) / 2 + padding
+                const dx = b.x - a.x
+                const dy = b.y - a.y
+                const ox = reach - Math.abs(dx)
+                const oy = reach - Math.abs(dy)
+                if (ox <= 0.001 || oy <= 0.001) continue
+                overlapped = true
+                // each gives way in proportion to the other's area
+                const share = b.side ** 2 / (a.side ** 2 + b.side ** 2)
+                // the direction of their positions, not only of where they are now, keeps neighbours on their sides
+                const axis = ox < oy ? 'x' : 'y'
+                const overlap = Math.min(ox, oy)
+                const sign = Math.sign(b[axis] - a[axis]) || Math.sign(b['a' + axis] - a['a' + axis]) || 1
+                a[axis] -= sign * overlap * share
+                b[axis] += sign * overlap * (1 - share)
+                keepInside(a)
+                keepInside(b)
+            }
+        }
+        return overlapped
+    }
+    nodes.forEach(keepInside)
+    for (let i = 0; i < iterations; i++) {
+        const pull = 0.1 * (1 - i / iterations)
+        for (const node of nodes) {
+            node.x += (node.ax - node.x) * pull
+            node.y += (node.ay - node.y) * pull
+            keepInside(node)
+        }
+        separate()
+    }
+    for (let i = 0; i < 2000 && separate(); i++);
+
+    const squares = nodes.map(({ id, x, y, side }) => {
+        const h = side / 2
+        // clockwise on screen, as the rings of cellCartogram
+        const ring = [
+            [x + h, y - h],
+            [x + h, y + h],
+            [x - h, y + h],
+            [x - h, y - h],
+            [x + h, y - h],
+        ]
+        return { type: 'Feature', properties: { id }, geometry: { type: 'Polygon', coordinates: [ring] } }
+    })
+    return { squares, centers: new Map(nodes.map((n) => [n.id, [n.x, n.y]])), sides: new Map(nodes.map((n) => [n.id, n.side])) }
 }

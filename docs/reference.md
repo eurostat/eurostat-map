@@ -1480,9 +1480,9 @@ Legacy setters such as `gridCartogramShape`, `gridCartogramMargins`, `gridCartog
 
 Here is [an example](https://eurostat.github.io/eurostat-map/examples/cartogram/grid/grid-cartogram.html) of such map (see [the code](https://github.com/eurostat/eurostat-map/blob/master/examples/cartogram/grid/grid-cartogram.html))
 
-#### Contiguous and cell cartograms
+#### Contiguous, cell and Demers cartograms
 
-Two functions compute cartogram geometries from **projected** (planar) GeoJSON. Draw the result with [custom geometries](#custom-geometries) and `projectionFunction(d3.geoIdentity())`.
+These functions compute cartogram geometries from **projected** (planar) GeoJSON or positions. Draw the result with [custom geometries](#custom-geometries) and `projectionFunction(d3.geoIdentity())`.
 
 ```javascript
 // regions stretched until their areas follow a value, staying joined to their neighbours
@@ -1496,6 +1496,17 @@ const { cells, outlines, centers } = eurostatmap.cellCartogram(
 ```
 
 With `gap`, a strip that wide is left empty between the cells of different regions, so that neighbouring groups stay easy to tell apart.
+
+A Demers cartogram makes each region a square whose area follows a value, placed near where it is without overlaps:
+
+```javascript
+const { squares, centers, sides } = eurostatmap.demersCartogram(
+    [{ id: 'A', x: 100, y: 120, value: 4200000 }],
+    { largest: 80, padding: 2, extent: [[0, 0], [800, 600]] }
+)
+```
+
+`squares` are polygon features with the property `id`. On a categorical map, `hoverColor(false)` keeps their colours on hovering.
 
 `cells` are polygon features with the properties `id` (`region-index`), `region` and `index`; `outlines` is a line feature with the borders between regions; `centers` gives the middle of each region's cells, for labels. Use `shape: 'square'` and a count of 1 for a tile map.
 

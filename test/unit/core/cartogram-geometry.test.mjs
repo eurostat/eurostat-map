@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { geoPath } from 'd3-geo'
-import { cellCartogram, contiguousCartogram } from '../../../src/core/cartogram-geometry.js'
+import { cellCartogram, contiguousCartogram, demersCartogram } from '../../../src/core/cartogram-geometry.js'
 
 const planar = geoPath()
 const square = (id, x) => {
@@ -82,3 +82,29 @@ for (const shape of ['hexagon', 'square']) {
         }
     })
 }
+
+test('Demers squares follow their values, stay near their places and never overlap', () => {
+    // a crowd of neighbours around one large region
+    const regions = [{ id: 'big', x: 100, y: 100, value: 100 }]
+    for (let i = 0; i < 12; i++) regions.push({ id: `n${i}`, x: 100 + 10 * Math.cos(i), y: 100 + 10 * Math.sin(i), value: 4 + i })
+    regions.push({ id: 'same-place', x: 100, y: 100, value: 25 }, { id: 'nothing', x: 0, y: 0, value: 0 })
+    const extent = [[0, 0], [200, 200]]
+    const { squares, centers, sides } = demersCartogram(regions, { largest: 40, padding: 1, extent })
+    assert.equal(squares.length, 14)
+    assert.equal(sides.get('big'), 40)
+    assert.equal(sides.get('same-place'), 20)
+    const ids = [...centers.keys()]
+    for (const a of ids) {
+        const [x, y] = centers.get(a)
+        const h = sides.get(a) / 2
+        assert.ok(x - h >= -1e-6 && x + h <= 200 + 1e-6 && y - h >= -1e-6 && y + h <= 200 + 1e-6)
+        assert.ok(Math.hypot(x - 100, y - 100) < 70)
+        for (const b of ids) {
+            if (a === b) continue
+            const [u, v] = centers.get(b)
+            const gap = Math.max(Math.abs(x - u), Math.abs(y - v)) - (sides.get(a) + sides.get(b)) / 2
+            assert.ok(gap > 0.99, `${a} and ${b} overlap`)
+        }
+    }
+    assert.ok(Math.abs(planar.area(squares[0]) - 1600) < 1e-6)
+})

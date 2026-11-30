@@ -26,6 +26,34 @@ export interface CellCartogramResult {
     centers: Map<string, [number, number]>
 }
 
+/** A region to be made a square: its planar position and the value its area follows. */
+export interface DemersCartogramRegion {
+    id: string
+    x: number
+    y: number
+    value: number
+}
+
+export interface DemersCartogramOptions {
+    /** Side of the square of the largest value. */
+    largest: number
+    /** Gap kept between squares. @default 1 */
+    padding?: number
+    /** Area the squares have to stay in: [[minX, minY], [maxX, maxY]]. */
+    extent?: [[number, number], [number, number]]
+    /** @default 300 */
+    iterations?: number
+}
+
+export interface DemersCartogramResult {
+    /** One polygon feature per region with a positive value, with properties { id }. */
+    squares: any[]
+    /** The middle of each square. */
+    centers: Map<string, [number, number]>
+    /** The side of each square. */
+    sides: Map<string, number>
+}
+
 export interface ContiguousCartogramOptions {
     /** More iterations follow the values more closely and distort shapes more. @default 8 */
     iterations?: number

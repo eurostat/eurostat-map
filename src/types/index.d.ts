@@ -1,4 +1,4 @@
-import type { CellCartogramRegion, CellCartogramOptions, CellCartogramResult, ContiguousCartogramOptions } from './core/CartogramGeometry'
+import type { CellCartogramRegion, CellCartogramOptions, CellCartogramResult, ContiguousCartogramOptions, DemersCartogramRegion, DemersCartogramOptions, DemersCartogramResult } from './core/CartogramGeometry'
 /**
  * TypeScript definitions for eurostat-map
  */
@@ -71,7 +71,7 @@ export type { PatternFillConfig } from './core/decoration/PatternFillConfig'
 export type { RankedBarChartConfig } from './core/decoration/RankedBarChartConfig'
 export type { GridCartogramSettings, GridCartogramMargins } from './core/GridCartogramSettings'
 export type { DorlingSettings, DorlingStrength } from './core/DorlingSettings'
-export type { CellCartogramRegion, CellCartogramOptions, CellCartogramResult, ContiguousCartogramOptions } from './core/CartogramGeometry'
+export type { CellCartogramRegion, CellCartogramOptions, CellCartogramResult, ContiguousCartogramOptions, DemersCartogramRegion, DemersCartogramOptions, DemersCartogramResult } from './core/CartogramGeometry'
 export type { CategoryShading, SymbolCategoryShading } from './core/CategoryShading'
 export type { MinimapConfig } from './core/minimaps'
 export type { LocationConfig, LocationLabelStyle, LocationShape } from './core/locations'
@@ -354,3 +354,6 @@ export function contiguousCartogram(features: any[], value: (feature: any) => nu
 
 /** Cell cartogram: each region made of `count` equal hexagons or squares near its planar position. */
 export function cellCartogram(regions: CellCartogramRegion[], options: CellCartogramOptions): CellCartogramResult
+
+/** A Demers cartogram: each region a square whose area follows a value, near where it is. */
+export function demersCartogram(regions: DemersCartogramRegion[], options: DemersCartogramOptions): DemersCartogramResult

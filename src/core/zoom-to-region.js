@@ -1,7 +1,7 @@
 // Takes the reader to a region, e.g. one found with a search box: the map glides there and the region is pointed out,
 // on its symbol where the map has symbols (wherever a Dorling cartogram has put it).
 import { select } from 'd3-selection'
-import { zoomIdentity } from 'd3-zoom'
+import { zoomIdentity, zoomTransform } from 'd3-zoom'
 import { getRegionsSelector } from './utils'
 import { showSymbolRing, hideSymbolRing } from './symbol-ring'
 
@@ -52,7 +52,10 @@ export function zoomToRegion(map, ids, { duration = 1200, fill = 0.2 } = {}) {
             else regions.forEach((node) => select(node).classed(HIGHLIGHT, true).raise())
             resolve(true)
         }
-        if (!(duration > 0)) {
+        // nothing to move (e.g. places spread over the whole map): arrive at once
+        const now = zoomTransform(map.svg_.node())
+        const still = Math.abs(now.k - transform.k) < 1e-6 && Math.hypot(now.x - transform.x, now.y - transform.y) < 0.5
+        if (still || !(duration > 0)) {
             map.svg_.call(map.__zoomBehavior.transform, transform)
             arrive()
         } else {

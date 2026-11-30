@@ -280,7 +280,8 @@ export const decorateCategoricalLayer = function (out, config) {
             .on('mouseover', function (e, rg) {
                 if (shouldOmit(rg.properties.id)) return
                 const sel = select(this)
-                sel.style('fill', map.hoverColor_) // Apply highlight color
+                // false: regions keep their colours, and the page highlights them its own way
+                if (map.hoverColor_ !== false) sel.style('fill', map.hoverColor_) // Apply highlight color
                 if (out.map._tooltip) out.map._tooltip.mouseover(out.tooltip_.textFunction(rg, out))
                 if (out.onRegionMouseOver_) out.onRegionMouseOver_(e, rg, this, map)
             })
