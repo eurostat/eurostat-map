@@ -531,7 +531,7 @@ const getStrokeTargets = function (zoomGroup) {
             const style = window.getComputedStyle(this)
             // a stroke which the page keeps at one width on screen (vector-effect: non-scaling-stroke) is already
             // right at every zoom: dividing it by the zoom factor would thin it away
-            if (!moving && style.vectorEffect === 'non-scaling-stroke') return
+            if (!moving && style.vectorEffect === 'non-scaling-stroke' && !this.closest('.em-steady-halos')) return
             const strokeWidth = inlineStrokeWidth || style.strokeWidth
             base = parseFloat(inlineStrokeWidth) || parseFloat(strokeWidth)
         }
@@ -561,6 +561,7 @@ const getStrokeTargets = function (zoomGroup) {
  */
 const freezeStrokeWidths = function (map) {
     if (map.__strokesFrozen) return
+    if (movesLightly(map)) return keepTextHalos(map, true)
     map.__strokesFrozen = true
     const zoomGroup = map.svg_.select('#em-zoom-group-' + map.svgId_)
     getStrokeTargets(zoomGroup) // found now, not in the middle of the gesture
@@ -569,12 +570,40 @@ const freezeStrokeWidths = function (map) {
 }
 
 const unfreezeStrokeWidths = function (map) {
+    if (movesLightly(map)) {
+        if (!map.__haloKept) return
+        keepTextHalos(map, false)
+        return scaleStrokeWidths(map.__lastTransform ?? zoomIdentity, map, 'plain')
+    }
     // A very large map stays frozen: it looks the same, and each change of the class or of the variable behind the
     // widths restyles every element, which takes a noticeable part of a second
     if (!map.__strokesFrozen || hasManyElements(map)) return
     map.__strokesFrozen = false
     map.svg_.classed('em-zooming', false)
     scaleStrokeWidths(map.__lastTransform ?? zoomIdentity, map, 'plain')
+}
+
+// above this many elements a map on a small screen moves with its strokes growing and shrinking with it
+const LIGHT_MOTION_ELEMENTS = 5000
+
+/**
+ * On a phone a map of thousands of areas cannot be redrawn quickly enough if the browser has to keep every stroke at
+ * its width on screen (vector-effect: non-scaling-stroke roughly halves the frame rate there). Such a map is moved
+ * like a picture: its strokes scale with it, and get their widths back when the movement ends.
+ */
+const movesLightly = function (map) {
+    if (!isCompact(map)) return false
+    const count = map.svg_?.node()?.getElementsByTagName('*').length ?? 0
+    return count > LIGHT_MOTION_ELEMENTS && count <= MANY_ELEMENTS
+}
+
+/** Texts are rescaled as the map moves, so their halos are held at their width on screen meanwhile. */
+const keepTextHalos = function (map, moving) {
+    if (!!map.__haloKept === moving) return
+    map.__haloKept = moving
+    const groups = map.svg_.selectAll('#em-labels, #em-placenames')
+    groups.classed('em-steady-halos', moving)
+    groups.style('--em-zoom-k', moving ? 1 : null)
 }
 
 /**

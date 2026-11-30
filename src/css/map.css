@@ -75,6 +75,11 @@ a text {
     vector-effect: non-scaling-stroke;
 }
 
+/* the halos of names on a map which is moved with its strokes scaling (see movesLightly in core/zoom.js) */
+.em-map .em-steady-halos text {
+    vector-effect: non-scaling-stroke;
+}
+
 /* flow links are resized by the zoom handler itself, on every event */
 .em-map.em-zooming .em-zoom-group .em-flow-link,
 .em-map.em-zooming .em-zoom-group .em-flow-link-outline {
