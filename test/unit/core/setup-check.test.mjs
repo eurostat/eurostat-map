@@ -1,7 +1,18 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compareRegionIds } from '../../../src/core/setup-check.js'
+import { compareRegionIds, regionIds } from '../../../src/core/setup-check.js'
 import { parsePixelSize } from '../../../src/core/option-check.js'
+
+test('the regions of every level of a mixed NUTS map are on the map', () => {
+    const region = (id) => ({ type: 'Feature', properties: { id } })
+    const geoJSONs = {
+        cntrg: [region('CH')],
+        nutsrg: [region('BE')],
+        mixed: { rg0: [region('BE')], rg1: [region('BE1')], rg2: [region('BE10')], rg3: undefined },
+        worldrg: undefined,
+    }
+    assert.deepEqual([...regionIds({ Geometries: { geoJSONs } })].sort(), ['BE', 'BE1', 'BE10', 'CH'])
+})
 
 test('region ids that match are counted, and ISO spellings get the NUTS one as a suggestion', () => {
     const onMap = new Set(['EL', 'EL30', 'UK', 'FR'])

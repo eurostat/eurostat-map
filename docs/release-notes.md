@@ -22,6 +22,14 @@ map.colors('plum-cobalt').pointOfDivergence(0)
 
 ### Fixes
 
+- **Maps with a mixed NUTS level** no longer report "None of the data's region ids is on this map" for your own NUTS 1, 2 or 3 data, which they draw correctly.
+
+Example
+
+```javascript
+map.nutsLevel('mixed').statData().setData({ BE10: 12, BE21: 15 })
+```
+
 - `null` takes back a proportional symbol colour: `fill`, `positiveFill` and `negativeFill` could not be unset once chosen.
 
 Example

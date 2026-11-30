@@ -41,13 +41,16 @@ export function compareRegionIds(ids, onMap) {
     return { matches, suggestions }
 }
 
-const regionIds = function (map) {
+/** The ids of every region the map's geometries hold; on a mixed NUTS level map the levels are grouped under `mixed`. */
+export const regionIds = function (map) {
     const ids = new Set()
     const add = (item) => {
         if (Array.isArray(item)) item.forEach(add)
         else if (item?.properties?.id) ids.add(item.properties.id)
     }
-    Object.values(map.Geometries?.geoJSONs || {}).forEach(add)
+    const { mixed, ...geometries } = map.Geometries?.geoJSONs || {}
+    add(Object.values(geometries))
+    add(Object.values(mixed || {}))
     return ids
 }
 
