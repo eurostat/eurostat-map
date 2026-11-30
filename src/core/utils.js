@@ -378,7 +378,7 @@ export const getURLParameterByName = function (name) {
 }
 
 export const checkIfDiverging = function (map) {
-    // a named diverging colour scheme (colors('cobalt-plum')) always diverges, at 0 unless set
+    // a named diverging colour scheme (colors('plum-cobalt')) always diverges, at 0 unless set
     return map.pointOfDivergence_ !== null || !!map.divergingScheme_
 }
 

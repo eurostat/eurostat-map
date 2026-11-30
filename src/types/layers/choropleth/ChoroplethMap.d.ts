@@ -15,7 +15,7 @@ export interface ChoroplethMap extends MapInstance {
     thresholds(t: number[]): this
 
     colors(): string[] | null
-    /** Explicit class colours, or a Eurostat palette name: single hue ('teal') or diverging ('cobalt-plum', centred on pointOfDivergence, default 0). Generated for the number of classes. */
+    /** Explicit class colours, or a Eurostat palette name: single hue ('teal') or diverging ('plum-cobalt', centred on pointOfDivergence, default 0). Generated for the number of classes. */
     colors(c: string[] | EurostatSingleHue | EurostatDivergingScheme): this
 
     colorFunction(): (t: number) => string

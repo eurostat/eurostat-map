@@ -324,6 +324,20 @@ export function projectToMap(map: MapInstance, lon: number, lat: number): [numbe
  */
 export const version: string
 
+// ==================== Eurostat colour palettes ====================
+
+export {
+    EUROSTAT_SINGLE_HUES,
+    EUROSTAT_DIVERGING_SCHEMES,
+    isSingleHueName,
+    singleHuePalette,
+    isDivergingName,
+    divergingInterpolator,
+    divergingClassColors,
+    divergingPalette,
+} from './core/color-palettes'
+export type { EurostatSingleHue, EurostatDivergingScheme } from './core/color-palettes'
+
 // ==================== Default Export ====================
 
 declare const eurostatmap: {
@@ -345,6 +359,22 @@ declare const eurostatmap: {
     registerLayerType: typeof registerLayerType
     /** Check whether a layer type is registered. */
     isLayerTypeRegistered: typeof isLayerTypeRegistered
+    /** Eurostat colour palettes. */
+    EUROSTAT_SINGLE_HUES: typeof import('./core/color-palettes').EUROSTAT_SINGLE_HUES
+    /** Eurostat colour palettes. */
+    EUROSTAT_DIVERGING_SCHEMES: typeof import('./core/color-palettes').EUROSTAT_DIVERGING_SCHEMES
+    /** Eurostat colour palettes. */
+    isSingleHueName: typeof import('./core/color-palettes').isSingleHueName
+    /** Eurostat colour palettes. */
+    singleHuePalette: typeof import('./core/color-palettes').singleHuePalette
+    /** Eurostat colour palettes. */
+    isDivergingName: typeof import('./core/color-palettes').isDivergingName
+    /** Eurostat colour palettes. */
+    divergingInterpolator: typeof import('./core/color-palettes').divergingInterpolator
+    /** Eurostat colour palettes. */
+    divergingClassColors: typeof import('./core/color-palettes').divergingClassColors
+    /** Eurostat colour palettes. */
+    divergingPalette: typeof import('./core/color-palettes').divergingPalette
     /** Version. */
     version: typeof version
 }

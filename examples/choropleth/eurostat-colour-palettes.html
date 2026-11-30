@@ -37,7 +37,7 @@
             import { createPanel } from '../vendor/example-panel.js'
 
             const state = { palette: 'teal', classes: 7, type: 'discrete', stretch: 'linear', pivot: 0 }
-            // diverging schemes join two hues, e.g. 'cobalt-plum'; single hues are just 'teal'
+            // diverging schemes join two hues, e.g. 'plum-cobalt'; single hues are just 'teal'
             const isDiverging = () => state.palette.includes('-')
             let map
 
@@ -94,16 +94,16 @@
                         { value: 'plum', label: 'Plum' },
                     ],
                     [
-                        { value: 'cobalt-plum', label: 'Cobalt – plum' },
-                        { value: 'cobalt-sienna', label: 'Cobalt – sienna' },
-                        { value: 'cobalt-darkGold', label: 'Cobalt – dark gold' },
-                        { value: 'cobalt-sunsetRed', label: 'Cobalt – sunset red' },
-                        { value: 'cornflower-sienna', label: 'Cornflower – sienna' },
-                        { value: 'cornflower-berry', label: 'Cornflower – berry' },
-                        { value: 'teal-plum', label: 'Teal – plum' },
-                        { value: 'teal-berry', label: 'Teal – berry' },
-                        { value: 'teal-sunsetRed', label: 'Teal – sunset red' },
-                        { value: 'teal-sienna', label: 'Teal – sienna' },
+                        { value: 'plum-cobalt', label: 'Plum – cobalt' },
+                        { value: 'sienna-cobalt', label: 'Sienna – cobalt' },
+                        { value: 'darkGold-cobalt', label: 'Dark gold – cobalt' },
+                        { value: 'sunsetRed-cobalt', label: 'Sunset red – cobalt' },
+                        { value: 'sienna-cornflower', label: 'Sienna – cornflower' },
+                        { value: 'berry-cornflower', label: 'Berry – cornflower' },
+                        { value: 'plum-teal', label: 'Plum – teal' },
+                        { value: 'berry-teal', label: 'Berry – teal' },
+                        { value: 'sunsetRed-teal', label: 'Sunset red – teal' },
+                        { value: 'sienna-teal', label: 'Sienna – teal' },
                         { value: 'forestGreen-plum', label: 'Forest green – plum' },
                         { value: 'forestGreen-berry', label: 'Forest green – berry' },
                         { value: 'darkOrchid-darkGold', label: 'Dark orchid – dark gold' },
@@ -231,7 +231,7 @@
                     .colorSchemeType(state.type)
                     .colorStretch(state.stretch)
                     .numberOfClasses(state.classes)
-                    .colors(state.palette) // a palette name, e.g. 'teal' or 'cobalt-plum'
+                    .colors(state.palette) // a palette name, e.g. 'teal' or 'plum-cobalt'
                 if (dataset.nutsYear) map.nutsYear(dataset.nutsYear)
                 if (isDiverging() && state.type === 'discrete') map.classificationMethod('threshold').thresholds(changeBreaks(state.classes))
                 if (isDiverging()) map.pointOfDivergence(state.pivot) // where the neutral colour sits

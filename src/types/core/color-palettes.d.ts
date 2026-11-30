@@ -22,7 +22,7 @@ export function isSingleHueName(name: unknown): name is EurostatSingleHue
 export function singleHuePalette(name: EurostatSingleHue, n: number): string[]
 
 /**
- * A diverging scheme named after the two single hues it joins, e.g. 'cobalt-plum': the first hue for the
+ * A diverging scheme named after the two single hues it joins, e.g. 'plum-cobalt': the first hue for the
  * lowest values, a light neutral at the point of divergence, the second hue for the highest values.
  * Any two different single hues can be joined; see EUROSTAT_DIVERGING_SCHEMES for combinations that work well.
  */

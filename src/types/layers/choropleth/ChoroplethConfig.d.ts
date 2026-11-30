@@ -18,7 +18,7 @@ export interface ChoroplethConfig extends MapConfig {
     /** Make classif nice. */
     makeClassifNice?: boolean
 
-    /** Colors: an array of class colours, or the name of a Eurostat single-hue palette ('teal') or diverging scheme ('cobalt-plum'). */
+    /** Colors: an array of class colours, or the name of a Eurostat single-hue palette ('teal') or diverging scheme ('plum-cobalt'). */
     colors?: string[] | EurostatSingleHue | EurostatDivergingScheme
     colorFunction?: (t: number) => string
     /** Color scheme type. */

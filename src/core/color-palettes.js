@@ -139,22 +139,22 @@ export function singleHuePalette(name, n) {
 }
 
 /**
- * Diverging schemes are named after the two single hues they join: 'cobalt-plum' runs from dark cobalt
- * (lowest values) through a light neutral to dark plum (highest values). The neutral sits at the point
+ * Diverging schemes are named after the two single hues they join: 'plum-cobalt' runs from dark plum
+ * (lowest values) through a light neutral to dark cobalt (highest values). The neutral sits at the point
  * of divergence (see `pointOfDivergence`). Any two different single hues can be joined; these are the
- * combinations that work well together.
+ * combinations that work well together, with blue for the high values where a pair has one.
  */
 export const EUROSTAT_DIVERGING_SCHEMES = [
-    'cobalt-plum',
-    'cobalt-sienna',
-    'cobalt-darkGold',
-    'cobalt-sunsetRed',
-    'cornflower-sienna',
-    'cornflower-berry',
-    'teal-plum',
-    'teal-berry',
-    'teal-sunsetRed',
-    'teal-sienna',
+    'plum-cobalt',
+    'sienna-cobalt',
+    'darkGold-cobalt',
+    'sunsetRed-cobalt',
+    'sienna-cornflower',
+    'berry-cornflower',
+    'plum-teal',
+    'berry-teal',
+    'sunsetRed-teal',
+    'sienna-teal',
     'forestGreen-plum',
     'forestGreen-berry',
     'darkOrchid-darkGold',
@@ -169,13 +169,13 @@ function parseDiverging(name) {
     return keys[0] && keys[1] && keys[0] !== keys[1] ? keys : null
 }
 
-/** Whether `name` joins two different single hues, e.g. 'cobalt-plum' (case-insensitive). */
+/** Whether `name` joins two different single hues, e.g. 'plum-cobalt' (case-insensitive). */
 export const isDivergingName = (name) => typeof name === 'string' && !!parseDiverging(name)
 
 /**
  * A function t in [0, 1] -> hex colour for a diverging scheme: the first hue's dark end at 0, the
  * neutral at 0.5 and the second hue's dark end at 1.
- * @param {string} name e.g. 'cobalt-plum'
+ * @param {string} name e.g. 'plum-cobalt'
  */
 export function divergingInterpolator(name) {
     const keys = parseDiverging(name)
@@ -190,7 +190,7 @@ export function divergingInterpolator(name) {
  * Colours for a classed diverging map. Classes below the point of divergence step from the first hue
  * towards the neutral, classes above step from the neutral to the second hue, so the intensity follows
  * the class order on each side. A class that contains the point of divergence is the neutral one.
- * @param {string} name e.g. 'cobalt-plum'
+ * @param {string} name e.g. 'plum-cobalt'
  * @param {number} nBelow number of classes entirely below the point of divergence
  * @param {boolean} neutral whether one class contains the point of divergence
  * @param {number} nAbove number of classes entirely above it

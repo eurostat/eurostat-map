@@ -65,3 +65,8 @@ test('classed diverging colours put the neutral at the point of divergence', () 
     assert.equal(divergingClassColors('teal-plum', 0, false, 5).length, 5)
     assert.equal(divergingClassColors('teal-plum', 3, true, 0).length, 4)
 })
+
+test('the recommended diverging schemes put blue on the high values', () => {
+    const blues = ['cobalt', 'cornflower', 'teal']
+    for (const name of EUROSTAT_DIVERGING_SCHEMES) assert.ok(!blues.includes(name.split('-')[0]), name)
+})

@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### New
+
+- **The Eurostat palettes can be used outside a map**: `singleHuePalette`, `divergingPalette`, `divergingClassColors`, `divergingInterpolator` and the lists of names are exported.
+
+Example
+
+```javascript
+eurostatmap.divergingPalette('plum-cobalt', 7) // seven colours, lowest class first
+```
+
+- **Blue marks the high values** in the recommended diverging schemes: `EUROSTAT_DIVERGING_SCHEMES` now lists `'plum-cobalt'`, `'sienna-teal'` and so on. A scheme still runs from its first hue to its second, so `'cobalt-plum'` looks as before.
+
+Example
+
+```javascript
+map.colors('plum-cobalt').pointOfDivergence(0)
+```
+
 ### Fixes
 
 - `null` takes back a proportional symbol colour: `fill`, `positiveFill` and `negativeFill` could not be unset once chosen.

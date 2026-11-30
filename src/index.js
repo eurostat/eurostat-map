@@ -154,6 +154,17 @@ export const getDefaultLabels = function () {
     return DEFAULTLABELS
 }
 
+// the Eurostat palettes, for legends, colour pickers and charts outside a map
+export {
+    EUROSTAT_SINGLE_HUES,
+    EUROSTAT_DIVERGING_SCHEMES,
+    isSingleHueName,
+    isDivergingName,
+    singleHuePalette,
+    divergingPalette,
+    divergingClassColors,
+    divergingInterpolator,
+} from './core/color-palettes'
 export { projectFromMap, projectToMap } from './core/geo/proj4.js'
 export { exportSvgToPNG } from './core/export.js'
 export { registerLayerType, isLayerTypeRegistered } from './core/layer-registry.js'
