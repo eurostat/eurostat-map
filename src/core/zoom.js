@@ -80,6 +80,9 @@ export const defineGeographicZoom = function (map) {
             // nor do those starting off the map itself: between the items of a key above or below it, say, where there
             // is nothing to be the target
             if (!startsOnMap(map, e)) return false
+            // the wheel zooms over what is drawn: over blank room round a map which does not fill its picture, it
+            // scrolls the page
+            if (e.type === 'wheel' && !wheelOnDrawing(map, e)) return false
             // cooperative zooming: the wheel scrolls the page, and zooms the map only with Ctrl or ⌘ held
             if (e.type === 'wheel' && map.cooperativeZoom_ && !e.ctrlKey && !e.metaKey) {
                 showZoomHint(map)
@@ -178,6 +181,15 @@ function startsOnMap(map, event) {
         const [x, y] = pointer(point, drawing)
         return !Number.isFinite(x) || (x >= 0 && x <= map.width_ && y >= 0 && y <= map.height_)
     })
+}
+
+/** Whether the pointer is within the box round everything the map draws. A wheel gesture under way goes on. */
+function wheelOnDrawing(map, event) {
+    const svg = map.svg_?.node()
+    if (!svg || svg.__zooming) return true
+    const drawn = svg.querySelector('#em-zoom-group-' + map.svgId_)?.getBoundingClientRect()
+    if (!drawn?.width || !drawn.height) return true
+    return event.clientX >= drawn.left && event.clientX <= drawn.right && event.clientY >= drawn.top && event.clientY <= drawn.bottom
 }
 
 /** Says over the map, for a moment, how to zoom it with the wheel. */
