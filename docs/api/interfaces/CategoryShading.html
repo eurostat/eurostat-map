@@ -15,14 +15,14 @@
 <code>encoding('shade', ...)</code>): light for low values, dark for high ones. The legend shows one row per category.</p>
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">CategoryShading</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#thresholds">thresholds</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#title">title</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#shades">shades</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">color</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">count</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#labelformatter">labelFormatter</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">threshold</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#swatchwidth">swatchWidth</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#compact">compact</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#swatchheight">swatchHeight</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div>
-<section class="tsd-panel tsd-hierarchy" data-refl="1473">
+<section class="tsd-panel tsd-hierarchy" data-refl="1482">
 <h4>Hierarchy (<a href="../hierarchy.html#CategoryShading">View Summary</a>)</h4>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><span class="tsd-hierarchy-target">CategoryShading</span>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><a href="SymbolCategoryShading.html" class="tsd-signature-type tsd-kind-interface">SymbolCategoryShading</a></li></ul></li></ul></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ff89fc773305d8fb0cae66b5f2c2e281f2d8ca21/src/types/core/CategoryShading.d.ts#L5">src/types/core/CategoryShading.d.ts:5</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ebed59f1787c083547f58b1dd5a636b894c8feea/src/types/core/CategoryShading.d.ts#L5">src/types/core/CategoryShading.d.ts:5</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -47,35 +47,35 @@
 <div class="tsd-comment tsd-typography"><p>Ascending class boundaries of the 'shade' statistic: n thresholds give n + 1 shades. None: the plain colours.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ff89fc773305d8fb0cae66b5f2c2e281f2d8ca21/src/types/core/CategoryShading.d.ts#L7">src/types/core/CategoryShading.d.ts:7</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ebed59f1787c083547f58b1dd5a636b894c8feea/src/types/core/CategoryShading.d.ts#L7">src/types/core/CategoryShading.d.ts:7</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="title"><code class="tsd-tag">Optional</code><span>title</span><a href="#title" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">title</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>What the shades measure, written above the legend swatches, e.g. 'Share of vote (%)'.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ff89fc773305d8fb0cae66b5f2c2e281f2d8ca21/src/types/core/CategoryShading.d.ts#L9">src/types/core/CategoryShading.d.ts:9</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ebed59f1787c083547f58b1dd5a636b894c8feea/src/types/core/CategoryShading.d.ts#L9">src/types/core/CategoryShading.d.ts:9</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="shades"><code class="tsd-tag">Optional</code><span>shades</span><a href="#shades" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">shades</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">color</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">count</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>Own shades of a category colour, from light to dark.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ff89fc773305d8fb0cae66b5f2c2e281f2d8ca21/src/types/core/CategoryShading.d.ts#L11">src/types/core/CategoryShading.d.ts:11</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ebed59f1787c083547f58b1dd5a636b894c8feea/src/types/core/CategoryShading.d.ts#L11">src/types/core/CategoryShading.d.ts:11</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="labelformatter"><code class="tsd-tag">Optional</code><span>label<wbr/>Formatter</span><a href="#labelformatter" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">labelFormatter</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">threshold</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>Formats the thresholds in the legend.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ff89fc773305d8fb0cae66b5f2c2e281f2d8ca21/src/types/core/CategoryShading.d.ts#L13">src/types/core/CategoryShading.d.ts:13</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ebed59f1787c083547f58b1dd5a636b894c8feea/src/types/core/CategoryShading.d.ts#L13">src/types/core/CategoryShading.d.ts:13</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="swatchwidth"><code class="tsd-tag">Optional</code><span>swatch<wbr/>Width</span><a href="#swatchwidth" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">swatchWidth</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>Legend swatch width in pixels.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ff89fc773305d8fb0cae66b5f2c2e281f2d8ca21/src/types/core/CategoryShading.d.ts#L15">src/types/core/CategoryShading.d.ts:15</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ebed59f1787c083547f58b1dd5a636b894c8feea/src/types/core/CategoryShading.d.ts#L15">src/types/core/CategoryShading.d.ts:15</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="compact"><code class="tsd-tag">Optional</code><span>compact</span><a href="#compact" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">compact</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -89,14 +89,14 @@ says otherwise), with only the first and last thresholds written above. Hardly w
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ff89fc773305d8fb0cae66b5f2c2e281f2d8ca21/src/types/core/CategoryShading.d.ts#L21">src/types/core/CategoryShading.d.ts:21</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ebed59f1787c083547f58b1dd5a636b894c8feea/src/types/core/CategoryShading.d.ts#L21">src/types/core/CategoryShading.d.ts:21</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="swatchheight"><code class="tsd-tag">Optional</code><span>swatch<wbr/>Height</span><a href="#swatchheight" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">swatchHeight</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>Legend swatch height in pixels.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ff89fc773305d8fb0cae66b5f2c2e281f2d8ca21/src/types/core/CategoryShading.d.ts#L23">src/types/core/CategoryShading.d.ts:23</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/eurostat/eurostat-map/blob/ebed59f1787c083547f58b1dd5a636b894c8feea/src/types/core/CategoryShading.d.ts#L23">src/types/core/CategoryShading.d.ts:23</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
