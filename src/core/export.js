@@ -128,8 +128,8 @@ export const exportMapToSVG = function (out, filename) {
  * @param {number} [height] - Output height in pixels. Defaults to the width's proportional height.
  * @returns {Promise<object>} Resolves to the map instance.
  */
-export const exportMapToPNG = async function (out, width, height, filename) {
-    await exportSvgToPNG(out.svg_.node(), { width, height, filename, attribution: exportAttribution(out) })
+export const exportMapToPNG = async function (out, width, height, filename, options = {}) {
+    await exportSvgToPNG(out.svg_.node(), { width, height, filename, background: options.background, attribution: exportAttribution(out) })
     return out
 }
 

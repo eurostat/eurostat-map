@@ -11,7 +11,8 @@ import { zoomToRegion } from './zoom-to-region'
 import { appendCoastalMargin } from './decoration/coastal-margin.js'
 import { getDefaultScalebarConfig, mergeScalebarConfig } from './decoration/scalebar.js'
 import { attachLocationsApi } from './locations.js'
-import { applyMapAccessibility, setupKeyboardNavigation, setupLegendNavigation } from './accessibility.js'
+import { applyMapAccessibility, setupKeyboardNavigation, setupLegendNavigation, prefersReducedMotion } from './accessibility.js'
+import { zoomIdentity } from 'd3-zoom'
 import { applyBorderModeClasses, updateResponsiveMap } from './layout'
 import { DEFAULT_FIT_ZOOM } from './geo/projection'
 import { attachMapTemplate } from './map-template'
@@ -144,6 +145,7 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
     out.zoomButtons_ = true // show zoom buttons
     out.zoomButtonsPosition_ = undefined // [x,y] position of zoom buttons. If not specified, they are positioned in the top right corner
     out.resetViewButton_ = false // a button back to the first view, shown while zoomed: true, or its text
+    out.zoomButtonsReset_ = false // a third zoom button, back to the first view: true, or its label
     out.insetsButton_ = false // show insets button
     out._insetsButtonExplicit_ = false // true once the user has explicitly called insetsButton(v)
     out.insetsButtonPosition_ = undefined // [x,y] position of insets button. If not specified, they are positioned in the top right corner
@@ -621,6 +623,14 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
     /** Zooms in (factor > 1) or out about the middle of the map, for buttons of a page's own. */
     out.zoomBy = function (factor) {
         if (out.svg_ && out.__zoomBehavior) out.svg_.transition().duration(350).call(out.__zoomBehavior.scaleBy, factor)
+        return out
+    }
+
+    out.resetView = function () {
+        if (out.svg_ && out.__zoomBehavior) {
+            const transition = out.svg_.transition().duration(prefersReducedMotion() ? 0 : 400)
+            transition.call(out.__zoomBehavior.transform, zoomIdentity)
+        }
         return out
     }
 

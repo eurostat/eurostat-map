@@ -13,6 +13,12 @@ export interface CategoryShading {
     labelFormatter?: (threshold: number) => string
     /** Legend swatch width in pixels. */
     swatchWidth?: number
+    /**
+     * A narrow legend: each category is one short strip of adjoining shades (swatches 9 px wide unless `swatchWidth`
+     * says otherwise), with only the first and last thresholds written above. Hardly wider than a plain legend.
+     * @default false
+     */
+    compact?: boolean
     /** Legend swatch height in pixels. */
     swatchHeight?: number
 }

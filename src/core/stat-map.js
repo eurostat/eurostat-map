@@ -841,8 +841,8 @@ export const createStatMap = function (config, withCenterPoints, mapType) {
         return out
     }
 
-    out.exportMapToPNG = function (width, height, filename) {
-        return exportMapToPNG(out, width, height, filename)
+    out.exportMapToPNG = function (width, height, filename, options) {
+        return exportMapToPNG(out, width, height, filename, options)
     }
 
     out.exportMapToSVG = function (filename) {

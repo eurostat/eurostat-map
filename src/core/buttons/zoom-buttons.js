@@ -3,7 +3,8 @@ import { BOX_CORNER_RADIUS } from './corner-radius'
 import { getButtonPadding, getButtonSize, getMapDrawingExtent } from './button-utils'
 import { makeButtonAccessible, prefersReducedMotion } from '../accessibility'
 
-// The two zoom buttons form one stack: only its outer corners are rounded, the + button on top and the - button below.
+// The zoom buttons form one stack: only its outer corners are rounded, the + button on top and the - button below,
+// with the optional button back to the first view under them.
 const ZOOM_BUTTON_RADIUS = BOX_CORNER_RADIUS
 
 const roundedButtonPath = (size, radius, { top, bottom }) => {
@@ -40,7 +41,7 @@ export const appendZoomButtons = (map) => {
         .style('cursor', 'pointer')
         .attr('transform', `translate(0, ${buttonSize})`)
     zoomOutBtn.append('title').text('Zoom out')
-    zoomOutBtn.append('path').attr('class', 'em-button-shape').attr('fill', 'white').attr('stroke', '#ccc').attr('d', roundedButtonPath(buttonSize, ZOOM_BUTTON_RADIUS, { bottom: true }))
+    zoomOutBtn.append('path').attr('class', 'em-button-shape').attr('fill', 'white').attr('stroke', '#ccc').attr('d', roundedButtonPath(buttonSize, ZOOM_BUTTON_RADIUS, { bottom: !map.zoomButtonsReset_ }))
     zoomOutBtn
         .append('text')
         .attr('x', buttonSize / 2)
@@ -61,6 +62,39 @@ export const appendZoomButtons = (map) => {
 
     makeButtonAccessible(zoomInBtn, 'Zoom in')
     makeButtonAccessible(zoomOutBtn, 'Zoom out')
+
+    if (map.zoomButtonsReset_) appendResetButton(map, buttonGroup, buttonSize)
+}
+
+// an arrow turning back anticlockwise, drawn in a 24 x 24 square
+const RESET_ICON = 'M4 12a8 8 0 1 0 2.4-5.7L4 8.7 M4 4v4.7h4.7'
+
+function appendResetButton(map, buttonGroup, buttonSize) {
+    const label = typeof map.zoomButtonsReset_ === 'string' ? map.zoomButtonsReset_ : 'Reset view'
+    const button = buttonGroup
+        .append('g')
+        .attr('class', 'em-zoom-reset em-button')
+        .style('cursor', 'pointer')
+        .attr('transform', `translate(0, ${buttonSize * 2})`)
+    button.append('title').text(label)
+    button.append('path').attr('class', 'em-button-shape').attr('fill', 'white').attr('stroke', '#ccc').attr('d', roundedButtonPath(buttonSize, ZOOM_BUTTON_RADIUS, { bottom: true }))
+    const icon = buttonSize * 0.56
+    button
+        .append('path')
+        .attr('class', 'em-button-icon')
+        .attr('d', RESET_ICON)
+        .attr('transform', `translate(${(buttonSize - icon) / 2}, ${(buttonSize - icon) / 2}) scale(${icon / 24})`)
+        .attr('fill', 'none')
+        .attr('stroke', '#333')
+        .attr('stroke-width', 2.2)
+        .attr('stroke-linecap', 'round')
+        .attr('stroke-linejoin', 'round')
+    button.on('click', function (event) {
+        event.preventDefault()
+        event.stopPropagation()
+        map.resetView()
+    })
+    makeButtonAccessible(button, label)
 }
 
 export function updateZoomButtonsPosition(map) {
@@ -74,12 +108,13 @@ export function updateZoomButtonsPosition(map) {
 }
 
 function positionZoomButtons(map, buttonGroup, buttonSize) {
+    const count = map.zoomButtonsReset_ ? 3 : 2
     const padding = getButtonPadding(map)
     const extent = getMapDrawingExtent(map)
     const ribbonOffsetY = map.showEstatRibbon_ ? 10 : 0
     buttonGroup.attr(
         'transform',
-        `translate(${extent.x + extent.width - buttonSize - padding}, ${extent.y + extent.height - buttonSize * 2 - padding * 2 - ribbonOffsetY})`
+        `translate(${extent.x + extent.width - buttonSize - padding}, ${extent.y + extent.height - buttonSize * count - padding * 2 - ribbonOffsetY})`
     )
 }
 

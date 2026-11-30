@@ -145,6 +145,9 @@ export interface MapInstance {
     /** Zooms in (factor above 1) or out about the middle of the map, e.g. for buttons of a page's own. */
     zoomBy(factor: number): this
 
+    /** Glides back to the first view. */
+    resetView(): this
+
     /**
      * Animate the map view to a position, using a smooth "glide" zoom. Takes the same {x, y, z}
      * as `position()`; omitted values keep their current value. Pass `null` to glide back to the
@@ -598,6 +601,10 @@ export interface MapInstance {
     resetViewButton(): boolean | string
     resetViewButton(v: boolean | string): this
 
+    /** A third button under the zoom buttons, back to the first view: true, or its label. @default false */
+    zoomButtonsReset(): boolean | string
+    zoomButtonsReset(v: boolean | string): this
+
     /** Position adjustment for insets button: [x, y] */
     insetsButtonPosition(): [number, number] | undefined
     insetsButtonPosition(pos: [number, number]): this
@@ -744,8 +751,9 @@ export interface MapInstance {
      * @param width - Output width in pixels. By default the PNG is HD: twice the SVG's width, and at least 1920 px.
      * @param height - Output height in pixels. Defaults to the width's proportional height.
      * @param filename - Download filename without extension. @default 'eurostatmap'
+     * @param options - `background`: colour behind the map. @default '#ffffff'
      */
-    exportMapToPNG(width?: number, height?: number, filename?: string): Promise<this>
+    exportMapToPNG(width?: number, height?: number, filename?: string, options?: { background?: string }): Promise<this>
 
     /** Misc. */
 

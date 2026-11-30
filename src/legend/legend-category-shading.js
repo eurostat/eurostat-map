@@ -17,7 +17,8 @@ export function appendShadingLegend(legend, container, { categories, settings, t
     const { thresholds } = settings
     const count = thresholds.length + 1
     const fontSize = legend.labelFontSize || 12
-    const width = Math.max(settings.swatchWidth || 22, Math.round(fontSize * 1.8))
+    // wide enough for a threshold between each pair of swatches, unless compact: then only the ends are labelled
+    const width = settings.compact ? Math.max(3, settings.swatchWidth || 9) : Math.max(settings.swatchWidth || 22, Math.round(fontSize * 1.8))
     const height = Math.max(settings.swatchHeight || 16, fontSize + 2)
     const gap = 2
     let y = 0
@@ -34,6 +35,7 @@ export function appendShadingLegend(legend, container, { categories, settings, t
 
     // thresholds, centred on the boundaries between swatches. Without any, each category has its one colour
     thresholds.forEach((threshold, i) => {
+        if (settings.compact && i > 0 && i < thresholds.length - 1) return
         appendLegendSwatchLabel(container, {
             x: (i + 1) * width,
             y: y + fontSize,
