@@ -100,8 +100,9 @@ export const legend = function (map, config) {
             const titleSpace = config.title ? out.titleFontSize + titleClearance(legendTitlePadding, out.titleFontSize) : legendTitlePadding
             const y = titleSpace + i * (config.shapeHeight + config.shapePadding)
 
-            out._colorLegendContainer
-                .append('rect')
+            // one group per class: its swatch and its label
+            const item = out._colorLegendContainer.append('g').attr('class', 'em-legend-item')
+            item.append('rect')
                 .attr('class', 'em-legend-rect')
                 .attr('x', 0)
                 .attr('y', y)
@@ -121,8 +122,7 @@ export const legend = function (map, config) {
                     }
                 })
 
-            out._colorLegendContainer
-                .append('text')
+            item.append('text')
                 .attr('class', 'em-legend-label')
                 .attr('x', config.shapeWidth + config.labelOffsets.x)
                 .attr('y', y + config.shapeHeight * 0.5)

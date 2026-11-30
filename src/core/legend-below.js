@@ -90,6 +90,7 @@ function placeAsKey(map, legends, mapBottom) {
             const left = short && part.matches('#em-legend-titles, .em-no-data-legend')
             part.style.display = left ? 'none' : ''
             if (left) continue
+            part.querySelectorAll('.em-no-data-legend').forEach((item) => (item.style.display = short ? 'none' : ''))
             // nor any words over the items, such as a title or the classes of their shades
             if (part.matches(LIST_PARTS)) {
                 part.querySelectorAll(':scope > text:not(.em-legend-more)').forEach((text) => (text.style.display = short ? 'none' : ''))
