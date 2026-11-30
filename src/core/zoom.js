@@ -5,7 +5,7 @@ import { isCompact } from './layout-profile'
 import { hideCollidingLabels } from './decoration/label-layout'
 import { setMapMoving } from './map-motion'
 import { hideSymbolRing } from './symbol-ring'
-import { scrollWithOneFinger } from './touch-scroll'
+import { scrollWithOneFinger, updateTouchAction } from './touch-scroll'
 import { updateResetViewButton } from './buttons/reset-view-button'
 
 //types
@@ -122,6 +122,7 @@ export const defineGeographicZoom = function (map) {
         })
         .on('end', (e) => {
             updateResetViewButton(map, e.transform)
+            if (isCompact(map)) updateTouchAction(map.svg_, e.transform)
             setMapMoving(false)
             // finding colliding labels measures the screen, which makes the browser lay out the whole map: once the
             // movement is over rather than at every step of it
@@ -225,8 +226,11 @@ export function applyZoomToLabels(map) {
     const t = map.__lastTransform
     if (!t || t.k === 1) return
     if (map.labels_?.scaleOnZoom !== false) scaleLabelTexts(t, map)
-    if (map.labels_?.backgrounds) scaleLabelBackgrounds(t, map)
+    if (hasLabelBackgrounds(map)) scaleLabelBackgrounds(t, map)
 }
+
+// all labels have backgrounds, or some of them do
+const hasLabelBackgrounds = (map) => !!(map.labels_?.backgrounds || map.labels_?.labels?.some?.((d) => d.background))
 
 /**
  * Same as applyZoomToLabels, for custom locations (points + labels) that are (re)rendered while the map is zoomed:
@@ -280,7 +284,7 @@ const zoomHandler = (event, previousT, map) => {
     if (map.labels_?.scaleOnZoom !== false) {
         scaleLabelTexts(t, map)
     }
-    if (map.labels_?.backgrounds) scaleLabelBackgrounds(t, map)
+    if (hasLabelBackgrounds(map)) scaleLabelBackgrounds(t, map)
     scaleLocations(t, map)
     scalePlacenames(t, map)
 
@@ -452,6 +456,8 @@ const getStrokeTargets = function (zoomGroup) {
     cache.flow = []
     // measure first, write after: writing between measurements would make the browser recalculate style for every one
     const found = []
+    // (while a gesture lasts every element has the vector effect, from the em-zooming class: it tells nothing then)
+    const moving = !!group.ownerSVGElement?.classList.contains('em-zooming')
     zoomGroup.selectAll('*').each(function () {
         // Custom locations (symbols + labels) scale naturally with zoom.
         if (this.closest && this.closest('.em-locations')) return
@@ -459,7 +465,11 @@ const getStrokeTargets = function (zoomGroup) {
         const stored = parseFloat(this.getAttribute('data-sw'))
         let base = stored
         if (!(base > 0)) {
-            const strokeWidth = inlineStrokeWidth || window.getComputedStyle(this).strokeWidth
+            const style = window.getComputedStyle(this)
+            // a stroke which the page keeps at one width on screen (vector-effect: non-scaling-stroke) is already
+            // right at every zoom: dividing it by the zoom factor would thin it away
+            if (!moving && style.vectorEffect === 'non-scaling-stroke') return
+            const strokeWidth = inlineStrokeWidth || style.strokeWidth
             base = parseFloat(inlineStrokeWidth) || parseFloat(strokeWidth)
         }
         if (base > 0) found.push({ element: this, base, stored: stored > 0 })

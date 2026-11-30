@@ -17,6 +17,8 @@ export interface Label {
     anchor?: 'start' | 'middle' | 'end'
     /** Draw a dot on the point. @default false */
     marker?: boolean
+    /** A solid rectangle behind this label (fill: backgroundFill) in place of a halo. @default false */
+    background?: boolean
     /**
      * Id of a region whose symbol the label belongs to: a Dorling cartogram, which moves symbols, moves the label
      * with it, to its top right with `anchor: 'start'` or else to its middle.

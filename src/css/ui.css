@@ -17,6 +17,12 @@
     fill: lightgrey;
 }
 
+/* the pointer goes through what is drawn on a button, so that its shape is hovered everywhere */
+.em-button text,
+.em-button .em-button-icon {
+    pointer-events: none;
+}
+
 .em-button text {
     text-anchor: middle;
     font-size: 20px;

@@ -59,7 +59,8 @@ export const addLabelsToMap = function (map, zg) {
         // Seas labels don't clash with anything else on the map, so they always keep their
         // default halo regardless of the configured decoration (even under 'backgrounds').
         const haloLabels = labelsHaveHalos(map.labels_)
-            ? labelsArray
+            ? // a label with a background of its own needs no halo
+              labelsArray.filter((d) => !d.background)
             : labelsArray.filter((d) => d.class === 'seas')
 
         if (haloLabels.length) {
@@ -132,16 +133,18 @@ export const addLabelsToMap = function (map, zg) {
             labelTexts.filter((d) => d.class === cls).style('fill', color)
         }
 
-        if (map.labels_.backgrounds) {
+        // every label (labels({ backgrounds: true })), or those which ask for one themselves
+        {
             // Seas labels don't clash with anything else on the map, so they keep their
             // default halo only and never get a background treatment.
             labelTexts
-                .filter((d) => d.class !== 'seas')
+                .filter((d) => d.class !== 'seas' && !!(map.labels_.backgrounds || d.background))
                 .each(function () {
                     const text = this
                     const bbox = text.getBBox()
-                    const paddingX = 4
-                    const paddingY = 2
+                    // single backgrounds are snug, so that the lines of a name can be stacked
+                    const paddingX = map.labels_.backgrounds ? 4 : 3
+                    const paddingY = map.labels_.backgrounds ? 2 : 0
                     select(text.parentNode)
                         .insert('rect', () => text)
                         .attr('class', 'em-label-background em-geographic-label-background')
@@ -149,6 +152,7 @@ export const addLabelsToMap = function (map, zg) {
                         .attr('y', bbox.y - paddingY)
                         .attr('width', bbox.width + paddingX * 2)
                         .attr('height', bbox.height + paddingY * 2)
+                        .attr('rx', map.labels_.backgroundBorderRadius ?? null)
                         .attr('fill', map.labels_.backgroundFill || '#ffffff')
                 })
         }
