@@ -60,6 +60,7 @@ export const decoratePieLayer = function (out, config) {
         reverseOrder: false,
         stripesOrientation: 0,
         stripedCircleProportion: 'area',
+        stripedCircleMinRadius: 0,
         offsetAngle: 0,
         agePyramidHeightFactor: 1,
         otherColor: '#FFCC80',
@@ -321,7 +322,7 @@ export const decoratePieLayer = function (out, config) {
             .attr('fill', (d) => out.catColors_[d.data.code] || 'lightgray')
             .attr('code', (d) => d.data.code)
 
-        if (animated) {
+        if (animated && out.transitionDuration_ > 0) {
             paths
                 .each(function (d) {
                     this._current = { startAngle: d.startAngle, endAngle: d.startAngle }
@@ -346,6 +347,13 @@ export const decoratePieLayer = function (out, config) {
         // categories without a total code may not add up to exactly 1: the stripes always fill the circle
         const sum = data.reduce((s, d) => s + (+d.value || 0), 0)
         if (!sum) return
+        // stripes on a circle a few pixels wide cannot be seen apart: one disc in the colour of the largest share
+        // draws the same picture with a fraction of the elements
+        if (r < (settings.stripedCircleMinRadius ?? 0)) {
+            const largest = data.reduce((a, b) => ((+b.value || 0) > (+a.value || 0) ? b : a))
+            container.append('circle').attr('r', r).attr('fill', out.catColors_[largest.code] || 'lightgray').attr('code', largest.code)
+            return
+        }
         const paths = stripedCirclePaths(
             data.map((d) => (+d.value || 0) / sum),
             r,
@@ -541,7 +549,7 @@ export const decoratePieLayer = function (out, config) {
             })
         }
 
-        if (animated) {
+        if (animated && out.transitionDuration_ > 0) {
             const nodes = container.selectAll('path, rect, circle').style('opacity', 0)
             nodes
                 .transition()

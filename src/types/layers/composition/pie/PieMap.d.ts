@@ -37,6 +37,8 @@ export interface PieMap extends MapInstance {
         hoverOutline?: boolean
         /** Circle the symbol under the pointer. @default false */
         hoverRing?: boolean
+        /** Striped circles smaller than this radius (px) are drawn as one disc in the colour of the largest share. @default 0 */
+        stripedCircleMinRadius?: number
         reverseOrder?: boolean
         /** Category code order for composition rendering. */
         order?: string[]
@@ -60,6 +62,8 @@ export interface PieMap extends MapInstance {
         hoverOutline?: boolean
         /** Circle the symbol under the pointer. @default false */
         hoverRing?: boolean
+        /** Striped circles smaller than this radius (px) are drawn as one disc in the colour of the largest share. @default 0 */
+        stripedCircleMinRadius?: number
         reverseOrder?: boolean
         /** Category code order for composition rendering. */
         order?: string[]

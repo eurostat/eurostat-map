@@ -5,7 +5,7 @@ import { isCompact } from './layout-profile'
 import { hideCollidingLabels } from './decoration/label-layout'
 import { setMapMoving } from './map-motion'
 import { hideSymbolRing } from './symbol-ring'
-import { scrollWithOneFinger, followZoom } from './touch-scroll'
+import { scrollWithOneFinger } from './touch-scroll'
 import { updateResetViewButton } from './buttons/reset-view-button'
 
 //types
@@ -73,7 +73,9 @@ export const defineGeographicZoom = function (map) {
             ]
 
     map.__zoomBehavior = zoom()
-        .filter((e) => !e.target.closest('.em-zoom-buttons') && !e.target.closest('.em-button'))
+        // gestures starting on the legend, titles or footnote leave the map alone: there a finger scrolls the page and
+        // a wheel scrolls it too
+        .filter((e) => !e.target.closest('.em-zoom-buttons, .em-button, .em-legend, .em-title, .em-subtitle, .em-footnote, .em-footer'))
         .extent([
             [0, 0],
             [map.width_, map.height_],
@@ -119,7 +121,6 @@ export const defineGeographicZoom = function (map) {
             }
         })
         .on('end', (e) => {
-            if (isCompact(map)) followZoom(svg)
             updateResetViewButton(map, e.transform)
             setMapMoving(false)
             // finding colliding labels measures the screen, which makes the browser lay out the whole map: once the
@@ -146,7 +147,7 @@ export const defineGeographicZoom = function (map) {
 
     svg.call(map.__zoomBehavior)
     // In the compact layout a single finger scrolls the page (d3-zoom would otherwise claim every touch, trapping
-    // the page under the map) until the map is zoomed in; two fingers pinch or pan the map.
+    // the page under the map), and moves the map when it starts sideways; two fingers pinch or pan it.
     if (isCompact(map)) scrollWithOneFinger(svg)
     updateResetViewButton(map, zoomIdentity) // removes the button of a previous build
 }

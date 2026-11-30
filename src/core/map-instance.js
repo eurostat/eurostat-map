@@ -618,6 +618,12 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
         return zoomToRegion(out, ids, options)
     }
 
+    /** Zooms in (factor > 1) or out about the middle of the map, for buttons of a page's own. */
+    out.zoomBy = function (factor) {
+        if (out.svg_ && out.__zoomBehavior) out.svg_.transition().duration(350).call(out.__zoomBehavior.scaleBy, factor)
+        return out
+    }
+
     out.zoomTo = function (pos, options) {
         zoomMapTo(out, pos, options)
         return out

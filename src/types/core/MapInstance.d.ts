@@ -142,6 +142,9 @@ export interface MapInstance {
     position(v: { x?: number; y?: number; z?: number }): this
     position(): { x: number; y: number; z: number }
 
+    /** Zooms in (factor above 1) or out about the middle of the map, e.g. for buttons of a page's own. */
+    zoomBy(factor: number): this
+
     /**
      * Animate the map view to a position, using a smooth "glide" zoom. Takes the same {x, y, z}
      * as `position()`; omitted values keep their current value. Pass `null` to glide back to the
