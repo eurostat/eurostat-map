@@ -143,6 +143,7 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
     //buttons
     out.zoomButtons_ = true // show zoom buttons
     out.zoomButtonsPosition_ = undefined // [x,y] position of zoom buttons. If not specified, they are positioned in the top right corner
+    out.resetViewButton_ = false // a button back to the first view, shown while zoomed: true, or its text
     out.insetsButton_ = false // show insets button
     out._insetsButtonExplicit_ = false // true once the user has explicitly called insetsButton(v)
     out.insetsButtonPosition_ = undefined // [x,y] position of insets button. If not specified, they are positioned in the top right corner

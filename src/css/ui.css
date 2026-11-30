@@ -37,6 +37,26 @@
     transform: translate(94%, 2%);
 } */
 
+/* back to the first view (core/buttons/reset-view-button.js) */
+.em-reset-view {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    z-index: 10;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    font: 14px Arial, Helvetica, sans-serif;
+    color: #222222;
+    cursor: pointer;
+}
+.em-reset-view[hidden] {
+    display: none;
+}
+
 .em-logo-group {
     pointer-events: none;
 }

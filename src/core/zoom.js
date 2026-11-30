@@ -5,6 +5,8 @@ import { isCompact } from './layout-profile'
 import { hideCollidingLabels } from './decoration/label-layout'
 import { setMapMoving } from './map-motion'
 import { hideSymbolRing } from './symbol-ring'
+import { scrollWithOneFinger, followZoom } from './touch-scroll'
+import { updateResetViewButton } from './buttons/reset-view-button'
 
 //types
 /** @typedef {import('../types/core/MapInstance').MapInstance} MapInstance */
@@ -117,6 +119,8 @@ export const defineGeographicZoom = function (map) {
             }
         })
         .on('end', (e) => {
+            if (isCompact(map)) followZoom(svg)
+            updateResetViewButton(map, e.transform)
             setMapMoving(false)
             // finding colliding labels measures the screen, which makes the browser lay out the whole map: once the
             // movement is over rather than at every step of it
@@ -142,8 +146,9 @@ export const defineGeographicZoom = function (map) {
 
     svg.call(map.__zoomBehavior)
     // In the compact layout a single finger scrolls the page (d3-zoom would otherwise claim every touch, trapping
-    // the page under the map); a horizontal drag still pans and two fingers pinch or pan the map.
-    if (isCompact(map)) svg.style('touch-action', 'pan-y')
+    // the page under the map) until the map is zoomed in; two fingers pinch or pan the map.
+    if (isCompact(map)) scrollWithOneFinger(svg)
+    updateResetViewButton(map, zoomIdentity) // removes the button of a previous build
 }
 
 /** Puts away what belongs to the place under the pointer, for as long as the map moves. */

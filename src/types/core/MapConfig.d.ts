@@ -321,6 +321,9 @@ export interface MapConfig {
     /** Position adjustment for zoom buttons: [x, y] */
     zoomButtonsPosition?: [number, number]
 
+    /** A button back to the first view, shown while the map is zoomed: true, or its text. @default false */
+    resetViewButton?: boolean | string
+
     /** Position adjustment for insets button: [x, y] */
     insetsButtonPosition?: [number, number]
 

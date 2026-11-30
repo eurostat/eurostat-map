@@ -591,6 +591,10 @@ export interface MapInstance {
     zoomButtonsPosition(): [number, number] | undefined
     zoomButtonsPosition(pos: [number, number]): this
 
+    /** A button back to the first view, shown while the map is zoomed: true, or its text. @default false */
+    resetViewButton(): boolean | string
+    resetViewButton(v: boolean | string): this
+
     /** Position adjustment for insets button: [x, y] */
     insetsButtonPosition(): [number, number] | undefined
     insetsButtonPosition(pos: [number, number]): this

@@ -17,8 +17,9 @@ How `eurostat-map` adapts to the room it has, and the rules the library follows 
    `layout('desktop')` is never overridden by the automatic profile.
 5. **React to the container, not only to the window.** In `'auto'` layout the map watches its container and
    rebuilds when it crosses the breakpoint (or, without an explicit `width()`, when its width changes).
-6. **Touch is a first-class input.** In the compact profile buttons are 40 px, a single finger scrolls the page
-   (`touch-action: pan-y`), a horizontal drag pans and two fingers pinch. A map must never trap the scroll of a page.
+6. **Touch is a first-class input.** In the compact profile buttons are 40 px, a single finger scrolls the page over a
+   map which is not zoomed in, and two fingers pinch or pan. Once zoomed in, a finger pans the map:
+   `resetViewButton(true)` offers the way back. A map must never trap the scroll of a page.
 7. **Chrome stays off the data.** In the compact profile the legends sit under the map, not on it.
 
 ## API
