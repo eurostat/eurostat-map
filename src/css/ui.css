@@ -50,6 +50,11 @@
 }
 
 /* shows the rest of a shortened key (core/legend-below.js) */
+.em-legend-more-target {
+    pointer-events: all;
+    cursor: pointer;
+}
+
 .em-legend-label.em-legend-more {
     pointer-events: all;
     fill: #0e47cb;

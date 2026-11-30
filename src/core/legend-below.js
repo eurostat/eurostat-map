@@ -137,7 +137,7 @@ function placeAsKey(map, legends, mapBottom) {
  * Safe to repeat: an item's own box does not include its transform, which is what is set here.
  */
 function flowItems(part, width, map) {
-    part.querySelector(':scope > .em-legend-more')?.remove()
+    part.querySelectorAll(':scope > .em-legend-more').forEach((node) => node.remove())
     const items = [...part.querySelectorAll(':scope > .em-legend-item')]
     if (items.length < 2) return
     items.forEach((item) => (item.style.display = ''))
@@ -189,6 +189,12 @@ function flowItems(part, width, map) {
         map._legendKeyOpen_ = !open
         map._onLegendKeyToggle_?.()
     }
+    const box = toggle.getBBox()
+    const target = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+    target.setAttribute('class', 'em-legend-more em-legend-more-target')
+    for (const [name, value] of Object.entries({ x: box.x - 8, y: box.y + box.height / 2 - 20, width: box.width + 16, height: 40, fill: 'transparent' })) target.setAttribute(name, value)
+    part.insertBefore(target, toggle)
+    target.addEventListener('click', press)
     toggle.addEventListener('click', press)
     toggle.addEventListener('keydown', (event) => (event.key === 'Enter' || event.key === ' ') && press(event))
 }
