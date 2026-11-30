@@ -189,8 +189,9 @@ export function applyComputedStylesToSVG(svg) {
                 // skip empty / trivial values
                 if (!v || v === '' || v === 'initial') return
 
-                // Allow 'none' for paint properties (fill/stroke) — these are meaningful
-                if (v === 'none' && !PAINT_PROPS.has(p)) return
+                // Allow 'none' for paint properties (fill/stroke) — these are meaningful. And for display: what the
+                // page's style sheets hide has to stay hidden in the picture, which does not have them
+                if (v === 'none' && !PAINT_PROPS.has(p) && p !== 'display') return
 
                 // Skip '0px' for properties where that is meaningless (but keep it for stroke-width)
                 if (v === '0px' && p !== 'stroke-width') return
