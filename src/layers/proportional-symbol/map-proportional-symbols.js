@@ -51,7 +51,7 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
     layer.psCustomShape_ = undefined
     layer.psCustomSVG_ = undefined
     layer.psSpikeWidth_ = 7
-    /** Arrow symbols: { positiveAngle, negativeAngle, width, headWidth, headLength } */
+    /** Arrow symbols: { positiveAngle, negativeAngle, width, headWidth, headLength, widthStat, minWidth, maxWidth, widthScale } */
     layer.psArrowSettings_ = undefined
     layer.psOffset_ = { x: 0, y: 0 }
 
@@ -586,7 +586,11 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
             const v = sizeData.get?.(f.properties.id)?.value
             return v != null && v !== ':' && !isNaN(+v) ? Math.abs(+v) : -Infinity
         }
-        const sorted = centroidFeatures.slice().sort((a, b) => valueOf(b) - valueOf(a))
+        // arrows whose widths stand for data cover most when wide: the widest go underneath
+        const widthStat = layer.psShape_ === 'arrow' && layer.psArrowSettings_?.widthStat
+        const widthData = widthStat ? layer.statData(widthStat) : undefined
+        const orderOf = widthData ? (f) => Number(widthData.get(f.properties.id)?.value) || 0 : valueOf
+        const sorted = centroidFeatures.slice().sort((a, b) => orderOf(b) - orderOf(a))
 
         // Clear old symbol containers
         const centroidsGroup = getCentroidsGroup(target)

@@ -57,6 +57,12 @@ export interface ProportionalSymbolSizeLegendConfig {
 
     /** Label of negative values in that key. @default 'Negative' */
     negativeText?: string
+    /** Arrows with `psArrowSettings({ widthStat })`: the title of the key of widths. */
+    widthTitle?: string
+    /** The values shown in the key of widths. Default: the largest, and a tenth of it. */
+    widthValues?: number[]
+    /** Formats the values of the key of widths. */
+    widthLabelFormatter?: (value: number) => string
 
     /** Whether to show a "no data" item. @default false */
     noData?: boolean

@@ -4,6 +4,16 @@
 
 ### New
 
+- **Arrows can show a second variable by their width**: `psArrowSettings({ widthStat })` names a statistic which sets the width of each shaft, for example the votes behind a swing, while the length still shows the value. The legend gains a key of widths.
+
+Example
+
+```javascript
+map.statData('width').setData(population)
+map.psArrowSettings({ widthStat: 'width', maxWidth: 16 })
+map.legend({ sizeLegend: { widthTitle: 'Population' } })
+```
+
 - **The Eurostat palettes can be used outside a map**: `singleHuePalette`, `divergingPalette`, `divergingClassColors`, `divergingInterpolator` and the lists of names are exported.
 
 Example

@@ -1,6 +1,7 @@
+import { select } from 'd3-selection'
 import { formatLegendValues } from '../legend-utils'
 import { getSizeLegendFill } from './legend-size-fill'
-import { arrowPath, DEFAULT_ARROW_SETTINGS } from '../../layers/proportional-symbol/symbols/arrows'
+import { arrowPath, arrowWidthScale, weightedArrow, DEFAULT_ARROW_SETTINGS } from '../../layers/proportional-symbol/symbols/arrows'
 import { getFontSizeFromClass, spaceAsThousandSeparator } from '../../core/utils'
 
 export function buildSpikeLegend(out) {
@@ -101,4 +102,44 @@ export function buildSpikeLegend(out) {
     const spikeSpacing = maxLabelWidth + 16
 
     items.attr('transform', (d, i) => `translate(${i * spikeSpacing},0)`)
+
+    const widths = map.psShape_ === 'arrow' && arrowWidthScale(out.layer, arrowSettings)
+    if (widths) buildWidthKey(out, container, widths, arrowSettings, { labelFontSize, labelOffset })
+}
+
+/** Below the key of lengths, one of widths: arrows of the same length, as wide as a few values of the widthStat statistic. */
+function buildWidthKey(out, container, widths, settings, { labelFontSize, labelOffset }) {
+    const { widthTitle, widthValues, widthLabelFormatter } = out.sizeLegend
+    const values = widthValues || [widths.max, widths.max / 10]
+    const format = widthLabelFormatter || formatLegendValues(values, values)
+    // long enough for the widest to still look like an arrow
+    const length = Math.max(30, 1.8 * Math.max(...values.map(widths.width)))
+    const key = container.append('g').attr('class', 'em-arrow-width-legend')
+    let y = container.node().getBBox().y + container.node().getBBox().height + 14
+
+    if (widthTitle) {
+        const titleFontSize = getFontSizeFromClass('em-size-legend-title')
+        y += titleFontSize
+        key.append('text').attr('class', 'em-size-legend-title').attr('x', 0).attr('y', y).text(widthTitle)
+        y += 8
+    }
+
+    const items = key.append('g').attr('text-anchor', 'middle').style('font-size', `${labelFontSize}px`).selectAll('g').data(values).join('g')
+    const arrows = items
+        .append('path')
+        .attr('d', (d) => arrowPath(length, weightedArrow(settings, widths.width(d), length)))
+        .attr('fill', getSizeLegendFill(out))
+    const labels = items
+        .append('text')
+        .attr('class', 'em-legend-label')
+        .attr('dy', labelOffset)
+        .text((d) => format(d))
+
+    // each column as wide as its arrow or its label
+    let x = out.boxPadding
+    items.each(function (d, i) {
+        const room = Math.max(labels.nodes()[i].getBBox().width, arrows.nodes()[i].getBBox().width)
+        select(this).attr('transform', `translate(${x + room / 2},${y + length})`)
+        x += room + 16
+    })
 }

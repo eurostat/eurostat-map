@@ -1,3 +1,4 @@
+import { max } from 'd3-array'
 import { getCentroidsGroup } from '../../../core/geo/centroids'
 
 export const DEFAULT_ARROW_SETTINGS = {
@@ -6,6 +7,37 @@ export const DEFAULT_ARROW_SETTINGS = {
     width: 3, // of the shaft
     headWidth: 9,
     headLength: 7,
+    widthStat: undefined, // a statistic which sets the width of each shaft, such as a population
+    minWidth: 0.5, // with widthStat, the narrowest shaft
+    maxWidth: 12, // with widthStat, the widest shaft, of the largest value
+    widthScale: 'sqrt', // or 'linear'
+}
+
+const numberIn = (statData, id) => {
+    const value = statData?.get(id)?.value
+    return value === undefined || value === null || value === '' || value === ':' || Number.isNaN(+value) ? undefined : +value
+}
+
+/**
+ * How the widthStat statistic sets the width of the shafts, if there is one.
+ *
+ * @returns {{ statData: object, max: number, width: function(number): number } | undefined}
+ */
+export function arrowWidthScale(layer, settings) {
+    if (!settings.widthStat) return undefined
+    const statData = layer.statData(settings.widthStat)
+    const values = (statData?.getArray() ?? []).map(Number).filter((v) => Number.isFinite(v) && v > 0)
+    if (!values.length) return undefined
+    const largest = max(values)
+    const share = settings.widthScale === 'linear' ? (v) => v / largest : (v) => Math.sqrt(v / largest)
+    const width = (v) => Math.max(settings.minWidth, settings.maxWidth * share(Math.min(largest, Math.max(0, v || 0))))
+    return { statData, max: largest, width }
+}
+
+/** The proportions of an arrow whose shaft has a width given by data: the head grows with it. */
+export function weightedArrow(settings, width, length) {
+    const headWidth = width * 1.6 + 2
+    return { ...settings, width, headWidth, headLength: Math.min(headWidth * 0.8, length * 0.5), fixedWidth: true }
 }
 
 /**
@@ -19,8 +51,9 @@ export function arrowPath(length, settings) {
     const { width, headWidth, headLength } = settings
     const head = Math.min(headLength, length * 0.6)
     const scale = headLength ? head / headLength : 0
-    const w = (width / 2) * Math.max(scale, 0.5)
-    const hw = (headWidth / 2) * Math.max(scale, 0.5)
+    // a width which stands for data stays as it is, however short the arrow
+    const w = (width / 2) * (settings.fixedWidth ? 1 : Math.max(scale, 0.5))
+    const hw = (headWidth / 2) * (settings.fixedWidth ? 1 : Math.max(scale, 0.5))
     const neck = -(length - head)
     return `M${-w},0L${-w},${neck}L${-hw},${neck}L0,${-length}L${hw},${neck}L${w},${neck}L${w},0Z`
 }
@@ -36,10 +69,8 @@ export function arrowPath(length, settings) {
  */
 export function appendArrowsToMap(map, sizeData, out, layer) {
     const settings = { ...DEFAULT_ARROW_SETTINGS, ...layer.psArrowSettings_ }
-    const valueOf = (d) => {
-        const value = sizeData.get(d?.properties?.id)?.value
-        return value === undefined || value === null || value === '' || value === ':' || Number.isNaN(+value) ? undefined : +value
-    }
+    const valueOf = (d) => numberIn(sizeData, d?.properties?.id)
+    const widths = arrowWidthScale(layer, settings)
     return getCentroidsGroup(out)
         .selectAll('g.em-centroid')
         .append('path')
@@ -47,7 +78,9 @@ export function appendArrowsToMap(map, sizeData, out, layer) {
         .attr('d', (d) => {
             const value = valueOf(d)
             const length = value === undefined ? 0 : layer.classifierSize_(value)
-            return length > 0 ? arrowPath(length, settings) : null
+            if (!(length > 0)) return null
+            if (!widths) return arrowPath(length, settings)
+            return arrowPath(length, weightedArrow(settings, widths.width(numberIn(widths.statData, d.properties.id)), length))
         })
         .attr('transform', (d) => `rotate(${valueOf(d) < 0 ? settings.negativeAngle : settings.positiveAngle})`)
 }

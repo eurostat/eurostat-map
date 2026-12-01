@@ -39,6 +39,10 @@ export const legend = function (map, config) {
         signKey: true, // explain the two signs when the data has negative values
         positiveText: 'Positive',
         negativeText: 'Negative',
+        // arrows whose width stands for data (psArrowSettings widthStat): the key of widths
+        widthTitle: null,
+        widthValues: undefined,
+        widthLabelFormatter: undefined,
         _totalBarsHeight: 0,
         _totalD3SymbolsHeight: 0,
     }
