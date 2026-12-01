@@ -141,35 +141,37 @@ export const legend = function (map, config) {
         }
     }
 
-    function highlightRegions(map, code) {
-        const allRegions = map.svg_.selectAll('pattern').selectAll('rect')
+    // the stripes of the regions: the rectangles of their patterns, or the stops of their gradients
+    const stripesOf = (map, code) => {
+        const of = code === undefined ? '' : `[code='${code}']`
+        return map.svg_.selectAll(`pattern rect${of}, .em-stripe-gradient stop${of}`)
+    }
+    const colourStyle = (element) => (element.tagName === 'stop' ? 'stop-color' : 'fill')
 
-        // Save original colors if not already stored
-        allRegions.each(function () {
+    function highlightRegions(map, code) {
+        // Save original colors if not already stored, and set all stripes to white
+        stripesOf(map).each(function () {
             const el = select(this)
             if (!el.attr('data-original-fill')) {
-                el.attr('data-original-fill', el.style('fill'))
+                el.attr('data-original-fill', el.style(colourStyle(this)))
             }
-            el.style('fill', 'white') // Set all regions to white
+            el.style(colourStyle(this), 'white')
         })
 
-        // Highlight only the selected regions by restoring their original color
-        const selectedRegions = map.svg_.selectAll('pattern').selectAll("rect[code='" + code + "']")
-        selectedRegions.each(function () {
+        // Highlight only the selected category by restoring its original color
+        stripesOf(map, code).each(function () {
             const el = select(this)
-            el.style('fill', el.attr('data-original-fill')) // Restore original fill
+            el.style(colourStyle(this), el.attr('data-original-fill'))
         })
     }
 
     function unhighlightRegions(map) {
-        const allRegions = map.svg_.selectAll('pattern').selectAll('rect')
-
-        // Restore each region's original color from the stored attribute
-        allRegions.each(function () {
+        // Restore each stripe's original color from the stored attribute
+        stripesOf(map).each(function () {
             const el = select(this)
             const originalFill = el.attr('data-original-fill')
             if (originalFill) {
-                el.style('fill', originalFill)
+                el.style(colourStyle(this), originalFill)
             }
         })
     }

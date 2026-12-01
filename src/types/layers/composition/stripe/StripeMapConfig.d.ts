@@ -11,6 +11,8 @@ export interface StripeMapConfig extends MapConfig {
         orientation?: number
         /** keeps the stripes as wide on screen at every zoom */
         fixedWidth?: boolean
+        /** draws the stripes with repeating gradients instead of patterns: much faster to pan and zoom on large maps */
+        gradient?: boolean
         otherColor?: string
         otherText?: string
     }

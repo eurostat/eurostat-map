@@ -4,7 +4,15 @@
 
 ### New
 
-- **Arrows can show a second variable by their width**: `psArrowSettings({ widthStat })` names a statistic which sets the width of each shaft, for example the votes behind a swing, while the length still shows the value. The legend gains a key of widths.
+- **Stripe maps of thousands of regions can be panned and zoomed smoothly**: `stripeSettings({ gradient: true })` draws the stripes with repeating gradients, which browsers paint several times faster than patterns.
+
+Example
+
+```javascript
+map.stripeSettings({ width: 6, fixedWidth: true, gradient: true })
+```
+
+- **Arrows can show a second variable by their width**: `psArrowSettings({ widthStat })` names a statistic which sets the width of each shaft, for example the votes behind a swing, while the length still shows the value. The legend gains a key of widths. `sizeLegend.shaftWidth` thickens the arrows of the key of lengths where those of the map are too thin to read. With `sizeLegend.followZoom` the key of spikes or arrows follows the zoom.
 
 Example
 

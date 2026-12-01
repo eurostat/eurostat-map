@@ -136,6 +136,8 @@ export const LEGEND_OPTIONS = [
     'signKey',
     'positiveText',
     'negativeText',
+    'followZoom',
+    'shaftWidth',
     'widthTitle',
     'widthValues',
     'widthLabelFormatter',

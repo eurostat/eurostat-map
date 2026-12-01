@@ -57,6 +57,10 @@ export interface ProportionalSymbolSizeLegendConfig {
 
     /** Label of negative values in that key. @default 'Negative' */
     negativeText?: string
+    /** Spikes and arrows: the key shows them as large as they are on the zoomed map, with the values which now look so. */
+    followZoom?: boolean
+    /** Arrows: the width of the shafts in the key of lengths, where those of the map are too thin to read. */
+    shaftWidth?: number
     /** Arrows with `psArrowSettings({ widthStat })`: the title of the key of widths. */
     widthTitle?: string
     /** The values shown in the key of widths. Default: the largest, and a tenth of it. */

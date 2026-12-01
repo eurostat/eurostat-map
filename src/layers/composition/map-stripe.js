@@ -59,6 +59,7 @@ export const decorateStripeLayer = function (out, config) {
         otherColor: out.stripeOtherColor_,
         otherText: out.stripeOtherText_,
         fixedWidth: false,
+        gradient: false,
     }
 
     out.stripeSettings_ = { ...defaultStripeSettings, ...(config?.stripeSettings || {}) }
@@ -91,6 +92,7 @@ export const decorateStripeLayer = function (out, config) {
                 otherColor: out.stripeOtherColor_,
                 otherText: out.stripeOtherText_,
                 fixedWidth: out.stripeSettings_.fixedWidth,
+                gradient: out.stripeSettings_.gradient,
             }
         }
 
@@ -219,6 +221,8 @@ export const decorateStripeLayer = function (out, config) {
 
                 if (!composition) return out.noDataFillStyle() || 'gray'
 
+                if (out.stripeSettings_.gradient) return appendStripeGradient(map, id, composition)
+
                 // Build an SVG <pattern> for this region
                 const patt = map
                     .svg()
@@ -281,6 +285,47 @@ export const decorateStripeLayer = function (out, config) {
         // Region hover/tooltip events
         const regions = map.svg().selectAll(getRegionsSelector(map))
         addMouseEventsToRegions(regions, map)
+    }
+
+    /**
+     * The same stripes as the pattern's, drawn by a repeating gradient with hard stops. Browsers paint a gradient far
+     * faster than a pattern, which they draw as a little picture for each region: thousands of striped regions can then
+     * be panned and zoomed smoothly.
+     */
+    function appendStripeGradient(map, id, composition) {
+        const gradientId = `em-stripes-${out.svgId_}-${id}`
+        const svg = map.svg()
+        svg.select(`[id="${gradientId}"]`).remove() // of an earlier styling
+        const orientation = out.stripeOrientation() || 0
+        const gradient = svg
+            .append('linearGradient')
+            .attr('id', gradientId)
+            .attr('class', 'em-stripe-gradient')
+            .attr('gradientUnits', 'userSpaceOnUse')
+            .attr('x2', out.stripeWidth())
+            .attr('y2', 0)
+            .attr('spreadMethod', 'repeat')
+
+        if (out.stripeSettings_.fixedWidth) {
+            const k = out.map.__lastTransform?.k || 1
+            gradient.attr('data-em-fixed-width', orientation).attr('gradientTransform', `scale(${1 / k}) rotate(${orientation})`)
+        } else if (orientation) {
+            gradient.attr('gradientTransform', `rotate(${orientation})`)
+        }
+
+        // two stops of one colour for each stripe, from its start to its end
+        let x = 0
+        const stripe = (share, color, code) => {
+            for (const offset of [x, x + share]) gradient.append('stop').attr('offset', Math.min(1, offset)).attr('code', code).style('stop-color', color)
+            x += share
+        }
+        for (const code in composition) {
+            if (composition[code]) stripe(composition[code], out.catColors()[code] || 'lightgray', code)
+        }
+        // what the categories leave, as the pattern's background shows it
+        if (x < 0.999) stripe(1 - x, 'lightgray', null)
+
+        return `url(#${gradientId})`
     }
 
     // ── Legend ───────────────────────────────────────────────────────────────

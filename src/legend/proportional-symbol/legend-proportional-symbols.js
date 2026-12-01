@@ -40,6 +40,8 @@ export const legend = function (map, config) {
         positiveText: 'Positive',
         negativeText: 'Negative',
         // arrows whose width stands for data (psArrowSettings widthStat): the key of widths
+        followZoom: false, // spikes and arrows: the key shows them as large as they are on the zoomed map
+        shaftWidth: undefined, // arrows: the width of the shafts in the key of lengths, if not that of the map
         widthTitle: null,
         widthValues: undefined,
         widthLabelFormatter: undefined,

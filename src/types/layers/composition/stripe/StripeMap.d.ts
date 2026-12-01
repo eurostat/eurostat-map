@@ -15,9 +15,13 @@ export interface StripeMap extends MapInstance {
         otherColor: string
         otherText: string
         fixedWidth: boolean
+        gradient: boolean
     }
-    /** `fixedWidth` keeps the stripes as wide on screen at every zoom */
-    stripeSettings(v: { width?: number; orientation?: number; otherColor?: string; otherText?: string; fixedWidth?: boolean }): this
+    /**
+     * `fixedWidth` keeps the stripes as wide on screen at every zoom. `gradient` draws them with repeating gradients
+     * instead of patterns, which is much faster to pan and zoom on maps of thousands of regions.
+     */
+    stripeSettings(v: { width?: number; orientation?: number; otherColor?: string; otherText?: string; fixedWidth?: boolean; gradient?: boolean }): this
 
     /** @deprecated Use stripeSettings({ width }) */
     stripeWidth(): number

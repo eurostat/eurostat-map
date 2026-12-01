@@ -149,6 +149,7 @@ export const defineGeographicZoom = function (map) {
             }
             unfreezeStrokeWidths(map)
             keepPatternWidths(map, e.transform.k)
+            updateZoomedKeys(map, e.transform.k)
             svg.classed('em-dragging', false)
             map.onZoomEnd_?.(e, map)
             window.dispatchEvent(new CustomEvent('estatmap:zoomend-' + map.svgId_, { detail: map }))
@@ -668,12 +669,22 @@ const scaleStrokeWidths = function (transform, map, part = 'all') {
     })
 }
 
-// fill patterns which keep their width on screen (stripe maps with fixedWidth) are scaled against the zoom
+// size legends which show their symbols as large as on the map (sizeLegend followZoom) are drawn again at a new zoom
+function updateZoomedKeys(map, k) {
+    if ((map.__keyScale ?? 1) === k) return
+    map.__keyScale = k
+    const layers = map.layers_?.length ? map.layers_ : [map]
+    layers.forEach((layer) => layer.legendObj_?.sizeLegend?.followZoom && layer.legendObj_.update())
+}
+
+// fill patterns and gradients which keep their width on screen (stripe maps with fixedWidth) are scaled against the zoom
 function keepPatternWidths(map, k) {
     if (map.__patternScale === k) return
     map.__patternScale = k
     map.svg_
         ?.node()
-        ?.querySelectorAll('pattern[data-em-fixed-width]')
-        .forEach((pattern) => pattern.setAttribute('patternTransform', `scale(${1 / k}) rotate(${pattern.getAttribute('data-em-fixed-width')})`))
+        ?.querySelectorAll('[data-em-fixed-width]')
+        .forEach((fill) =>
+            fill.setAttribute(fill.tagName === 'pattern' ? 'patternTransform' : 'gradientTransform', `scale(${1 / k}) rotate(${fill.getAttribute('data-em-fixed-width')})`)
+        )
 }
