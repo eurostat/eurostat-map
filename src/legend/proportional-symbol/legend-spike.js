@@ -38,11 +38,23 @@ export function buildSpikeLegend(out) {
     // on a zoomed map the symbols are k times as large: the key keeps its size and shows the smaller values which now
     // look that large
     const k = keyZoom(out)
+    const widths = map.psShape_ === 'arrow' && arrowWidthScale(out.layer, arrowSettings)
+    const angles = map.psShape_ === 'arrow' && arrowAngleScale(out.layer, arrowSettings)
+    // arrows whose width comes from the very statistic which sets their length (as the votes of a swingometer): each
+    // arrow of the key is as wide as the arrow of that value on the map
+    const widthFollowsSize = !!widths && widths.statData === out.layer.statData('size')
     const spike =
         map.psShape_ === 'arrow'
             ? // (a key given its own shafts keeps them: only its lengths follow the zoom)
-              (length) =>
-                  arrowPath(length, out.sizeLegend.shaftWidth ? keySettings(arrowSettings, out.sizeLegend.shaftWidth) : zoomed(arrowSettings, k))
+              (length, value) =>
+                  arrowPath(
+                      length,
+                      widthFollowsSize
+                          ? weightedArrow(arrowSettings, widths.width(value) * k, length)
+                          : out.sizeLegend.shaftWidth
+                            ? keySettings(arrowSettings, out.sizeLegend.shaftWidth)
+                            : zoomed(arrowSettings, k)
+                  )
             : (length, width = map.psSpikeWidth_ * k) => `M${-width / 2},0L0,${-length}L${width / 2},0`
 
     const sizeDomain = map.classifierSize_.domain()
@@ -52,9 +64,12 @@ export function buildSpikeLegend(out) {
 
     // Legend values (max → min by default)
     const fullValues = out.sizeLegend.values || [maxStat, minStat]
-    const legendValues = k > 1 ? [...new Set(fullValues.filter((v) => v > 0).map((v) => roundDown(v / k)))] : fullValues
+    // lengths which follow the square root of the values (psSettings sizeScale): a length k times as long stands for a
+    // value k squared times larger
+    const byRoot = (out.layer.psSizeScale_ ?? map.psSizeScale_) === 'sqrt'
+    const legendValues = k > 1 ? [...new Set(fullValues.filter((v) => v > 0).map((v) => roundDown(v / (byRoot ? k * k : k))))] : fullValues
     // the length on screen of a value (when zoomed, in proportion to it, whatever the smallest size of the symbols)
-    const lengthOf = (value) => (k > 1 ? (maxSize * k * value) / maxStat : map.classifierSize_(value))
+    const lengthOf = (value) => (k > 1 ? (byRoot ? maxSize * k * Math.sqrt(value / maxStat) : (maxSize * k * value) / maxStat) : map.classifierSize_(value))
     const labelFormatter = out.sizeLegend?.labelFormatter || formatLegendValues(legendValues, out._sizeDataValues)
 
     // Typography
@@ -108,7 +123,7 @@ export function buildSpikeLegend(out) {
     // Spikes
     items
         .append('path')
-        .attr('d', (d) => spike(lengthOf(d)))
+        .attr('d', (d) => spike(lengthOf(d), d))
         .attr('fill', getSizeLegendFill(out))
         .attr('fill-opacity', map.psFillOpacity_)
         .attr('stroke', map.psStroke_)
@@ -136,9 +151,7 @@ export function buildSpikeLegend(out) {
 
     items.attr('transform', (d, i) => `translate(${i * spikeSpacing},0)`)
 
-    const widths = map.psShape_ === 'arrow' && arrowWidthScale(out.layer, arrowSettings)
-    const angles = map.psShape_ === 'arrow' && arrowAngleScale(out.layer, arrowSettings)
-    if (widths && !angles) buildWidthKey(out, container, widths, arrowSettings, { k, labelFontSize, labelOffset })
+    if (widths && !angles && !widthFollowsSize) buildWidthKey(out, container, widths, arrowSettings, { k, labelFontSize, labelOffset })
     if (angles) {
         // the arrows of a swingometer hang down
         items.selectAll('path').attr('transform', (d) => `translate(0, ${-lengthOf(d)}) rotate(180)`)

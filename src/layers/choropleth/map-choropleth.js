@@ -31,6 +31,7 @@ import {
     flags,
     toCategoryEcl,
     fromCategoryEcl,
+    categoryValueOf,
 } from '../../core/utils'
 import { jenks, ckmeans } from 'simple-statistics'
 import { applyPatternFill } from '../../core/decoration/pattern-fill'
@@ -80,6 +81,7 @@ export const decorateChoroplethLayer = function (layer, config) {
     layer.categoryFillStyle_ = undefined
     /** Legend/tooltip text for each extra category. Ex.: { '-': 'No railway lines' } */
     layer.categoryText_ = undefined
+    layer.categoryStat_ = undefined
     // set tooltip function
     layer.tooltip_ = layer.tooltip_ || {}
     layer.tooltip_.textFunction = choroplethTooltipFunction
@@ -104,6 +106,7 @@ export const decorateChoroplethLayer = function (layer, config) {
         'noDataFillStyle_',
         'categoryFillStyle_',
         'categoryText_',
+        'categoryStat_',
         'classifier_',
         'colors_',
         'colorFunction_',
@@ -416,6 +419,15 @@ export const decorateChoroplethLayer = function (layer, config) {
                     const sel = select(this)
 
                     const regionData = fillData.get(rg.properties.id)
+
+                    // a category named by its own statistic (categoryStat) wins over the number
+                    if (layer.categoryStat_ && layer.categoryFillStyle_) {
+                        const own = categoryValueOf(layer, (name) => layer.map.statData(name), fillData, rg.properties.id)
+                        if (own !== undefined && Object.prototype.hasOwnProperty.call(layer.categoryFillStyle_, own)) {
+                            sel.attr('ecl', toCategoryEcl(own))
+                            return
+                        }
+                    }
 
                     //no input
                     if (!regionData) {
@@ -810,8 +822,9 @@ const choroplethTooltipFunction = function (region, layer) {
     const unit = statData.unitText() || ''
 
     // Extra categorical value case (e.g. "no railway lines")
-    if (sv && layer.categoryFillStyle_ && Object.prototype.hasOwnProperty.call(layer.categoryFillStyle_, sv.value)) {
-        const categoryLabel = (layer.categoryText_ && layer.categoryText_[sv.value]) || sv.value
+    const category = categoryValueOf(layer, (name) => layer.map.statData(name), statData, regionId)
+    if (category !== undefined && layer.categoryFillStyle_ && Object.prototype.hasOwnProperty.call(layer.categoryFillStyle_, category)) {
+        const categoryLabel = (layer.categoryText_ && layer.categoryText_[category]) || category
         buf.push(`
             <div class="em-tooltip-text no-data">
                 <table class="em-tooltip-table">

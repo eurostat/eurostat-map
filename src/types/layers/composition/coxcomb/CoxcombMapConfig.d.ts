@@ -45,6 +45,8 @@ export interface CoxcombMapConfig extends MapConfig {
     categoryFillStyle?: { [rawValue: string]: string }
     /** Legend and tooltip labels for categorical exceptions, keyed by raw value. */
     categoryText?: { [rawValue: string]: string }
+    /** Name of the statistic whose values pick the category of each region, instead of the map's main one: a region keeps its number and also gets the category's colour and legend entry. */
+    categoryStat?: string
     /** No data fill style. */
     noDataFillStyle?: string
     /** D3 radial scale mapping a stat value to a wedge radius in pixels. */

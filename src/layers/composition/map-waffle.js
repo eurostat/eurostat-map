@@ -68,6 +68,7 @@ export const decorateWaffleLayer = function (out, config) {
     out.statCodes_ = undefined
     out.categoryFillStyle_ = undefined
     out.categoryText_ = undefined
+    out.categoryStat_ = undefined
 
     // ── Getters/setters ──────────────────────────────────────────────────────
     buildGetterSetters(out, [
@@ -81,6 +82,7 @@ export const decorateWaffleLayer = function (out, config) {
         'statCodes_',
         'categoryFillStyle_',
         'categoryText_',
+        'categoryStat_',
     ])
 
     out.waffleSettings = function (v) {

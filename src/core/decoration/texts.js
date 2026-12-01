@@ -72,7 +72,7 @@ export function addSubtitle(out) {
     if (!hasCustomSubtitlePosition) {
         const title = parent.select('#title' + out.geo_)
         const titleBox = title.empty() ? null : title.node()?.getBBox?.()
-        if (titleBox) subtitleY = titleBox.y + titleBox.height + getFontSizeFromClass(cssSubtitleClass) + 5
+        if (titleBox) subtitleY = titleBox.y + titleBox.height + getFontSizeFromClass(cssSubtitleClass) + (out.subtitleGap_ ?? 5)
     }
 
     const subtitle = parent

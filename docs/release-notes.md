@@ -4,7 +4,7 @@
 
 ### New
 
-- **Swingometer maps**: `psArrowSettings({ angleStat })` turns each arrow from straight down by a second statistic, such as a swing between two parties, while its size shows another, and the legend has a dial of directions.
+- **Swingometer maps**: `psArrowSettings({ angleStat })` turns each arrow from straight down by a second statistic, such as a swing between two parties, while its size shows another, and the legend has a dial of directions. When the width comes from the statistic which sets the length too, the arrows of the key are as wide as those of the map. With `sizeScale: 'sqrt'`, a key which follows the zoom (`sizeLegend.followZoom`) keeps its lengths right.
 
 Example
 
@@ -43,6 +43,33 @@ Example
 map.psSettings({ shape: 'spike', sizeScale: 'sqrt' })
 ```
 
+- **A category on top of a number, on any map**: `categoryStat(name)` names the statistic whose values pick the categories of `categoryFillStyle` and `categoryText`, so a region keeps its number (colour class, symbol, pie or arrow) and also gets its category's colour and legend entry. Hovering the category in the legend shows only the symbols and colours of its regions. It works on choropleth, proportional symbol, pie, bar, waffle and coxcomb maps, for example the places where first place changed hands on a map of arrows. On proportional symbol maps `categoryOnSymbols(true)` colours the symbols of the category instead of the regions.
+
+Example
+
+```javascript
+map.statData('flipped').setData({ ES11: 'pp', ES61: 'psoe' })
+map.categoryStat('flipped')
+    .categoryFillStyle({ pp: '#b3cdee', psoe: '#fdb4a6' })
+    .categoryText({ pp: 'First place passed to PP', psoe: 'First place passed to PSOE' })
+```
+
+- **Layers which change with the swipe divider**: `swipeCompare({ leftLayers, rightLayers })` shows drawn layers, such as the seats of each election, only on one side of the divider.
+
+Example
+
+```javascript
+map.swipeCompare({ fill: earlier, leftLayers: ['.seats-2023'], rightLayers: ['.seats-2026'] })
+```
+
+- **Only the upper (or lower) bound in a legend, with its region**: `legend({ maxMin: 'max' })` shows just the highest value at the top of a thresholds key, `'min'` just the lowest; `maxMinRegionLabels` adds the region's name, and now keeps the `maxMinLabels` suffix such as a percent sign.
+
+Example
+
+```javascript
+map.legend({ labelType: 'thresholds', maxMin: 'max', maxMinLabels: ['', '%'], maxMinRegionLabels: true })
+```
+
 - **Stripe maps of thousands of regions can be panned and zoomed smoothly**: `stripeSettings({ gradient: true })` draws the stripes with repeating gradients, which browsers paint several times faster than patterns.
 
 Example
@@ -78,6 +105,22 @@ map.colors('plum-cobalt').pointOfDivergence(0)
 ```
 
 ### Fixes
+
+- **A region hovered left of a swipe divider is highlighted**: the highlight was hidden under the other colours.
+
+Example
+
+```javascript
+map.swipeCompare({ fill: (id) => earlierColour(id) }) // hover now shows on both sides
+```
+
+- **A tap shows the tooltip again after the map was moved**: on a touch screen, tapping the same region again after panning or zooming showed nothing, as the browser sent no new hover.
+
+Example
+
+```javascript
+map.tooltip({ textFunction }) // pan, then tap the same region: the tooltip returns
+```
 
 - **Mushroom maps with the key above the map** (`legendCompactPosition('above')`) write the colours side by side and keep the size legend, with its title, under the map.
 

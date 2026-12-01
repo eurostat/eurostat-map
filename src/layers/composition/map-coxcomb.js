@@ -57,6 +57,7 @@ export const decorateCoxcombLayer = function (out, config) {
     out.classifierSize_ = null
     out.categoryFillStyle_ = undefined
     out.categoryText_ = undefined
+    out.categoryStat_ = undefined
 
     out.statCodes_ = undefined
     out.totalCode_ = undefined
@@ -95,6 +96,7 @@ export const decorateCoxcombLayer = function (out, config) {
         'coxcombOffsets_',
         'categoryFillStyle_',
         'categoryText_',
+        'categoryStat_',
     ])
 
     out.coxcombSettings = function (v) {

@@ -4,6 +4,7 @@ import { appendPatternFillLegend } from '../legend-pattern-fill'
 import { drawSizeLegend } from './legend-symbol-size'
 import { drawDiscreteLegend, buildDiscreteLabelFormatter, appendCategoryLegendItems } from '../legend-discrete'
 import { getCentroidsGroup } from '../../core/geo/centroids'
+import { fromCategoryEcl, categoryValueOf } from '../../core/utils'
 import { appendShadingLegend } from '../legend-category-shading'
 //types
 /** @typedef {import('../../types/core/MapInstance').MapInstance} MapInstance */
@@ -225,10 +226,29 @@ export function getPropSymbolColorLabelFormatter(out) {
     return buildDiscreteLabelFormatter(out, () => getPsColorThresholds(out), stat, labelType, userFormatter)
 }
 
+// whether the colours of the regions were dimmed by hovering an extra category
+let regionsDimmed = false
+
 // Highlight selected regions on mouseover
 export function highlightPsSymbols(map, ecl) {
     const layer = map.activeLayer ? map.activeLayer() : map
     const allSymbols = getCentroidsGroup(layer).selectAll('[ecl]')
+
+    // An extra category (categoryFillStyle) colours the region, not its symbol: only the symbols of the regions of that
+    // category stay, and the colours of the other regions are dimmed.
+    const category = fromCategoryEcl(ecl)
+    if (category !== undefined) {
+        const size = layer.statData('size')?.getArray?.()?.length ? layer.statData('size') : layer.statData()
+        allSymbols.each(function (d) {
+            const own = categoryValueOf(layer, (name) => layer.statData(name), size, d?.properties?.id)
+            select(this).style('opacity', String(own) === category ? layer.psFillOpacity_ : 0)
+        })
+        if (!layer.categoryOnSymbols_) {
+            Legend.highlightRegions(layer.map || layer, ecl)
+            regionsDimmed = true
+        }
+        return
+    }
 
     // Set all symbols to visible
     allSymbols.each(function (d, i) {
@@ -247,6 +267,8 @@ export function highlightPsSymbols(map, ecl) {
 // Reset all regions to their original opacitys on mouseout
 export function unhighlightPsSymbols(map) {
     const layer = map.activeLayer ? map.activeLayer() : map
+    if (regionsDimmed) Legend.unhighlightRegions(layer.map || layer)
+    regionsDimmed = false
     const allSymbols = getCentroidsGroup(layer).selectAll('[ecl]')
 
     // Restore each region's original opacity from the fill___ attribute

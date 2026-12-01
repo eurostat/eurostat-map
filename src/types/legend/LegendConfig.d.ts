@@ -68,7 +68,7 @@ export interface LegendConfig {
     noDataShapeHeight?: number
 
     /** Whether to show dataset min/max labels when supported. */
-    maxMin?: boolean
+    maxMin?: boolean | 'max' | 'min'
     /** Text affixes for min/max labels as [minSuffix, maxSuffix]. */
     maxMinLabels?: [string, string]
     layer?: any

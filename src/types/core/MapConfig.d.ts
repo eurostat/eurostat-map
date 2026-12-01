@@ -319,6 +319,9 @@ export interface MapConfig {
     /** Position adjustment for map subtitle: [x, y] */
     subtitlePosition?: [number, number]
 
+    /** Space in pixels between the title and the subtitle, when the subtitle is placed automatically. Less is closer; may be negative. @default 5 */
+    subtitleGap?: number
+
     /** Position adjustment for footnote text: [x, y] */
     footnotePosition?: [number, number]
 

@@ -63,6 +63,9 @@ export interface ChoroplethMap extends MapInstance {
     categoryText(): { [rawValue: string]: string } | undefined
     categoryText(v: { [rawValue: string]: string }): this
 
+    categoryStat(): string | undefined
+    categoryStat(v: string): this
+
     /** SVG filter/pattern definition function used for fill patterns (e.g. dot density). */
     filtersDefinitionFunction(): ((svg: any, numberOfClasses: number) => void) | undefined
     filtersDefinitionFunction(fn: (svg: any, numberOfClasses: number) => void): this

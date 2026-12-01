@@ -87,6 +87,7 @@ export const buildSingleLayerMap = function (type, config) {
             'noDataFillStyle_',
             'categoryFillStyle_',
             'categoryText_',
+            'categoryStat_',
             'classifier_',
             'colors_',
             'colorSchemeType_',

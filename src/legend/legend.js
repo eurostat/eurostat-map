@@ -545,6 +545,12 @@ export function getDimmedFill(map) {
         const fill = window.getComputedStyle(candidate).fill
         if (fill && fill !== 'none') return fill
     }
+    // else a region the data has not coloured, such as the plain backdrop under symbols
+    const plain = map.svg_.selectAll(selector).selectAll('path:not([ecl])').node()
+    if (plain) {
+        const fill = window.getComputedStyle(plain).fill
+        if (fill && fill !== 'none') return fill
+    }
     return '#e1e1e1'
 }
 

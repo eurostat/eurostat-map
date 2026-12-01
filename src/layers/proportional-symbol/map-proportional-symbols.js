@@ -4,7 +4,7 @@ import { piecewise, interpolateLab } from 'd3-interpolate'
 import * as StatMap from '../../core/stat-map.js'
 import * as ProportionalSymbolLegend from '../../legend/proportional-symbol/legend-proportional-symbols.js'
 import * as RankedBarChart from '../../core/decoration/ranked-bar-chart.js'
-import { spaceAsThousandSeparator, executeForAllInsets, toCategoryEcl, getRegionsSelector, getTextColorForBackground } from '../../core/utils.js'
+import { spaceAsThousandSeparator, executeForAllInsets, toCategoryEcl, categoryValueOf, getRegionsSelector, getTextColorForBackground } from '../../core/utils.js'
 import { applyPatternFill } from '../../core/decoration/pattern-fill.js'
 import { shadeClass, shadeColor } from '../../core/category-shading.js'
 import { runDorlingSimulation, stopDorlingSimulation } from '../../core/dorling/dorling.js'
@@ -96,6 +96,8 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
     layer.psBrightenFactor_ = 0.9
     layer.categoryFillStyle_ = undefined
     layer.categoryText_ = undefined
+    layer.categoryStat_ = undefined
+    layer.categoryOnSymbols_ = false
     /** Colours symbols by category (the 'color' statistic), shaded by the 'shade' statistic: { thresholds, colors, ... } */
     layer.categoryShading_ = undefined
 
@@ -233,6 +235,8 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
         'psBrightenFactor_',
         'categoryFillStyle_',
         'categoryText_',
+        'categoryStat_',
+        'categoryOnSymbols_',
         'categoryShading_',
         'dorlingSettings_',
     ]
@@ -418,10 +422,13 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
             // once, since they're two different visual channels. A region whose value IS the
             // category string (no separate numeric size) still gets no symbol - see
             // circles.js's setRadius() - but its polygon is colored here regardless.
+            const categoryOf = (rg) => categoryValueOf(layer, (name) => layer.statData(name), sizeData, rg.properties.id)
             const getCategoryColor = (rg) => {
-                const sv = sizeData.get(rg.properties.id)
-                if (sv && layer.categoryFillStyle_ && Object.prototype.hasOwnProperty.call(layer.categoryFillStyle_, sv.value)) {
-                    return layer.categoryFillStyle_[sv.value]
+                // (categoryOnSymbols colours the symbols of the category, and leaves the regions as they are)
+                if (layer.categoryOnSymbols_) return undefined
+                const value = categoryOf(rg)
+                if (value !== undefined && layer.categoryFillStyle_ && Object.prototype.hasOwnProperty.call(layer.categoryFillStyle_, value)) {
+                    return layer.categoryFillStyle_[value]
                 }
                 return undefined
             }
@@ -432,6 +439,8 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
                 // apply 'nd' class to no data regions for legend item hover
                 dataRegions.attr('ecl', function (rg) {
                     const sv = sizeData.get(rg.properties.id)
+                    // a category from its own statistic is independent of the size, and comes first
+                    if (layer.categoryStat_ && getCategoryColor(rg) !== undefined) return toCategoryEcl(categoryOf(rg))
                     if (!sv || (!sv.value && sv !== 0 && sv.value !== 0 && sv.value !== '0')) {
                         // NO INPUT
                         return 'ni'
@@ -498,7 +507,14 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
             const value = signed.get(node.__data__?.properties?.id)?.value
             return getSignStyle(layer, Number(value) < 0, classColor)
         }
+        // the symbols of the regions of an extra category (categoryOnSymbols) have the colour of the category
+        const symbolCategory = layer.categoryOnSymbols_ && layer.categoryFillStyle_
         const fillOf = function () {
+            if (symbolCategory) {
+                const id = this.__data__?.properties?.id ?? this.parentNode?.__data__?.properties?.id
+                const value = categoryValueOf(layer, (name) => layer.statData(name), sizeData, id)
+                if (value !== undefined && Object.prototype.hasOwnProperty.call(layer.categoryFillStyle_, value)) return layer.categoryFillStyle_[value]
+            }
             return styleOf(this).fill
         }
         symb.attr('fill-opacity', layer.psFillOpacity_)

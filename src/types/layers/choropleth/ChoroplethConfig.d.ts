@@ -37,6 +37,8 @@ export interface ChoroplethConfig extends MapConfig {
     /** Legend/tooltip text for each extra category, keyed by the same raw data value as
      * `categoryFillStyle`. Ex.: `{ '-': 'No railway lines' }` */
     categoryText?: { [rawValue: string]: string }
+    /** Name of the statistic whose values pick the category of each region, instead of the map's main one: a region keeps its number and also gets the category's colour and legend entry. */
+    categoryStat?: string
 
     /** Value transformation (for continuous schemes). */
     valueTransform?: (x: number) => number

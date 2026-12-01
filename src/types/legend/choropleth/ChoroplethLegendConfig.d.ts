@@ -89,7 +89,7 @@ export interface ChoroplethLegendConfig extends LegendConfig {
     highlightTolerance?: number
 
     /** Whether to show dataset min/max labels where supported. @default true */
-    maxMin?: boolean
+    maxMin?: boolean | 'max' | 'min'
 
     /** Text affixes for min/max labels as [minSuffix, maxSuffix]. @default ['', ''] */
     maxMinLabels?: [string, string]

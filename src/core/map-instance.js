@@ -140,6 +140,7 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
     //map subtitle
     out.subtitle_ = ''
     out.subtitlePosition_ = undefined
+    out.subtitleGap_ = undefined // px between the title and the subtitle placed under it (default 5; less is closer)
 
     //scalebar
     out.scalebar_ = null // null = disabled

@@ -12,6 +12,12 @@ export interface ProportionalSymbolMap extends MapInstance {
     categoryText(): { [rawValue: string]: string } | undefined
     categoryText(v: { [rawValue: string]: string }): this
 
+    categoryStat(): string | undefined
+    categoryStat(v: string): this
+
+    categoryOnSymbols(): boolean
+    categoryOnSymbols(v: boolean): this
+
     /** Direction and proportions of `psShape('arrow')` symbols. Angles are degrees clockwise from pointing up. */
     psArrowSettings(): { positiveAngle?: number; negativeAngle?: number; width?: number; headWidth?: number; headLength?: number; widthStat?: string; minWidth?: number; maxWidth?: number; widthScale?: 'sqrt' | 'linear'; angleStat?: string; angleMax?: number; sweep?: number } | undefined
     psArrowSettings(v: { positiveAngle?: number; negativeAngle?: number; width?: number; headWidth?: number; headLength?: number; widthStat?: string; minWidth?: number; maxWidth?: number; widthScale?: 'sqrt' | 'linear'; angleStat?: string; angleMax?: number; sweep?: number }): this

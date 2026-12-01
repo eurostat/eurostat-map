@@ -172,6 +172,10 @@ export interface MapInstance {
                   labels?: string[]
                   position?: number
                   label?: string
+                  /** CSS selectors of drawn layers to show only left of the divider (such as the symbols of the other election). */
+                  leftLayers?: string[]
+                  /** CSS selectors of drawn layers to show only right of the divider. */
+                  rightLayers?: string[]
                   onChange?: (position: number) => void
               }
     ): this
@@ -636,6 +640,10 @@ export interface MapInstance {
     /** Position adjustment for map subtitle: [x, y] */
     subtitlePosition(): [number, number] | undefined
     subtitlePosition(pos: [number, number]): this
+
+    /** Space in pixels between the title and an automatically placed subtitle. Less is closer; may be negative. @default 5 */
+    subtitleGap(): number | undefined
+    subtitleGap(gap: number): this
 
     /** Position adjustment for footnote text: [x, y] */
     footnotePosition(): [number, number] | undefined

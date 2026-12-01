@@ -110,6 +110,7 @@ export const decorateBarLayer = function (out, config) {
     out.showOnlyWhenComplete_ = false
     out.categoryFillStyle_ = undefined
     out.categoryText_ = undefined
+    out.categoryStat_ = undefined
 
     // ── Internal ──────────────────────────────────────────────────────────────
     out.classifierSize_ = null
@@ -197,6 +198,7 @@ export const decorateBarLayer = function (out, config) {
         'statCodes_',
         'categoryFillStyle_',
         'categoryText_',
+        'categoryStat_',
     ])
 
     applyConfigValues(out, config, ['catColors', 'catLabels', 'showOnlyWhenComplete', 'noDataFillStyle', 'statCodes'])

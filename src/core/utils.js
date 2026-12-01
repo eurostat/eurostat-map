@@ -395,6 +395,20 @@ export function toCategoryEcl(rawValue) {
     return CATEGORY_ECL_PREFIX + rawValue
 }
 
+/**
+ * The raw value which picks a region's extra category (`categoryFillStyle`): by default the one of the map's main
+ * statistic, or that of the statistic named by `categoryStat`, which lets a region keep its number and have a category too.
+ *
+ * @param {Object} layer layer or map holding `categoryStat_`
+ * @param {(name: string) => Object} statOf gives the dataset of a named statistic
+ * @param {Object} main the dataset used when no `categoryStat` is set
+ * @param {string} id region id
+ */
+export function categoryValueOf(layer, statOf, main, id) {
+    const data = layer.categoryStat_ ? statOf(layer.categoryStat_) : main
+    return data?.get(id)?.value
+}
+
 export function fromCategoryEcl(ecl) {
     return typeof ecl === 'string' && ecl.startsWith(CATEGORY_ECL_PREFIX) ? ecl.slice(CATEGORY_ECL_PREFIX.length) : undefined
 }

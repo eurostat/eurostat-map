@@ -14,6 +14,8 @@ const STEP = 0.05 // of the width, for each press of an arrow key
  * @param {string[]} [options.labels] what is shown on the left and on the right, e.g. two years
  * @param {number} [options.position] where the divider starts, from 0 (left) to 1. @default 0.5
  * @param {string} [options.label] what the handle is called, for screen readers
+ * @param {string[]} [options.leftLayers] CSS selectors of drawn layers (inside the map) to show only left of the divider, such as symbols of the other election
+ * @param {string[]} [options.rightLayers] CSS selectors of drawn layers to show only right of the divider
  * @param {(position: number) => void} [options.onChange]
  */
 export function swipeCompare(map, options) {
@@ -38,10 +40,36 @@ export function swipeCompare(map, options) {
         path.style.fill = options.fill(feature?.properties?.id, feature)
     })
     copy.style.pointerEvents = 'none'
+    // a region hovered shows its highlight on the other colours too, where they lie over the first
+    const copies = [...copy.querySelectorAll('path')]
+    originals.forEach((path, i) => {
+        const other = copies[i]
+        if (!other) return
+        other.style.pointerEvents = 'none'
+        const rest = other.style.fill
+        path.addEventListener('mouseover', () => map.tooltip_?.omitRegions?.includes(path.__data__?.properties?.id) || (other.style.fill = map.hoverColor_))
+        path.addEventListener('mouseout', () => (other.style.fill = rest))
+    })
     const clipId = `${id}-swipe-clip`
     const clip = select(copy.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'clipPath')).attr('id', clipId).attr('class', 'em-swipe-clip')
     const rect = clip.append('rect').attr('x', -FAR).attr('y', -FAR).attr('height', 2 * FAR)
     zoomGroup.node().appendChild(clip.node())
+    // layers of symbols which also change with the divider: one set left of it, the other right of it
+    const rightClipId = `${id}-swipe-clip-right`
+    const rightClip = select(copy.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'clipPath')).attr('id', rightClipId).attr('class', 'em-swipe-clip')
+    const rightRect = rightClip.append('rect').attr('y', -FAR).attr('height', 2 * FAR).attr('width', 2 * FAR)
+    zoomGroup.node().appendChild(rightClip.node())
+    for (const [selectors, clipOf] of [
+        [options.leftLayers, clipId],
+        [options.rightLayers, rightClipId],
+    ]) {
+        for (const selector of selectors || []) {
+            zoomGroup.node().querySelectorAll(selector).forEach((layer) => {
+                layer.setAttribute('clip-path', `url(#${clipOf})`)
+                layer.setAttribute('data-swiped', '')
+            })
+        }
+    }
     const holder = copy.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'g')
     holder.setAttribute('class', 'em-swipe-holder')
     holder.setAttribute('clip-path', `url(#${clipId})`)
@@ -75,7 +103,7 @@ export function swipeCompare(map, options) {
     knob.append('circle').attr('r', KNOB)
     knob.append('path').attr('class', 'em-swipe-arrows').attr('d', 'M-5,-8 L-13,0 L-5,8 M5,-8 L13,0 L5,8')
 
-    const state = { position: options.position ?? 0.5, rect, divider, knob, copy }
+    const state = { position: options.position ?? 0.5, rect, rightRect, divider, knob, copy }
     map.__swipe = state
     const move = (position) => {
         state.position = Math.max(0, Math.min(1, position))
@@ -115,11 +143,16 @@ export function updateSwipeCompare(map) {
     const t = map.__lastTransform || zoomIdentity
     state.divider.attr('transform', `translate(${x}, 0)`)
     state.rect.attr('width', Math.max(0, (x - t.x) / t.k + FAR))
+    state.rightRect.attr('x', (x - t.x) / t.k)
     state.knob.attr('aria-valuenow', Math.round(state.position * 100))
 }
 
 export function removeSwipeCompare(map) {
     delete map.__swipe
     const svg = map.svg_?.node?.()
+    svg?.querySelectorAll('[data-swiped]').forEach((node) => {
+        node.removeAttribute('clip-path')
+        node.removeAttribute('data-swiped')
+    })
     svg?.querySelectorAll('.em-swipe, .em-swipe-holder, .em-swipe-clip').forEach((node) => node.remove())
 }

@@ -3,7 +3,7 @@ import { select, pointer } from 'd3-selection'
 import { taperedPolygonForLink } from '../layers/flow/sankey'
 import { isCompact } from './layout-profile'
 import { hideCollidingLabels } from './decoration/label-layout'
-import { setMapMoving } from './map-motion'
+import { isMapMoving, setMapMoving } from './map-motion'
 import { hideSymbolRing } from './symbol-ring'
 import { MARKER_OFFSET } from './decoration/placenames'
 import { scrollWithOneFinger, updateTouchAction } from './touch-scroll'
@@ -174,6 +174,13 @@ export const defineGeographicZoom = function (map) {
     }
 
     svg.call(map.__zoomBehavior)
+    // The tooltip put away while the map moved is not shown again by a tap on the same place: the browser sends no new
+    // hover to what it still takes to be under the finger. The tap does it.
+    svg.node().addEventListener('click', (event) => {
+        if (!map.__tooltipPutAway || isMapMoving()) return
+        map.__tooltipPutAway = false
+        if (event.target?.__data__) event.target.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: event.clientX, clientY: event.clientY }))
+    })
     // In the compact layout a single finger scrolls the page (d3-zoom would otherwise claim every touch, trapping
     // the page under the map), and moves the map when it starts sideways; two fingers pinch or pan it.
     if (isCompact(map)) scrollWithOneFinger(svg)
@@ -225,6 +232,7 @@ function startMotion(map) {
     showCoastalMargin(map, false)
     hideSymbolRing()
     map._tooltip?.mouseout()
+    map.__tooltipPutAway = true
 }
 
 export function setMapView(map, pos) {
