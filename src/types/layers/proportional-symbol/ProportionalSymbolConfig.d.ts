@@ -67,7 +67,7 @@ export interface ProportionalSymbolConfig extends MapConfig {
     categoryShading?: SymbolCategoryShading
 
     /** Direction and proportions of `psShape: 'arrow'` symbols. Angles are degrees clockwise from pointing up. */
-    psArrowSettings?: { positiveAngle?: number; negativeAngle?: number; width?: number; headWidth?: number; headLength?: number; widthStat?: string; minWidth?: number; maxWidth?: number; widthScale?: 'sqrt' | 'linear'; angleStat?: string; angleMax?: number; sweep?: number }
+    psArrowSettings?: { positiveAngle?: number; negativeAngle?: number; width?: number; headWidth?: number; headLength?: number; widthStat?: string; minWidth?: number; maxWidth?: number; widthScale?: 'sqrt' | 'linear'; headRatio?: number; headElongation?: number; angleStat?: string; angleMax?: number; sweep?: number }
 
     /** Dorling cartogram. */
     dorling?: boolean

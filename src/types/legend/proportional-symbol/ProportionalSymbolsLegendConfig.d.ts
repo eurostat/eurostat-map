@@ -63,6 +63,12 @@ export interface ProportionalSymbolSizeLegendConfig {
     shaftWidth?: number
     /** Arrows with `psArrowSettings({ angleStat })`: the title of the dial of directions. */
     angleTitle?: string
+    /** One colour for the dial of directions (default: the colours of positive and negative values). */
+    dialFill?: string
+    /** Under the two ends of the dial, who the arrows turn towards: [lowest, highest]. */
+    angleEndLabels?: [string, string]
+    /** Above the two ends of the dial, in muted text, which way the arrows swing: [lowest, highest]. */
+    angleSideLabels?: [string | string[], string | string[]]
     /** Formats the values around that dial. */
     angleLabelFormatter?: (value: number) => string
     /** Arrows with `psArrowSettings({ widthStat })`: the title of the key of widths. */

@@ -45,6 +45,9 @@ export const legend = function (map, config) {
         shaftWidth: undefined, // arrows: the width of the shafts in the key of lengths, if not that of the map
         // arrows turned by data (psArrowSettings angleStat): the title and number format of the dial of directions
         angleTitle: null,
+        dialFill: null,
+        angleEndLabels: null,
+        angleSideLabels: null,
         angleLabelFormatter: undefined,
         widthTitle: null,
         widthValues: undefined,

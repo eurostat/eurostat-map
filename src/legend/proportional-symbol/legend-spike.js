@@ -78,6 +78,9 @@ export function buildSpikeLegend(out) {
 
     const labelOffset = labelFontSize + 2
 
+    // the room above the arrows is that of the longest one the key shows (not of the largest on the map)
+    const tallest = Math.max(...legendValues.map(lengthOf))
+
     // Root container
     const container = out._sizeLegendContainer.append('g').attr('id', 'em-spike-legend')
 
@@ -113,7 +116,7 @@ export function buildSpikeLegend(out) {
     const items = container
         .append('g')
         .attr('id', 'em-spike-legend-items')
-        .attr('transform', `translate(${out.boxPadding + labelFontSize},${currentY + maxSize})`)
+        .attr('transform', `translate(${out.boxPadding + labelFontSize},${currentY + tallest})`)
         .attr('text-anchor', 'middle')
         .style('font-size', `${labelFontSize}px`)
         .selectAll('g')
@@ -177,12 +180,19 @@ function buildAngleDial(out, container, angles, settings, { labelFontSize }) {
         y += 8
     }
 
+    // room above the ends of the dial for the lines of the texts which say which way the arrows swing
+    const sideLines = Math.max(0, ...(out.sizeLegend.angleSideLabels || []).map((l) => (Array.isArray(l) ? l.length : l ? 1 : 0)))
+    y += sideLines * (labelFontSize - 1) * 1.2 + (sideLines ? 10 : 4)
     // the needle's pivot, with room to its left for the label of the lowest value
     const x = out.boxPadding + radius * Math.sin((settings.sweep * Math.PI) / 180) + labelFontSize * 2.5
     const face = dial.append('g').attr('transform', `translate(${x},${y + 6})`)
     const radians = (value) => (angles.angle(value) * Math.PI) / 180
     const point = (value, r) => [r * Math.sin(radians(value)), -r * Math.cos(radians(value))]
-    const fills = { positive: out.layer.psPositiveFill_ || '#2c7bb6', negative: out.layer.psNegativeFill_ || '#d7191c' }
+    // (a dial of one colour, where the colours of the arrows mean something other than the direction)
+    const { dialFill, angleEndLabels, angleSideLabels } = out.sizeLegend
+    const fills = dialFill
+        ? { positive: dialFill, negative: dialFill }
+        : { positive: out.layer.psPositiveFill_ || '#2c7bb6', negative: out.layer.psNegativeFill_ || '#d7191c' }
     for (const [fill, end] of [
         [fills.positive, angles.max],
         [fills.negative, -angles.max],
@@ -204,13 +214,56 @@ function buildAngleDial(out, container, angles, settings, { labelFontSize }) {
             .attr('dy', '0.7em')
             .attr('text-anchor', Math.abs(tx) < 4 ? 'middle' : tx > 0 ? 'start' : 'end')
             .text(format(value))
+        // under the labels of the two ends, who the arrows turn towards
+        const end = value === -angles.max ? angleEndLabels?.[0] : value === angles.max ? angleEndLabels?.[1] : undefined
+        if (end && angles.max) {
+            face.append('text')
+                .attr('class', 'em-legend-label em-angle-end-label')
+                .attr('x', tx)
+                .attr('y', radius + 8)
+                .attr('dy', '2.6em')
+                .attr('text-anchor', 'middle')
+                .style('font-weight', 600)
+                .text(end)
+        }
+    }
+    // above the two ends, which way the arrows swing (in muted text)
+    for (const [text, sign] of [
+        [angleSideLabels?.[0], -1],
+        [angleSideLabels?.[1], 1],
+    ]) {
+        if (!text || !angles.max) continue
+        const [tx, ty] = point(sign * angles.max, radius + 8)
+        // (an array of texts is as many lines, the last of which is the nearest the dial)
+        const lines = Array.isArray(text) ? text : [text]
+        const label = face
+            .append('text')
+            .attr('class', 'em-legend-label em-angle-side-label')
+            .attr('text-anchor', 'middle')
+            .style('fill', '#8a8a8a')
+            .style('font-size', `${labelFontSize - 1}px`)
+        lines.forEach((line, i) =>
+            label
+                .append('tspan')
+                .attr('x', tx)
+                .attr('y', ty)
+                .attr('dy', `${-1.1 - (lines.length - 1 - i) * 1.15}em`)
+                .text(line)
+        )
     }
     // one needle, as an example
     const example = angles.max / 2
     face.append('path')
         .attr('d', arrowPath(radius - 14, { ...settings, width: 3, headWidth: 10, headLength: 9 }))
         .attr('transform', `rotate(${angles.angle(example)})`)
-        .style('fill', fills.positive)
+        .style('fill', dialFill || fills.positive)
+    // the pin the needle hangs from
+    face.append('circle')
+        .attr('class', 'em-angle-pin')
+        .attr('r', 4.5)
+        .style('fill', dialFill || fills.positive)
+        .style('stroke', '#ffffff')
+        .style('stroke-width', '1.2px')
 }
 
 /** Below the key of lengths, one of widths: arrows of the same length, as wide as a few values of the widthStat statistic. */

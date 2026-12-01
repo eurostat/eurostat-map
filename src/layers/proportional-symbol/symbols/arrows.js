@@ -11,6 +11,8 @@ export const DEFAULT_ARROW_SETTINGS = {
     minWidth: 0.5, // with widthStat, the narrowest shaft
     maxWidth: 12, // with widthStat, the widest shaft, of the largest value
     widthScale: 'sqrt', // or 'linear'
+    headElongation: 0.8, // with widthStat, the length of the head as a multiple of its width
+    headRatio: 1.6, // with widthStat, how many times as wide as its shaft the head is (plus 2 px)
     angleStat: undefined, // a statistic which turns each arrow from straight down, as the needle of a swingometer
     angleMax: undefined, // the value turned furthest: by default the largest, either side of zero
     sweep: 75, // degrees turned from straight down by angleMax: to the right above zero, to the left below
@@ -55,8 +57,8 @@ export function arrowAngleScale(layer, settings) {
 
 /** The proportions of an arrow whose shaft has a width given by data: the head grows with it. */
 export function weightedArrow(settings, width, length) {
-    const headWidth = width * 1.6 + 2
-    return { ...settings, width, headWidth, headLength: Math.min(headWidth * 0.8, length * 0.5), fixedWidth: true }
+    const headWidth = width * (settings.headRatio ?? 1.6) + 2
+    return { ...settings, width, headWidth, headLength: Math.min(headWidth * (settings.headElongation ?? 0.8), length * 0.5), fixedWidth: true }
 }
 
 /**
