@@ -62,8 +62,11 @@ export const legend = function (map, config) {
         let cursorY = out.getBaseY() + (out.sizeLegend?.marginTop || 0)
         const legendSpacing = 8
 
+        let sizeTitle
+        let sizeTitleY = 0
         if (out.sizeLegend?.title) {
-            const sizeTitle = out.lgg
+            sizeTitleY = cursorY
+            sizeTitle = out.lgg
                 .append('text')
                 .attr('class', 'em-size-legend-title')
                 .attr('x', baseX)
@@ -98,6 +101,14 @@ export const legend = function (map, config) {
             drawSideLabel(out, baseX, v2Box.top + 30, 'v2')
         } else {
             cursorY = drawMushroomSizeLegend(out, baseX, cursorY)?.bottom || out.getBaseY() + out.sizeLegend.marginTop
+        }
+
+        // the title goes with its symbols, wherever a layout places them
+        const sizeGroup = out.lgg.select('.em-mushroom-size-legend')
+        if (sizeTitle && !sizeGroup.empty()) {
+            const [dx, dy] = sizeGroup.attr('transform').match(/-?[\d.]+/g).map(Number)
+            sizeGroup.node().prepend(sizeTitle.node())
+            sizeTitle.attr('x', baseX - dx).attr('y', sizeTitleY - dy)
         }
 
         // -----------------------------
@@ -328,6 +339,7 @@ function drawColorKey(out, x, y) {
     labels.forEach((lab, i) => {
         const row = g
             .append('g')
+            .attr('class', 'em-legend-item')
             .attr('transform', `translate(0, ${rowsOffsetY + rowHeights.slice(0, i).reduce((a, b) => a + b, 0)})`)
             .style('cursor', 'pointer')
             .on('mouseover', () => {

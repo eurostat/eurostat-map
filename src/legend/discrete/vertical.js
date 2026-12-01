@@ -81,6 +81,24 @@ export function createThresholdsLegend(out, config) {
     appendDivergence(out, config, numberOfClasses, titlePadding, divergence)
 }
 
+/**
+ * A first column of swatches, of the colours of a map compared with (compareColors, from the lowest class): the
+ * others make room to its right.
+ */
+function appendComparedColumn(rows, items, config) {
+    const shift = config.shapeWidth + 3
+    rows.forEach(({ row, y }, i) => {
+        row.selectAll('*').attr('transform', `translate(${shift}, 0)`)
+        row.insert('rect', ':first-child')
+            .attr('class', 'em-legend-rect em-legend-rect-compared')
+            .attr('x', 0)
+            .attr('y', y)
+            .attr('width', config.shapeWidth)
+            .attr('height', config.shapeHeight)
+            .style('fill', config.compareColors[items[i].ecl])
+    })
+}
+
 /** Swatches each labelled with its own range (the 'ranges' label type). */
 export function createRangesLegend(out, config) {
     const numberOfClasses = out.getNumberOfClasses(out)
@@ -96,13 +114,14 @@ export function createRangesLegend(out, config) {
         yOffset: i >= divergence?.index ? config.pointOfDivergencePadding : 0,
         label: config.labels ? config.labels[i] : labelFormatter(colorClassifier.invertExtent(item.ecl)[out.ascending ? 0 : 1], i),
     }))
-    appendLegendSwatchRows(out._discreteLegendContainer, items, {
+    const rows = appendLegendSwatchRows(out._discreteLegendContainer, items, {
         shapeWidth: config.shapeWidth,
         shapeHeight: config.shapeHeight,
         startY: titlePadding,
         labelX: Math.max(config.shapeWidth, sepLineLength + config.tickLength) + (config.labelOffsets.x || 0),
         decorate: rangesDecorator(sepLineLength),
     })
+    if (config.compareColors) appendComparedColumn(rows, items, config)
 
     appendDivergence(out, config, numberOfClasses, titlePadding, divergence)
 }

@@ -9,6 +9,7 @@ import { MARKER_OFFSET } from './decoration/placenames'
 import { scrollWithOneFinger, updateTouchAction } from './touch-scroll'
 import { updateResetViewButton } from './buttons/reset-view-button'
 import { updateSwipeCompare } from './swipe-compare'
+import { scaleCoastalMargin, showCoastalMargin } from './decoration/coastal-margin'
 
 //types
 /** @typedef {import('../types/core/MapInstance').MapInstance} MapInstance */
@@ -150,6 +151,8 @@ export const defineGeographicZoom = function (map) {
             unfreezeStrokeWidths(map)
             keepPatternWidths(map, e.transform.k)
             updateZoomedKeys(map, e.transform.k)
+            scaleCoastalMargin(map, e.transform.k)
+            showCoastalMargin(map, true)
             svg.classed('em-dragging', false)
             map.onZoomEnd_?.(e, map)
             window.dispatchEvent(new CustomEvent('estatmap:zoomend-' + map.svgId_, { detail: map }))
@@ -219,6 +222,7 @@ function showZoomHint(map) {
 /** Puts away what belongs to the place under the pointer, for as long as the map moves. */
 function startMotion(map) {
     setMapMoving(true)
+    showCoastalMargin(map, false)
     hideSymbolRing()
     map._tooltip?.mouseout()
 }

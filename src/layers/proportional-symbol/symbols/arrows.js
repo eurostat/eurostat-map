@@ -11,6 +11,9 @@ export const DEFAULT_ARROW_SETTINGS = {
     minWidth: 0.5, // with widthStat, the narrowest shaft
     maxWidth: 12, // with widthStat, the widest shaft, of the largest value
     widthScale: 'sqrt', // or 'linear'
+    angleStat: undefined, // a statistic which turns each arrow from straight down, as the needle of a swingometer
+    angleMax: undefined, // the value turned furthest: by default the largest, either side of zero
+    sweep: 75, // degrees turned from straight down by angleMax: to the right above zero, to the left below
 }
 
 const numberIn = (statData, id) => {
@@ -32,6 +35,22 @@ export function arrowWidthScale(layer, settings) {
     const share = settings.widthScale === 'linear' ? (v) => v / largest : (v) => Math.sqrt(v / largest)
     const width = (v) => Math.max(settings.minWidth, settings.maxWidth * share(Math.min(largest, Math.max(0, v || 0))))
     return { statData, max: largest, width }
+}
+
+/**
+ * How the angleStat statistic turns the arrows, if there is one: straight down at zero, towards the right above it and
+ * towards the left below.
+ *
+ * @returns {{ statData: object, max: number, angle: function(number): number } | undefined} angles in degrees clockwise
+ *   from pointing up
+ */
+export function arrowAngleScale(layer, settings) {
+    if (!settings.angleStat) return undefined
+    const statData = layer.statData(settings.angleStat)
+    const values = (statData?.getArray() ?? []).map(Number).filter(Number.isFinite)
+    const largest = settings.angleMax || max(values, Math.abs) || 1
+    const angle = (v) => 180 - settings.sweep * Math.max(-1, Math.min(1, (v || 0) / largest))
+    return { statData, max: largest, angle }
 }
 
 /** The proportions of an arrow whose shaft has a width given by data: the head grows with it. */
@@ -71,6 +90,7 @@ export function appendArrowsToMap(map, sizeData, out, layer) {
     const settings = { ...DEFAULT_ARROW_SETTINGS, ...layer.psArrowSettings_ }
     const valueOf = (d) => numberIn(sizeData, d?.properties?.id)
     const widths = arrowWidthScale(layer, settings)
+    const angles = arrowAngleScale(layer, settings)
     return getCentroidsGroup(out)
         .selectAll('g.em-centroid')
         .append('path')
@@ -82,5 +102,8 @@ export function appendArrowsToMap(map, sizeData, out, layer) {
             if (!widths) return arrowPath(length, settings)
             return arrowPath(length, weightedArrow(settings, widths.width(numberIn(widths.statData, d.properties.id)), length))
         })
-        .attr('transform', (d) => `rotate(${valueOf(d) < 0 ? settings.negativeAngle : settings.positiveAngle})`)
+        .attr('transform', (d) => {
+            if (angles) return `rotate(${angles.angle(numberIn(angles.statData, d?.properties?.id))})`
+            return `rotate(${valueOf(d) < 0 ? settings.negativeAngle : settings.positiveAngle})`
+        })
 }

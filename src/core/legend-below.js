@@ -7,10 +7,10 @@ const LINE_GAP = 4 // px between lines of legend items
 
 // the parts which list categories, one below another: only these are rewritten side by side (the swatches of a class
 // scale, say, have their places)
-const LIST_PARTS = '.em-legend-categorical, .em-category-shading-legend, .em-pie-color-legend'
+const LIST_PARTS = '.em-legend-categorical, .em-category-shading-legend, .em-pie-color-legend, .em-mushroom-color-legend'
 
 // the size legends of the various map types: guides to the symbols, read after the colours
-const SIZE_PARTS = '.em-size-legend-container, .em-pie-size-legend'
+const SIZE_PARTS = '.em-size-legend-container, .em-pie-size-legend, .em-mushroom-size-legend'
 
 /** Whether the legends of the compact layout are to be a key above the map: `legendCompactPosition('above')`. */
 export const legendsAboveMap = (map) => legendsBelowMap(map) && map.legendCompactPosition_ === 'above'

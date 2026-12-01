@@ -61,6 +61,10 @@ export interface ProportionalSymbolSizeLegendConfig {
     followZoom?: boolean
     /** Arrows: the width of the shafts in the key of lengths, where those of the map are too thin to read. */
     shaftWidth?: number
+    /** Arrows with `psArrowSettings({ angleStat })`: the title of the dial of directions. */
+    angleTitle?: string
+    /** Formats the values around that dial. */
+    angleLabelFormatter?: (value: number) => string
     /** Arrows with `psArrowSettings({ widthStat })`: the title of the key of widths. */
     widthTitle?: string
     /** The values shown in the key of widths. Default: the largest, and a tenth of it. */

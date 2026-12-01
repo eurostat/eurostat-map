@@ -1,8 +1,47 @@
 # Release notes
 
-## Unreleased
+## 4.17.0
 
 ### New
+
+- **Swingometer maps**: `psArrowSettings({ angleStat })` turns each arrow from straight down by a second statistic, such as a swing between two parties, while its size shows another, and the legend has a dial of directions.
+
+Example
+
+```javascript
+map.statData('size').setData(votes)
+map.statData('swing').setData(swing)
+map.psSettings({ shape: 'arrow', sizeScale: 'sqrt' })
+map.psArrowSettings({ angleStat: 'swing', sweep: 70 })
+map.legend({ sizeLegend: { angleTitle: 'Swing (points)' } })
+```
+
+- **One legend for two maps compared**: `legend({ compareColors })` adds a second set of swatches, such as the colours shown by `swipeCompare`.
+
+Example
+
+```javascript
+map.legend({ labelType: 'ranges', compareColors: reds })
+map.swipeCompare({ fill: (id) => redOf(id), labels: ['A', 'B'] })
+```
+
+- **A soft shadow round custom geometries**: layers marked `coastalMargin: true` get the coastal margin, which now keeps its width at every zoom and is left out while the map moves.
+
+Example
+
+```javascript
+map.geometries([{ id: 'land', features: land, coastalMargin: true }, ...layers])
+    .drawCoastalMargin(true)
+    .coastalMarginSettings({ standardDeviation: 5, opacity: 0.35 })
+```
+
+- **Spikes and arrows sized by square roots**: `psSettings({ sizeScale: 'sqrt' })` makes the length of a spike or arrow follow the square root of its value, for amounts which differ a thousandfold, such as the votes of a village and of a city.
+
+Example
+
+```javascript
+map.psSettings({ shape: 'spike', sizeScale: 'sqrt' })
+```
 
 - **Stripe maps of thousands of regions can be panned and zoomed smoothly**: `stripeSettings({ gradient: true })` draws the stripes with repeating gradients, which browsers paint several times faster than patterns.
 
@@ -39,6 +78,14 @@ map.colors('plum-cobalt').pointOfDivergence(0)
 ```
 
 ### Fixes
+
+- **Mushroom maps with the key above the map** (`legendCompactPosition('above')`) write the colours side by side and keep the size legend, with its title, under the map.
+
+Example
+
+```javascript
+map.legendCompactPosition('above')
+```
 
 - **Maps with a mixed NUTS level** no longer report "None of the data's region ids is on this map" for your own NUTS 1, 2 or 3 data, which they draw correctly.
 

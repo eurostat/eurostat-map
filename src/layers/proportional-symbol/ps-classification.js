@@ -104,7 +104,9 @@ function defineSizeClassifier(layer) {
     }
 
     // choose scale type based on shape
-    const isLinear = layer.psShape_ === 'spike' || layer.psShape_ === 'arrow' || layer.psShape_ === 'bar' || layer.psShape_ === 'line'
+    // lengths are linear, unless square roots are asked for, as for amounts which differ a thousandfold
+    const isLength = layer.psShape_ === 'spike' || layer.psShape_ === 'arrow' || layer.psShape_ === 'bar' || layer.psShape_ === 'line'
+    const isLinear = isLength && layer.psSizeScale_ !== 'sqrt'
     const maxSize = getResponsiveSymbolSize(layer.psMaxSize_, 2)
     const minSize = getResponsiveSymbolSize(layer.psMinSize_ || 0, 0)
 

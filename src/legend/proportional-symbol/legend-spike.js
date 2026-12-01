@@ -1,7 +1,8 @@
 import { select } from 'd3-selection'
+import { arc } from 'd3-shape'
 import { formatLegendValues } from '../legend-utils'
 import { getSizeLegendFill } from './legend-size-fill'
-import { arrowPath, arrowWidthScale, weightedArrow, DEFAULT_ARROW_SETTINGS } from '../../layers/proportional-symbol/symbols/arrows'
+import { arrowPath, arrowAngleScale, arrowWidthScale, weightedArrow, DEFAULT_ARROW_SETTINGS } from '../../layers/proportional-symbol/symbols/arrows'
 import { getFontSizeFromClass, spaceAsThousandSeparator } from '../../core/utils'
 
 /** The arrows of the key of lengths: as on the map, or with thicker shafts, where those of the map are too thin to read. */
@@ -136,7 +137,67 @@ export function buildSpikeLegend(out) {
     items.attr('transform', (d, i) => `translate(${i * spikeSpacing},0)`)
 
     const widths = map.psShape_ === 'arrow' && arrowWidthScale(out.layer, arrowSettings)
-    if (widths) buildWidthKey(out, container, widths, arrowSettings, { k, labelFontSize, labelOffset })
+    const angles = map.psShape_ === 'arrow' && arrowAngleScale(out.layer, arrowSettings)
+    if (widths && !angles) buildWidthKey(out, container, widths, arrowSettings, { k, labelFontSize, labelOffset })
+    if (angles) {
+        // the arrows of a swingometer hang down
+        items.selectAll('path').attr('transform', (d) => `translate(0, ${-lengthOf(d)}) rotate(180)`)
+        buildAngleDial(out, container, angles, arrowSettings, { labelFontSize })
+    }
+}
+
+/**
+ * Below the key of lengths, a swingometer: a dial hanging from its middle, which shows the value of the angleStat
+ * statistic that each direction of an arrow stands for.
+ */
+function buildAngleDial(out, container, angles, settings, { labelFontSize }) {
+    const { angleTitle, angleLabelFormatter } = out.sizeLegend
+    const format = angleLabelFormatter || ((v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Number(v.toPrecision(2)))}`)
+    const radius = 58
+    const dial = container.append('g').attr('class', 'em-angle-dial')
+    let y = container.node().getBBox().y + container.node().getBBox().height + 16
+
+    if (angleTitle) {
+        const titleFontSize = getFontSizeFromClass('em-size-legend-title')
+        y += titleFontSize
+        dial.append('text').attr('class', 'em-size-legend-title').attr('x', 0).attr('y', y).text(angleTitle)
+        y += 8
+    }
+
+    // the needle's pivot, with room to its left for the label of the lowest value
+    const x = out.boxPadding + radius * Math.sin((settings.sweep * Math.PI) / 180) + labelFontSize * 2.5
+    const face = dial.append('g').attr('transform', `translate(${x},${y + 6})`)
+    const radians = (value) => (angles.angle(value) * Math.PI) / 180
+    const point = (value, r) => [r * Math.sin(radians(value)), -r * Math.cos(radians(value))]
+    const fills = { positive: out.layer.psPositiveFill_ || '#2c7bb6', negative: out.layer.psNegativeFill_ || '#d7191c' }
+    for (const [fill, end] of [
+        [fills.positive, angles.max],
+        [fills.negative, -angles.max],
+    ]) {
+        const [from, to] = [radians(0), radians(end)].sort((a, b) => a - b)
+        face.append('path')
+            .attr('d', arc().innerRadius(radius - 8).outerRadius(radius).startAngle(from).endAngle(to)())
+            .style('fill', fill)
+    }
+    for (const value of [-angles.max, -angles.max / 2, 0, angles.max / 2, angles.max]) {
+        const [x1, y1] = point(value, radius - 11)
+        const [x2, y2] = point(value, radius + 3)
+        face.append('line').attr('class', 'em-legend-tick').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2).style('stroke', '#333333')
+        const [tx, ty] = point(value, radius + 8)
+        face.append('text')
+            .attr('class', 'em-legend-label')
+            .attr('x', tx)
+            .attr('y', ty)
+            .attr('dy', '0.7em')
+            .attr('text-anchor', Math.abs(tx) < 4 ? 'middle' : tx > 0 ? 'start' : 'end')
+            .text(format(value))
+    }
+    // one needle, as an example
+    const example = angles.max / 2
+    face.append('path')
+        .attr('d', arrowPath(radius - 14, { ...settings, width: 3, headWidth: 10, headLength: 9 }))
+        .attr('transform', `rotate(${angles.angle(example)})`)
+        .style('fill', fills.positive)
 }
 
 /** Below the key of lengths, one of widths: arrows of the same length, as wide as a few values of the widthStat statistic. */

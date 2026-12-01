@@ -29,7 +29,9 @@ export function createHorizontalLegend(out, config) {
     const ranges = out.labelType === 'ranges' || out.colorLegend?.labelType === 'ranges'
     const barWidth = config.width ?? out.width
     const tickLength = config.tickLength ?? 4
-    const barBottom = titlePadding + config.shapeHeight
+    // a second bar, of the colours of a map compared with (compareColors), under the first
+    const twin = config.compareColors
+    const barBottom = titlePadding + config.shapeHeight * (twin ? 2 : 1) + (twin ? 2 : 0)
     const labelY = barBottom + tickLength + 2
     const labelFontSize = getFontSizeFromClass('em-legend-label') || 12
 
@@ -64,6 +66,10 @@ export function createHorizontalLegend(out, config) {
             onEnter: () => highlightClass(map, highlightFunction, ecl),
             onLeave: () => highlightClass(map, unhighlightFunction, ecl),
         })
+
+        if (twin) {
+            appendLegendSwatch(itemContainer, { x, y: titlePadding + config.shapeHeight + 2, width: itemWidth, height: config.shapeHeight, color: twin[ecl] })
+        }
 
         if (j > 0 && !(gap && j === s)) {
             itemContainer

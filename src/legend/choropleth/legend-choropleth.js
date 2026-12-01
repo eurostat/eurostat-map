@@ -33,6 +33,8 @@ export const legend = function (map, config = {}) {
 
     // manually define labels
     out.labels = null
+    // the colours of a second map compared with this one, such as by swipeCompare: a second set of swatches
+    out.compareColors = undefined
 
     // Histogram config as nested object
     out.histogram = null

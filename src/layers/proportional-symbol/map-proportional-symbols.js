@@ -492,7 +492,10 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
                 classColor = !ecl || ecl === 'nd' ? layer.noDataFillStyle_ || 'gray' : layer.psClassToFillStyle_(ecl, layer._classCount ?? layer.psClasses_)
             }
             if (!layer._psSigned) return { fill: layer.classifierColor_ ? classColor : layer.psFill_ }
-            const value = sizeData.get(node.__data__?.properties?.id)?.value
+            // arrows turned by a second statistic take their sign, and so their colour, from it
+            const angleStat = layer.psShape_ === 'arrow' && layer.psArrowSettings_?.angleStat
+            const signed = angleStat ? layer.statData(angleStat) : sizeData
+            const value = signed.get(node.__data__?.properties?.id)?.value
             return getSignStyle(layer, Number(value) < 0, classColor)
         }
         const fillOf = function () {

@@ -29,6 +29,8 @@ export interface ChoroplethLegendConfig extends LegendConfig {
 
     /** User-defined labels for classes in discrete legends. */
     labels?: string[] | null
+    /** The colours of a second map compared with this one (e.g. by swipeCompare), from the lowest class: a second set of swatches. */
+    compareColors?: string[]
 
     /** Histogram legend configuration. Set to null/undefined to disable histogram mode. */
     histogram?: Partial<HistogramLegendConfig> | null
