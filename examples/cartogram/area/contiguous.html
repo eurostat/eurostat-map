@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Contiguous cartogram</title>
+        <style>
+            .regions path {
+                stroke: #fff;
+                stroke-width: 0.3px;
+            }
+        </style>
+    </head>
+
+    <body>
+        <svg id="map"></svg>
+        <script src="../../../build/eurostatmap.js"></script>
+        <script src="https://d3js.org/d3.v7.min.js"></script>
+
+        <script>
+            // A contiguous cartogram: regions are stretched until their areas follow the population, and stay joined to their neighbours.
+            const width = 900
+            const height = 700
+            const GISCO = 'https://ec.europa.eu/eurostat/cache/GISCO/pub/nuts2json/v2/2021/3035/60M/nutsrg_2.json'
+            const POPULATION =
+                'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_d2jan?format=JSON&age=TOTAL&sex=T&time=2023&lang=en'
+
+            // population by NUTS 2 region, from Eurostat's JSON-stat: the values are listed by the position of the region
+            const parsePopulation = (jsonstat) => {
+                const out = {}
+                Object.entries(jsonstat.dimension.geo.category.index).forEach(([id, position]) => {
+                    if (jsonstat.value[position] !== undefined) out[id] = jsonstat.value[position]
+                })
+                return out
+            }
+
+            Promise.all([fetch(GISCO).then((r) => r.json()), fetch(POPULATION).then((r) => r.json())]).then(([topology, jsonstat]) => {
+                const population = parsePopulation(jsonstat)
+                const collection = topology
+                // mainland Europe, in the projected (EPSG:3035) coordinates of the file
+                const planar = d3.geoPath()
+                const features = collection.features.filter((f) => {
+                    const [x, y] = planar.centroid(f)
+                    return population[f.properties.id] > 0 && x > 2.6e6 && x < 6.3e6 && y > 1.4e6 && y < 5.3e6
+                })
+
+                // population density, for the colours
+                const density = {}
+                features.forEach((f) => (density[f.properties.id] = (population[f.properties.id] / planar.area(f)) * 1e6))
+
+                // the cartogram: areas follow the population
+                const shapes = eurostatmap.contiguousCartogram(features, (f) => population[f.properties.id], { iterations: 3 })
+
+                const projection = d3.geoIdentity().reflectY(true).fitSize([width, height], { type: 'FeatureCollection', features })
+
+                const map = eurostatmap
+                    .map('choropleth')
+                    .width(width)
+                    .height(height)
+                    .title('Population of Europe (contiguous cartogram)')
+                    .subtitle('Area: inhabitants. Colour: inhabitants per km², 2023')
+                    .geometries([{ id: 'regions', class: 'regions', statisticalRegions: true, features: shapes }])
+                    .projectionFunction(projection)
+                    .zoomExtent([1, 8])
+                    .classificationMethod('threshold')
+                    .thresholds([25, 50, 100, 200, 500, 1000])
+                    .colors('plum')
+                    .legend({ title: 'Inhabitants per km²', x: 5, y: 180, boxOpacity: 0.8, decimals: 0 })
+                map.statData().setData(density)
+                map.build()
+            })
+        </script>
+    </body>
+</html>

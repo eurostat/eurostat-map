@@ -10,6 +10,8 @@
     const paths = [
         'bar-chart/bar-chart.html',
         'bivariate/pop-unemploy-bivariate.html',
+        'cartogram/area/contiguous.html',
+        'cartogram/area/non-contiguous.html',
         'cartogram/dorling.html',
         'cartogram/grid/bivariate-choropleth.html',
         'cartogram/grid/choropleth.html',
