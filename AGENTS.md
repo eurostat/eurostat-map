@@ -40,6 +40,7 @@ This package is consumed by `image` (the sibling `image` repo, dependency
   say it is done, verify with `npm view eurostat-map version` and create the GitHub Release.
 - **No publish is coming unless the maintainer asks for a release to be prepared.** Until then, don't bump or tag, and
   don't defer work to "the next version": it all goes into the pending release.
+- **Never prepare a release without a security check**: run `cmd /c npm audit`, list the open Dependabot PRs (`gh pr list --author "app/dependabot"`) and heed the Dependabot warning `git push` prints; show the user the results and get a decision on each before bumping. 4.17.0 went out with 2 critical advisories and 3 open Dependabot PRs (npm audit, 2026-12-02). Details in `docs/release-flow.md`.
 - **Always confirm the semver level explicitly** (patch/minor/major) before bumping the version
   or publishing — don't infer it silently, even for a change that looks obviously non-breaking.
 - **Don't bump the version once per fix.** While iterating on a batch of not-yet-published

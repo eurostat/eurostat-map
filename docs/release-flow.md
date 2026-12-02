@@ -35,7 +35,11 @@ If you're iterating (building a feature, then fixing bugs the user spots in revi
 - confirm branch is `master`
 - inspect working tree and include intended changes
 - ensure target tag does not already exist (`git tag --list "X.Y.Z"`)
-- ensure no `v`-prefixed tag exists for the same version (`git tag --list "vX.Y.Z"` should be empty)
+- ensure no `v`-prefixed tag exists for the same version (`git tag --list "vX.Y.Z"` should be empty)
+- **security gate, never skip**: run `cmd /c npm audit` and `gh pr list --author "app/dependabot" --state open`, and read the
+  Dependabot warning `git push` prints. Show the user every finding and every open Dependabot PR (merge or consciously defer
+  each, with their sign-off) before bumping the version. No release is handed over for `npm publish` with an unreviewed audit
+  or open Dependabot PRs. Dependency changes follow "Toolchain and lockfile" below.
 
 2. Version bump
 
