@@ -27,16 +27,19 @@
                 .colors(colors)
                 // the legend shows both sets of swatches: here the same colours, as both years use one scale
                 .legend({ x: 10, y: 130, labelType: 'ranges', compareColors: colors })
+                .onBuild(() => swipe()) // swipeCompare needs a built map, once the data has arrived
                 .build()
 
             // the map shows 2023 right of the divider and 2013 left of it
-            map.swipeCompare({
-                fill: (id) => {
-                    const v = map.statData('earlier').getValue(id)
-                    return typeof v === 'number' ? colors[classOf(v)] : '#ccc'
-                },
-                labels: ['2013', '2023'],
-            })
+            function swipe() {
+                map.swipeCompare({
+                    fill: (id) => {
+                        const v = map.statData('earlier').getValue(id)
+                        return typeof v === 'number' ? colors[classOf(v)] : '#ccc'
+                    },
+                    labels: ['2013', '2023'],
+                })
+            }
         </script>
     </body>
 </html>

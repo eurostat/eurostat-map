@@ -136,6 +136,7 @@
                                 class: 'regions',
                                 statisticalRegions: true,
                                 features: geoJSON.features,
+                                coastalMargin: true, // a soft shadow round the land
                                 onEach: (elements) => {
                                     // Add any D3 custom styling or behavior here
                                 },
@@ -147,6 +148,8 @@
                             },
                         ])
                         .zoomExtent([1, 10])
+                        .drawCoastalMargin(true)
+                        .coastalMarginSettings({ standardDeviation: 5, opacity: 0.35 })
                         .classificationMethod('threshold')
                         .thresholds([3, 4, 5, 6, 7, 8, 9])
                         .colors('plum')

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Swipe between layers of symbols</title>
+    </head>
+
+    <body>
+        <svg id="map"></svg>
+        <script src="../../build/eurostatmap.js"></script>
+        <script>
+            const map = eurostatmap
+                .map()
+                .nutsLevel(2)
+                .scale('60M')
+                .title('Population, 2013 and 2023')
+                .subtitle('Drag the handle: symbols of 2013 on its left, of 2023 on its right')
+                .stat('p2013', { eurostatDatasetCode: 'demo_r_d2jan', filters: { age: 'TOTAL', sex: 'T', time: '2013' }, unitText: 'inhabitants' })
+                .stat('p2023', { eurostatDatasetCode: 'demo_r_d2jan', filters: { age: 'TOTAL', sex: 'T', time: '2023' }, unitText: 'inhabitants' })
+                .stat('density', { eurostatDatasetCode: 'demo_r_d3dens', filters: { time: 2023 }, unitText: 'inhabitants/km�' })
+                .layers([
+                    // the regions the divider swaps the colours of
+                    {
+                        id: 'base',
+                        type: 'choropleth',
+                        encoding: { fill: { stat: 'density' } },
+                        classificationMethod: 'threshold',
+                        thresholds: [50, 100, 250, 500],
+                        colors: ['#f7f7f7', '#e9e9e9', '#dcdcdc', '#cdcdcd', '#bdbdbd'],
+                    },
+                    {
+                        id: 'seats2013',
+                        type: 'proportionalSymbol',
+                        encoding: { size: { stat: 'p2013' } },
+                        psSettings: { maxSize: 22, fill: '#3b78b5', fillOpacity: 0.7 },
+                    },
+                    {
+                        id: 'seats2023',
+                        type: 'proportionalSymbol',
+                        encoding: { size: { stat: 'p2023' } },
+                        psSettings: { maxSize: 22, fill: '#d6532b', fillOpacity: 0.7 },
+                    },
+                ])
+                .onBuild(() => {
+                    swipe()
+                })
+                .build()
+
+            // each layer is drawn in a group of its own; the divider shows one on each side
+            function swipe() {
+                map.swipeCompare({
+                    fill: () => '#f4f4f4', // the other side: pale regions, so that the symbols stand out
+                    labels: ['2013', '2023'],
+                    leftLayers: ['#em-layer-seats2013-map'],
+                    rightLayers: ['#em-layer-seats2023-map'],
+                })
+            }
+        </script>
+    </body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Arrows coloured by category</title>
+    </head>
+
+    <body>
+        <svg id="map"></svg>
+        <script src="../../build/eurostatmap.js"></script>
+        <script>
+            // Arrows show the population change; a second statistic picks a category, which colours the arrows
+            // (categoryOnSymbols) instead of the regions, and has its own legend entry.
+            const map = eurostatmap
+                .map('proportionalSymbol')
+                .title('Population change, and where it is fastest')
+                .subtitle('Arrows: change 2023 (‰). Colour: countries in the euro area, set by hand')
+                .nutsLevel(0)
+                .scale('60M')
+                .stat({ eurostatDatasetCode: 'demo_gind', filters: { indic_de: 'GROWRT', time: 2023 }, unitText: '‰' })
+                .psSettings({ shape: 'arrow', maxSize: 40 })
+
+            map.statData('euro').setData({ DE: 'euro', FR: 'euro', ES: 'euro', IT: 'euro', NL: 'euro', IE: 'euro', PL: 'other', SE: 'other', DK: 'other' })
+
+            map.categoryStat('euro')
+                .categoryOnSymbols(true)
+                .categoryFillStyle({ euro: '#2166ac', other: '#b2182b' })
+                .categoryText({ euro: 'Euro area', other: 'Own currency' })
+                .legend({ x: 10, y: 130 })
+                .zoomExtent([1, 6])
+                .build()
+        </script>
+    </body>
+</html>
