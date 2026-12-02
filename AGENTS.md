@@ -371,6 +371,13 @@ Europa Component Library styles the Eurostat site uses for the rest
 (`https://cdn1.fpfis.tech.ec.europa.eu/ecl/v4.8.0/eu/styles/ecl-eu.css`). Add a control type to the panel rather than
 hand-rolling markup in an example. Not every older example has been converted yet.
 
+## New or changed examples need fresh preview thumbnails
+
+After adding or changing an example, regenerate its thumbnail before committing, and commit the PNGs with it: 
+`PREVIEW_ONLY="dir/name,dir/other" node examples/scripts/generate-previews.js` (paths without `.html`; needs network), then 
+look at the images. List the gaps with `paths.filter(p => !fs.existsSync(...previewPathFor(p)))` from `example-manifest.js`. 
+A thumbnail also shows mistakes in the example (a swingometer dial stretched by outliers); fix those first.
+
 ## Example gallery categories
 
 - Gallery examples can belong to multiple map-type filters. Keep `typesForPath()` in
