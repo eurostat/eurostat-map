@@ -3,23 +3,24 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Arrows coloured by category</title>
+        <title>Symbols coloured by a category</title>
     </head>
 
     <body>
         <svg id="map"></svg>
         <script src="../../build/eurostatmap.js"></script>
         <script>
-            // Arrows show the population; a second statistic picks a category, which colours the arrows
-            // (categoryOnSymbols) instead of the regions, and has its own legend entry.
+            // One fact per visual variable (Bertin): the area of each circle shows a quantity (inhabitants); its hue shows
+            // a category (the euro area or not), which a second statistic picks (categoryStat) and which colours the
+            // symbols rather than the regions (categoryOnSymbols). Grey: countries outside the EU, which have no category.
             const map = eurostatmap
                 .map('proportionalSymbol')
                 .title('Population, and the euro area')
-                .subtitle('Arrow length: inhabitants, 2023. Colour: countries in the euro area, set by hand')
+                .subtitle('Circle area: inhabitants, 2023. Colour: euro area or not (grey: outside the EU)')
                 .nutsLevel(0)
                 .scale('60M')
                 .stat({ eurostatDatasetCode: 'demo_gind', filters: { indic_de: 'JAN', time: 2023 }, unitText: 'inhabitants' })
-                .psSettings({ shape: 'arrow', maxSize: 50, sizeScale: 'sqrt' })
+                .psSettings({ shape: 'circle', sizeScale: 'sqrt', maxSize: 42, fill: '#b8b8b8', stroke: '#ffffff', strokeWidth: 0.5, fillOpacity: 0.9 }) // sqrt: the area follows the value
 
             const euro = ['AT', 'BE', 'HR', 'CY', 'EE', 'FI', 'FR', 'DE', 'EL', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES']
             const other = ['BG', 'CZ', 'DK', 'HU', 'PL', 'RO', 'SE']
@@ -27,8 +28,8 @@
 
             map.categoryStat('euro')
                 .categoryOnSymbols(true)
-                .categoryFillStyle({ euro: '#2166ac', other: '#b2182b' })
-                .categoryText({ euro: 'Euro area', other: 'Own currency' })
+                .categoryFillStyle({ euro: '#2166ac', other: '#d6604d' })
+                .categoryText({ euro: 'Euro area', other: 'EU, own currency' })
                 .legend({ position: 'top right', sizeLegend: { signKey: false, title: 'Inhabitants' } })
                 .zoomExtent([1, 6])
                 .build()
