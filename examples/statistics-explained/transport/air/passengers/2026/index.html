@@ -167,7 +167,18 @@
                                 return colorFunction(parseChangeToPct(d.target.change))
                             },
                         })
-                        .flowSettings({ opacity: 0.9, arrows: false, outlines: true, outlineWidth: 2, outlineColor: 'white', colorGradient: false, widthGradient: false, topLocations: 0, stack: false, nodes: false })
+                        .flowSettings({
+                            opacity: 0.9,
+                            arrows: false,
+                            outlines: true,
+                            outlineWidth: 2,
+                            outlineColor: 'white',
+                            colorGradient: false,
+                            widthGradient: false,
+                            topLocations: 0,
+                            stack: false,
+                            nodes: false,
+                        })
 
                         // legend
                         .legend({
@@ -202,7 +213,7 @@
                         })
 
                         .footnote(
-                            "Note: passengers carried includes both arrivals and departures. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <tspan style='font-style: italic;'>Source</tspan>: Eurostat (avia_paexcc)"
+                            "Note: passengers carried includes both arrivals and departures. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <tspan style='font-style: italic;'>Source</tspan>: Eurostat (avia_paocc)"
                         )
                         .footnoteWrap(150)
 
@@ -221,8 +232,7 @@
 
                             // some values sit centred on their flow end, not beside it over a neighbouring flow:
                             // above a flow that points up, or underneath a flow that points down
-                            const shift = (d) =>
-                                d.name === 'Europe except EU' ? -18 : d.name === 'North Africa' ? 16 : null
+                            const shift = (d) => (d.name === 'Europe except EU' ? -18 : d.name === 'North Africa' ? 16 : null)
                             const centred = (d) => shift(d) !== null
                             d3.selectAll('#air-passengers-map .em-flow-label g')
                                 .filter(centred)

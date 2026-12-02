@@ -185,7 +185,19 @@
                                 return colorFunction(parseChangeToPct(d.target.change))
                             },
                         })
-                        .flowSettings({ opacity: 0.9, arrows: true, arrowScale: 0.7, outlines: true, outlineWidth: 2, outlineColor: 'white', colorGradient: false, widthGradient: false, topLocations: 0, stack: false, nodes: false })
+                        .flowSettings({
+                            opacity: 0.9,
+                            arrows: true,
+                            arrowScale: 0.7,
+                            outlines: true,
+                            outlineWidth: 2,
+                            outlineColor: 'white',
+                            colorGradient: false,
+                            widthGradient: false,
+                            topLocations: 0,
+                            stack: false,
+                            nodes: false,
+                        })
 
                         // legend
                         .legend({
@@ -219,7 +231,7 @@
                         })
 
                         .footnote(
-                            "Note: Passengers carried includes both arrivals and departures. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <tspan style='font-style: italic;'>Source</tspan>: Eurostat (avia_paexcc)"
+                            "Note: Passengers carried includes both arrivals and departures. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <tspan style='font-style: italic;'>Source</tspan>: Eurostat (avia_paocc)"
                         )
                         .footnoteWrap(150)
 
