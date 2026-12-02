@@ -25,6 +25,7 @@ export const legend = function (map, config) {
         orientation: 'horizontal', // 'vertical' or 'horizontal'
         segments: 3,
         width: 150,
+        lineLength: 40, // length of each sample line of a vertical legend
         maxMin: false,
     }
 

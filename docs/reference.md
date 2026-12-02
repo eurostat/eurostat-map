@@ -2247,6 +2247,7 @@ In addition to [the default legend parameters](#map-legend), flow maps can show 
 | **orientation**    | 'horizontal' or 'vertical' | _'horizontal'_ | Orientation of the legend.                                 |
 | **segments**       | Number                     | _3_            | Number of segments to display.                             |
 | **width**          | Number                     | _150_          | Width of the legend in pixels.                             |
+| **lineLength**     | Number                     | _40_           | Length in pixels of each sample line of a vertical legend. |
 | **maxMin**         | Boolean                    | _false_        | Show max/min labels.                                       |
 
 **nodeSizeLegend**

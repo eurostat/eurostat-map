@@ -159,6 +159,7 @@ export function drawVerticalFlowWidthLegend(out, baseX, baseY) {
     const labelHeight = getFontSizeFromClass('em-legend-label') || 12
     const padding = 7 // spacing between the lines
     const x = 0
+    const lineLength = cfg.lineLength ?? 40 // long enough to read as a flow
 
     const scale = map.strokeWidthScale
     let currentY = top
@@ -177,7 +178,7 @@ export function drawVerticalFlowWidthLegend(out, baseX, baseY) {
         out._flowWidthContainer
             .append('line')
             .attr('x1', x)
-            .attr('x2', x + 40)
+            .attr('x2', x + lineLength)
             .attr('y1', currentY)
             .attr('y2', currentY)
             .attr('stroke', cfg.color ? cfg.color : '#6b6b6b')
@@ -185,7 +186,7 @@ export function drawVerticalFlowWidthLegend(out, baseX, baseY) {
 
         out._flowWidthContainer
             .append('text')
-            .attr('x', x + 50)
+            .attr('x', x + lineLength + 10)
             .attr('y', currentY)
             .attr('dy', '0.35em')
             .attr('class', 'em-legend-label')

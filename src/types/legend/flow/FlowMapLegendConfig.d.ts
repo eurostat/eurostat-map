@@ -34,6 +34,9 @@ export interface FlowWidthLegendConfig {
     /** Width of the legend in pixels. @default 150 */
     width?: number
 
+    /** Length in pixels of each sample line of a vertical legend; a longer line reads as a flow. @default 40 */
+    lineLength?: number
+
     /** Whether to show max/min labels. @default false */
     maxMin?: boolean
 }
