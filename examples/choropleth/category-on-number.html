@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>A category on top of a number</title>
+    </head>
+
+    <body>
+        <svg id="map"></svg>
+        <script src="../../build/eurostatmap.js"></script>
+
+        <script>
+            // Each country keeps its colour class (population density) and the ones named below also get a category
+            // from another statistic, with its own legend entry. Hover a category in the legend to isolate it.
+            const map = eurostatmap
+                .map('choropleth')
+                .title('Population density, and the countries with the euro')
+                .subtitle('Data: Eurostat, 2023. Categories set by hand')
+                .nutsLevel(0)
+                .stat({ eurostatDatasetCode: 'demo_r_d3dens', filters: { time: 2023 }, unitText: 'inhabitants/km²' })
+                .classificationMethod('threshold')
+                .thresholds([25, 50, 100, 200, 500])
+                .colors(['#fff7bc', '#fee391', '#fec44f', '#fe9929', '#d95f0e', '#993404'])
+
+            map.statData('euro').setData({ DE: 'euro', FR: 'euro', ES: 'euro', IT: 'euro', NL: 'euro', IE: 'euro', PL: 'other', SE: 'other', DK: 'other' })
+
+            map.categoryStat('euro')
+                .categoryFillStyle({ euro: '#6fa8dc', other: '#c27ba0' })
+                .categoryText({ euro: 'Euro area', other: 'Own currency' })
+                .legend({ x: 10, y: 130 })
+                .build()
+        </script>
+    </body>
+</html>

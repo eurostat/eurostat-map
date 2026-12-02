@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Swipe to compare two years</title>
+    </head>
+
+    <body>
+        <svg id="map"></svg>
+        <script src="../../build/eurostatmap.js"></script>
+
+        <script>
+            const thresholds = [25, 50, 100, 200, 500]
+            const colors = ['#fff7bc', '#fee391', '#fec44f', '#fe9929', '#d95f0e', '#993404']
+            const classOf = (v) => thresholds.filter((t) => v >= t).length
+
+            const map = eurostatmap
+                .map('choropleth')
+                .title('Population density, 2013 and 2023')
+                .subtitle('Drag the handle, or use the arrow keys')
+                .nutsLevel(2)
+                .stat({ eurostatDatasetCode: 'demo_r_d3dens', filters: { time: 2023 }, unitText: 'inhabitants/km²' })
+                .stat('earlier', { eurostatDatasetCode: 'demo_r_d3dens', filters: { time: 2013 }, unitText: 'inhabitants/km²' })
+                .classificationMethod('threshold')
+                .thresholds(thresholds)
+                .colors(colors)
+                // the legend shows both sets of swatches: here the same colours, as both years use one scale
+                .legend({ x: 10, y: 130, labelType: 'ranges', compareColors: colors })
+                .build()
+
+            // the map shows 2023 right of the divider and 2013 left of it
+            map.swipeCompare({
+                fill: (id) => {
+                    const v = map.statData('earlier').getValue(id)
+                    return typeof v === 'number' ? colors[classOf(v)] : '#ccc'
+                },
+                labels: ['2013', '2023'],
+            })
+        </script>
+    </body>
+</html>

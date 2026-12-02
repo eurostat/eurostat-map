@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Swingometer arrows</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 8px;
+            }
+            @media (max-width: 900px) {
+                body {
+                    padding: 0;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <svg id="map"></svg>
+        <script src="../../build/eurostatmap.js"></script>
+
+        <script>
+            // Length: population. Direction: population change (a swing, to the right above zero, to the left below).
+            // Width: population density. Heads: wider and longer than the defaults.
+            eurostatmap
+                .map('proportionalSymbol')
+                .title('Population, and its change')
+                .subtitle('Arrows turn with the population change, 2023')
+                .nutsLevel(2)
+                .scale('60M')
+                .stat('size', {
+                    eurostatDatasetCode: 'demo_r_pjangrp3',
+                    filters: { age: 'TOTAL', sex: 'T', unit: 'NR', time: '2023' },
+                    unitText: 'inhabitants',
+                })
+                .encoding('size', { stat: 'size' })
+                .stat('swing', {
+                    eurostatDatasetCode: 'demo_r_gind3',
+                    filters: { indic_de: 'GROWRT', time: 2023 },
+                    unitText: '‰',
+                })
+                .stat('width', {
+                    eurostatDatasetCode: 'demo_r_d3dens',
+                    filters: { time: 2023 },
+                    unitText: 'inhabitants/km²',
+                })
+                .psSettings({ shape: 'arrow', sizeScale: 'sqrt', maxSize: 40 })
+                .psArrowSettings({
+                    angleStat: 'swing', // turns each arrow from straight down
+                    sweep: 90, // a half circle: the dial has its two ends and its pin on one line
+                    widthStat: 'width',
+                    maxWidth: 12,
+                    headRatio: 2.2, // head width, in shaft widths
+                    headElongation: 1, // head length, in head widths
+                })
+                .legend({
+                    x: 10,
+                    y: 130,
+                    sizeLegend: {
+                        title: 'Population',
+                        followZoom: true, // the key follows the zoom
+                        shaftWidth: 3,
+                        widthTitle: 'Density',
+                        angleTitle: 'Change (‰)',
+                        dialFill: '#6f6f6f', // one colour: the colours of the arrows are not the direction here
+                        angleSideLabels: [['Decrease'], ['Increase']],
+                    },
+                })
+                .zoomExtent([1, 8])
+                .build()
+        </script>
+    </body>
+</html>

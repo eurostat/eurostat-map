@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Spikes, sized by square roots</title>
+    </head>
+
+    <body>
+        <svg id="map"></svg>
+        <script src="../../build/eurostatmap.js"></script>
+
+        <script>
+            // sizeScale 'sqrt': spike lengths follow the square root of the value, for amounts which differ a lot.
+            // The colour legend shows only its upper bound, with the region it belongs to.
+            eurostatmap
+                .map('proportionalSymbol')
+                .title('Population density and population')
+                .subtitle('Spike length: inhabitants. Colour: density, 2023')
+                .nutsLevel(2)
+                .scale('60M')
+                .stat('size', {
+                    eurostatDatasetCode: 'demo_r_pjangrp3',
+                    filters: { age: 'TOTAL', sex: 'T', unit: 'NR', time: '2023' },
+                    unitText: 'inhabitants',
+                })
+                .encoding('size', { stat: 'size' })
+                .stat('color', { eurostatDatasetCode: 'demo_r_d3dens', filters: { time: 2023 }, unitText: 'inhabitants/km²' })
+                .encoding('color', { stat: 'color' })
+                .psSettings({
+                    shape: 'spike',
+                    sizeScale: 'sqrt',
+                    maxSize: 60,
+                    classificationMethod: 'threshold',
+                    thresholds: [50, 100, 250, 1000],
+                    colors: ['#fee5d9', '#fcae91', '#fb6a4a', '#de2d26', '#a50f15'],
+                })
+                .legend({
+                    x: 10,
+                    y: 130,
+                    sizeLegend: { title: 'Inhabitants', followZoom: true },
+                    colorLegend: {
+                        title: 'Density',
+                        labelType: 'thresholds',
+                        maxMin: 'max', // only the highest value, at the top
+                        maxMinRegionLabels: true, // with its region
+                        maxMinLabels: ['', ' /km²'],
+                    },
+                })
+                .zoomExtent([1, 8])
+                .build()
+        </script>
+    </body>
+</html>
