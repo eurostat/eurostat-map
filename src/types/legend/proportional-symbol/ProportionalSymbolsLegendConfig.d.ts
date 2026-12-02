@@ -121,6 +121,14 @@ export interface ProportionalSymbolColorLegendConfig {
 
     /** Type of labels to show. @default 'thresholds' */
     labelType?: 'thresholds' | 'ranges'
+    /** With `labelType: 'thresholds'`: show the highest and lowest values with a tick; `'max'` or `'min'` shows only that bound. */
+    maxMin?: boolean | 'max' | 'min'
+    /** Text beside the bounds, `[lower, upper]`, such as a unit. */
+    maxMinLabels?: [string, string]
+    /** Add the name of the region each bound belongs to. */
+    maxMinRegionLabels?: boolean
+    /** Length in pixels of the ticks of the bounds. */
+    maxMinTickLength?: number
 
     /** User-defined labels for each class. */
     labels?: string[] | null

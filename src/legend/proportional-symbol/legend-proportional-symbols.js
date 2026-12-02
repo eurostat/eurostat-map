@@ -76,6 +76,11 @@ export const legend = function (map, config) {
         sepLineStroke: 'black', //the separation line color
         sepLineStrokeWidth: 1, //the separation line width
         tickLength: 4, // threshold ticks length in px
+        // the bounds of the data, with ticks (thresholds labels): true, 'max' or 'min'
+        maxMin: undefined,
+        maxMinLabels: undefined, // [lower, upper] text beside the bounds, such as units
+        maxMinRegionLabels: undefined, // add the name of the region of each bound
+        maxMinTickLength: undefined,
         //diverging line for diverging color legends
         pointOfDivergenceLabel: undefined,
         pointOfDivergence: undefined,

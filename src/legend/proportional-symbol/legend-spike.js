@@ -55,7 +55,7 @@ export function buildSpikeLegend(out) {
                             ? keySettings(arrowSettings, out.sizeLegend.shaftWidth)
                             : zoomed(arrowSettings, k)
                   )
-            : (length, width = map.psSpikeWidth_ * k) => `M${-width / 2},0L0,${-length}L${width / 2},0`
+            : (length) => `M${(-map.psSpikeWidth_ * k) / 2},0L0,${-length}L${(map.psSpikeWidth_ * k) / 2},0` // (not given the value as a width)
 
     const sizeDomain = map.classifierSize_.domain()
     const maxStat = sizeDomain[1]
