@@ -16,6 +16,28 @@ map.psArrowSettings({ angleStat: 'swing', sweep: 70 })
 map.legend({ sizeLegend: { angleTitle: 'Swing (points)' } })
 ```
 
+- **A dial for any meaning of the arrows**: the dial of a swingometer can be one colour (`sizeLegend.dialFill`), where the colours of the arrows mean something other than the direction, can say which way the arrows swing above its two ends (`sizeLegend.angleSideLabels`, an array of lines for each end) and below them (`angleEndLabels`), and hangs its needle from a pin. A `sweep` of 90 makes it a half circle with its two ends and its pin on one line.
+
+Example
+
+```javascript
+map.psArrowSettings({ angleStat: 'swing', sweep: 90 })
+map.legend({
+    sizeLegend: {
+        dialFill: '#6f6f6f',
+        angleSideLabels: [['Swing', 'to the left'], ['Swing', 'to the right']],
+    },
+})
+```
+
+- **Arrow heads of your own proportions**: with `widthStat`, `psArrowSettings({ headRatio, headElongation })` set how many times as wide as its shaft the head is (1.6) and how many times as long as it is wide (0.8), for thin arrows with large heads.
+
+Example
+
+```javascript
+map.psArrowSettings({ widthStat: 'width', headRatio: 2.4, headElongation: 1.2 })
+```
+
 - **One legend for two maps compared**: `legend({ compareColors })` adds a second set of swatches, such as the colours shown by `swipeCompare`.
 
 Example
@@ -105,6 +127,14 @@ map.colors('plum-cobalt').pointOfDivergence(0)
 ```
 
 ### Fixes
+
+- **The key of arrows leaves no empty space above its arrows**: it reserved the room of the longest arrow of the map even where the key shows shorter ones, so a gap separated its title from them.
+
+Example
+
+```javascript
+map.legend({ sizeLegend: { title: 'Valid votes', values: [1000000, 400000] } })
+```
 
 - **A region hovered left of a swipe divider is highlighted**: the highlight was hidden under the other colours.
 
