@@ -10,24 +10,26 @@
         <svg id="map"></svg>
         <script src="../../build/eurostatmap.js"></script>
         <script>
-            // Arrows show the population change; a second statistic picks a category, which colours the arrows
+            // Arrows show the population; a second statistic picks a category, which colours the arrows
             // (categoryOnSymbols) instead of the regions, and has its own legend entry.
             const map = eurostatmap
                 .map('proportionalSymbol')
-                .title('Population change, and where it is fastest')
-                .subtitle('Arrows: change 2023 (‰). Colour: countries in the euro area, set by hand')
+                .title('Population, and the euro area')
+                .subtitle('Arrow length: inhabitants, 2023. Colour: countries in the euro area, set by hand')
                 .nutsLevel(0)
                 .scale('60M')
-                .stat({ eurostatDatasetCode: 'demo_gind', filters: { indic_de: 'GROWRT', time: 2023 }, unitText: '‰' })
-                .psSettings({ shape: 'arrow', maxSize: 40 })
+                .stat({ eurostatDatasetCode: 'demo_gind', filters: { indic_de: 'JAN', time: 2023 }, unitText: 'inhabitants' })
+                .psSettings({ shape: 'arrow', maxSize: 50, sizeScale: 'sqrt' })
 
-            map.statData('euro').setData({ DE: 'euro', FR: 'euro', ES: 'euro', IT: 'euro', NL: 'euro', IE: 'euro', PL: 'other', SE: 'other', DK: 'other' })
+            const euro = ['AT', 'BE', 'HR', 'CY', 'EE', 'FI', 'FR', 'DE', 'EL', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES']
+            const other = ['BG', 'CZ', 'DK', 'HU', 'PL', 'RO', 'SE']
+            map.statData('euro').setData({ ...Object.fromEntries(euro.map((id) => [id, 'euro'])), ...Object.fromEntries(other.map((id) => [id, 'other'])) })
 
             map.categoryStat('euro')
                 .categoryOnSymbols(true)
                 .categoryFillStyle({ euro: '#2166ac', other: '#b2182b' })
                 .categoryText({ euro: 'Euro area', other: 'Own currency' })
-                .legend({ x: 10, y: 130 })
+                .legend({ position: 'top right', sizeLegend: { signKey: false, title: 'Inhabitants' } })
                 .zoomExtent([1, 6])
                 .build()
         </script>

@@ -378,6 +378,14 @@ After adding or changing an example, regenerate its thumbnail before committing,
 look at the images. List the gaps with `paths.filter(p => !fs.existsSync(...previewPathFor(p)))` from `example-manifest.js`. 
 A thumbnail also shows mistakes in the example (a swingometer dial stretched by outliers); fix those first.
 
+## Examples: legends stay off the map, and each channel means one thing
+
+- In an example's initial view the legend must not cover the map: `legend({ position: 'top right' })` (or another corner with nothing in it), 
+and keep its text short (a long `maxMinRegionLabels` name widens the box over the map). Look at the screenshot before committing.
+- Do not encode one fact in two channels. Election-style maps (swingometer): length = size (votes), direction = the swing since the 
+previous date, colour = the state (who won), set with `categoryStat` + `categoryOnSymbols`; `signKey: false` and `dialFill` stop the 
+sign colours from claiming a second meaning. Label the dial with what it is compared with (`angleSideLabels: [['Decrease','since 2013'], ...]`).
+
 ## Example gallery categories
 
 - Gallery examples can belong to multiple map-type filters. Keep `typesForPath()` in

@@ -22,55 +22,76 @@
         <script src="../../build/eurostatmap.js"></script>
 
         <script>
-            // Length: population. Direction: population change (a swing, to the right above zero, to the left below).
-            // Width: population density. Heads: wider and longer than the defaults.
-            eurostatmap
-                .map('proportionalSymbol')
-                .title('Population, and its change')
-                .subtitle('Arrows turn with the population change, 2023')
-                .nutsLevel(2)
-                .scale('60M')
-                .stat('size', {
-                    eurostatDatasetCode: 'demo_r_pjangrp3',
-                    filters: { age: 'TOTAL', sex: 'T', unit: 'NR', time: '2023' },
-                    unitText: 'inhabitants',
+            // Mimics an election map. Each arrow shows three things:
+            //  - its length: the number of inhabitants (as the votes cast);
+            //  - its direction: the swing, here the population change since 2013 (as the swing since the last election);
+            //  - its colour: the state, here what drives the population of the region today, natural change or migration
+            //    (as the party which won).
+            const API = 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/'
+
+            // the values of a Eurostat dataset by region (JSON-stat lists them by the position of the region)
+            const load = (query) =>
+                fetch(API + query + '&format=JSON&lang=en')
+                    .then((r) => r.json())
+                    .then((js) => {
+                        const out = {}
+                        Object.entries(js.dimension.geo.category.index).forEach(([id, i]) => {
+                            if (js.value[i] !== undefined) out[id] = js.value[i]
+                        })
+                        return out
+                    })
+
+            const nuts2 = (data) => Object.fromEntries(Object.entries(data).filter(([id]) => id.length === 4))
+
+            Promise.all([
+                load('demo_r_d2jan?age=TOTAL&sex=T&time=2013'),
+                load('demo_r_d2jan?age=TOTAL&sex=T&time=2023'),
+                load('demo_r_gind3?indic_de=NATGROWRT&time=2023'),
+                load('demo_r_gind3?indic_de=CNMIGRATRT&time=2023'),
+            ]).then(([before, now, natural, migration]) => {
+                const size = nuts2(now)
+                const swing = {} // population change since 2013, in %
+                const state = {} // what drives the population today
+                Object.keys(size).forEach((id) => {
+                    if (before[id] > 0) swing[id] = (100 * (now[id] - before[id])) / before[id]
+                    if (natural[id] !== undefined && migration[id] !== undefined) state[id] = migration[id] > natural[id] ? 'migration' : 'natural'
                 })
-                .encoding('size', { stat: 'size' })
-                .stat('swing', {
-                    eurostatDatasetCode: 'demo_r_gind3',
-                    filters: { indic_de: 'GROWRT', time: 2023 },
-                    unitText: '‰',
-                })
-                .stat('width', {
-                    eurostatDatasetCode: 'demo_r_d3dens',
-                    filters: { time: 2023 },
-                    unitText: 'inhabitants/km²',
-                })
-                .psSettings({ shape: 'arrow', sizeScale: 'sqrt', maxSize: 40 })
-                .psArrowSettings({
-                    angleStat: 'swing', // turns each arrow from straight down
-                    sweep: 90, // a half circle: the dial has its two ends and its pin on one line
-                    angleMax: 10, // ±10 ‰ turns an arrow all the way: outliers do not flatten the rest
-                    widthStat: 'width',
-                    maxWidth: 12,
-                    headRatio: 2.2, // head width, in shaft widths
-                    headElongation: 1, // head length, in head widths
-                })
-                .legend({
-                    x: 10,
-                    y: 130,
-                    sizeLegend: {
-                        title: 'Population',
-                        followZoom: true, // the key follows the zoom
-                        shaftWidth: 3,
-                        widthTitle: 'Density',
-                        angleTitle: 'Change (‰)',
-                        dialFill: '#6f6f6f', // one colour: the colours of the arrows are not the direction here
-                        angleSideLabels: [['Decrease'], ['Increase']],
-                    },
-                })
-                .zoomExtent([1, 8])
-                .build()
+
+                const map = eurostatmap
+                    .map('proportionalSymbol')
+                    .title('Population, its change and its driver')
+                    .subtitle('Arrow length: inhabitants in 2023. Direction: change since 2013. Colour: what drives the population')
+                    .nutsLevel(2)
+                    .scale('60M')
+                    .psSettings({ shape: 'arrow', sizeScale: 'sqrt', maxSize: 40 })
+                    .psArrowSettings({
+                        angleStat: 'swing', // turns each arrow from straight down
+                        sweep: 90, // a half circle: the dial has its two ends and its pin on one line
+                        angleMax: 15, // +-15 % turns an arrow all the way: outliers do not flatten the rest
+                        headRatio: 2.2, // head width, in shaft widths
+                        headElongation: 1, // head length, in head widths
+                    })
+                    .categoryStat('state')
+                    .categoryOnSymbols(true)
+                    .categoryFillStyle({ migration: '#2166ac', natural: '#e08214' })
+                    .categoryText({ migration: 'Migration', natural: 'Natural change' })
+                    .legend({
+                        position: 'top right',
+                        sizeLegend: {
+                            title: 'Inhabitants, 2023',
+                            followZoom: true,
+                            signKey: false, // no 'Positive' and 'Negative': the colours are the state
+                            angleTitle: 'Change since 2013 (%)',
+                            dialFill: '#6f6f6f', // one colour: the colours of the arrows are the state, not the direction
+                            angleSideLabels: [['Decrease', 'since 2013'], ['Increase', 'since 2013']],
+                        },
+                    })
+                    .zoomExtent([1, 8])
+                map.statData('size').setData(size)
+                map.statData('swing').setData(swing)
+                map.statData('state').setData(state)
+                map.build()
+            })
         </script>
     </body>
 </html>

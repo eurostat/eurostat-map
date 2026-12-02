@@ -35,15 +35,13 @@
                     thresholds: [50, 100, 250, 1000],
                     colors: ['#fee5d9', '#fcae91', '#fb6a4a', '#de2d26', '#a50f15'],
                 })
-                .legend({
-                    x: 10,
-                    y: 130,
+                    .legend({
+                    position: 'top right',
                     sizeLegend: { title: 'Inhabitants', followZoom: true, shapeFill: '#9a9a9a' }, // grey: the colours are the density
                     colorLegend: {
                         title: 'Density',
                         labelType: 'thresholds',
                         maxMin: 'max', // only the highest value, at the top
-                        maxMinRegionLabels: true, // with its region
                         maxMinLabels: ['', ' /km²'],
                     },
                 })

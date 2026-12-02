@@ -26,7 +26,7 @@
                 .thresholds(thresholds)
                 .colors(colors)
                 // the legend shows both sets of swatches: here the same colours, as both years use one scale
-                .legend({ x: 10, y: 130, labelType: 'ranges', compareColors: colors })
+                .legend({ position: 'top right', labelType: 'ranges', compareColors: colors })
                 .onBuild(() => swipe()) // swipeCompare needs a built map, once the data has arrived
                 .build()
 
