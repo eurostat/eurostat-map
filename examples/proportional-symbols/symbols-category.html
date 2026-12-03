@@ -11,26 +11,27 @@
         <script src="../../build/eurostatmap.js"></script>
         <script>
             // One fact per visual variable (Bertin): the area of each circle shows a quantity (inhabitants); its hue shows
-            // a category (the euro area or not), which a second statistic picks (categoryStat) and which colours the
-            // symbols rather than the regions (categoryOnSymbols). Grey: countries outside the EU, which have no category.
+            // a category (the euro area or not), which a second dataset gives (a colour encoding with categories) and which
+            // colours the symbols. Grey: countries outside the EU, which have no category.
+            const euro = ['AT', 'BE', 'HR', 'CY', 'EE', 'FI', 'FR', 'DE', 'EL', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES']
+            const other = ['BG', 'CZ', 'DK', 'HU', 'PL', 'RO', 'SE']
+
             const map = eurostatmap
                 .map('proportionalSymbol')
                 .title('Population, and the euro area')
                 .subtitle('Circle area: inhabitants, 2023. Colour: euro area or not (grey: outside the EU)')
                 .nutsLevel(0)
                 .scale('60M')
+                // the datasets...
                 .stat('population', { eurostatDatasetCode: 'demo_gind', filters: { indic_de: 'JAN', time: 2023 }, unitText: 'inhabitants' })
+                .stat('currency', { customData: { ...Object.fromEntries(euro.map((id) => [id, 'euro'])), ...Object.fromEntries(other.map((id) => [id, 'other'])) } })
+                // ...linked to visual variables: size shows the quantity, colour the category
                 .encoding('size', { stat: 'population' })
+                .encoding('color', {
+                    stat: 'currency',
+                    categories: { euro: { fill: '#2166ac', label: 'Euro area' }, other: { fill: '#d6604d', label: 'EU, own currency' } },
+                })
                 .psSettings({ shape: 'circle', sizeScale: 'sqrt', maxSize: 42, fill: '#b8b8b8', stroke: '#ffffff', strokeWidth: 0.5, fillOpacity: 0.9 }) // sqrt: the area follows the value
-
-            const euro = ['AT', 'BE', 'HR', 'CY', 'EE', 'FI', 'FR', 'DE', 'EL', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES']
-            const other = ['BG', 'CZ', 'DK', 'HU', 'PL', 'RO', 'SE']
-            map.statData('euro').setData({ ...Object.fromEntries(euro.map((id) => [id, 'euro'])), ...Object.fromEntries(other.map((id) => [id, 'other'])) })
-
-            map.categoryStat('euro')
-                .categoryOnSymbols(true)
-                .categoryFillStyle({ euro: '#2166ac', other: '#d6604d' })
-                .categoryText({ euro: 'Euro area', other: 'EU, own currency' })
                 .legend({ position: 'top right', sizeLegend: { signKey: false, title: 'Inhabitants' } })
                 .zoomExtent([1, 6])
                 .build()

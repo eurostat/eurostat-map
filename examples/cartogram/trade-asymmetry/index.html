@@ -99,7 +99,7 @@
             `)
 
                 // Retrieve region's data value and unit
-                const statData = map.statData()
+                const statData = map.statData('asymmetry')
                 const sv = statData.get(regionId)
                 const unit = statData.unitText() || ''
 
@@ -164,7 +164,7 @@
                     selectedCountry = feature.properties.id
                 })
 
-            map.statData().setData(stats)
+            map.stat('asymmetry', { customData: stats }).encoding('fill', { stat: 'asymmetry' })
 
             map.onBuild(() => {
                 setTimeout(() => {
@@ -226,7 +226,7 @@
             }
 
             function updateMap() {
-                map.statData().setData(getStats())
+                map.statData('asymmetry').setData(getStats())
                 map.updateStatValues()
                 map.updateClassification()
                 map.updateStyle()

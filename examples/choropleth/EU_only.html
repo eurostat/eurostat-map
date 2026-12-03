@@ -23,7 +23,7 @@
         <script>
             const map = eurostatmap.map('choropleth').nutsLevel(0).title('EU only example').zoomExtent([1, 1000])
 
-            map.statData().setData({
+            map.stat('value', { customData: {
                 ES: 1,
                 FR: 2,
                 DE: 0.5,
@@ -53,7 +53,7 @@
                 NL: 1,
                 BE: 3,
                 MD: 3,
-            })
+            } }).encoding('fill', { stat: 'value' })
 
             map.build()
         </script>

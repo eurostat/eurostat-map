@@ -293,7 +293,7 @@
                 })
                 .zoomButtons(true)
 
-            map.statData().setData(data)
+            map.stat('value', { customData: data }).encoding('fill', { stat: 'value' })
             map.build()
         </script>
     </body>

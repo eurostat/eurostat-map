@@ -205,7 +205,7 @@
                     })
 
                     // Set statistical data for the map
-                    map.statData().setData(statisticalData)
+                    map.stat('value', { customData: statisticalData }).encoding('fill', { stat: 'value' })
 
                     // Build the map
                     map.build()

@@ -18,16 +18,16 @@
                 .title('Population density, and the countries with the euro')
                 .subtitle('Data: Eurostat, 2023. Categories set by hand')
                 .nutsLevel(0)
-                .stat({ eurostatDatasetCode: 'demo_r_d3dens', filters: { time: 2023 }, unitText: 'inhabitants/km²' })
+                .stat('density', { eurostatDatasetCode: 'demo_r_d3dens', filters: { time: 2023 }, unitText: 'inhabitants/km²' })
+                .stat('currency', { customData: { DE: 'euro', FR: 'euro', ES: 'euro', IT: 'euro', NL: 'euro', IE: 'euro', PL: 'other', SE: 'other', DK: 'other' } })
+                .encoding('fill', { stat: 'density' })
+                .encoding('color', {
+                    stat: 'currency',
+                    categories: { euro: { fill: '#6fa8dc', label: 'Euro area' }, other: { fill: '#c27ba0', label: 'Own currency' } },
+                })
                 .classificationMethod('threshold')
                 .thresholds([25, 50, 100, 200, 500])
                 .colors(['#fff7bc', '#fee391', '#fec44f', '#fe9929', '#d95f0e', '#993404'])
-
-            map.statData('euro').setData({ DE: 'euro', FR: 'euro', ES: 'euro', IT: 'euro', NL: 'euro', IE: 'euro', PL: 'other', SE: 'other', DK: 'other' })
-
-            map.categoryStat('euro')
-                .categoryFillStyle({ euro: '#6fa8dc', other: '#c27ba0' })
-                .categoryText({ euro: 'Euro area', other: 'Own currency' })
                 .legend({ position: 'top right' })
                 .build()
         </script>

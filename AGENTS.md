@@ -131,6 +131,23 @@ dropdown, image-repo issue #176) should leave `nutsLevel('mixed')` alone and onl
 `geoLevel` stat filter on refetch - `styleMixedNUTS`/`styleMixedNUTSRegions` already show exactly
 the regions that end up with a classified/sized value from whatever data was just fetched.
 
+## Examples use the stat + encoding model, not the legacy map-type API
+
+Every example (and every new one) defines **named stat datasets, then links each to a visual variable**:
+`.stat('population', { eurostatDatasetCode | csvURL | customData })` then `.encoding('size', { stat: 'population' })`,
+`.encoding('fill', ...)` for choropleth regions, `.encoding('color', ...)` for symbol colour, and so on. Ask for each
+dataset which visual variable it is: a quantity is `size`, a category is `color`.
+
+- A category colours through `.encoding('color', { stat, categories: { code: { fill, label } } })`, not `categoryStat`
+  / `categoryFillStyle` / `categoryText` / `categoryOnSymbols`.
+- Not in an example: an unnamed `.stat({...})`, `map.statData().setData(...)` (use `.stat('name', { customData })`),
+  channel-named stats (`.stat('size', ...)`) without `encoding`, the legacy `categoryStat` family, the old positional
+  composition signatures. They still work for old callers; they are not how we show the library.
+- Exceptions stay as they are until the library has an encoding for them: spark `dates`, the `statPie`/`statCoxcomb`...
+  composition helpers, flow graphs, `psSettings({ nested })`, and the frozen publication maps (`RYB`, `URE`, `statistics-explained`,
+  which load a pinned vendor bundle). Do not "convert" those; if a gap blocks a conversion, add the encoding to the library.
+- Grep for legacy forms before committing an example: `grep -nE "\.stat\(\s*\{|statData\(\)\.setData|categoryStat" file.html`.
+
 ## Use the library's API in examples; fix the library instead of working around it
 
 Never hand-roll a workaround in an example (own SVG patterns, injected rects, manual legend boxes, per-element

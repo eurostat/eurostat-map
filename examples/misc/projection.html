@@ -56,11 +56,11 @@
                 // .thresholds([50, 75, 100, 150, 300, 850])
                 .zoomExtent([1, 10])
 
-            map.statData().setData({
+            map.stat('value', { customData: {
                 ES: 1,
                 //RS: ':',
                 //XK: ':'
-            })
+            } }).encoding('fill', { stat: 'value' })
             map.build()
         </script>
     </body>

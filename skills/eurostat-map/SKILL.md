@@ -65,6 +65,11 @@ Three kinds of data source (the `config` of `stat`):
 | CSV               | `{ csvURL, geoCol: 'NUTS_ID', valueCol: 'value' }`                                              |
 | Your own values   | `map.statData(name).setData({ DE: 12.1, FR: { value: 9.4, status: 'e' } })` (keys are NUTS ids) |
 
+Categories colour through the `color` channel: `.stat('currency', { customData: { DE: 'euro', PL: 'other' } })` then
+`.encoding('color', { stat: 'currency', categories: { euro: { fill: '#2166ac', label: 'Euro area' }, other: { fill: '#d6604d', label: 'Own currency' } } })`
+(symbols on proportional symbol maps, regions on choropleths). Always name your datasets and bind them with `encoding`; avoid
+unnamed `stat({...})`, `statData().setData` and the `categoryStat` family.
+
 Rules that cause most mistakes:
 
 - **Filters should pin every dimension except `geo`.** The default is `{ lastTimePeriod: 1 }`, and

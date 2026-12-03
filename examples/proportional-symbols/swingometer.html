@@ -71,10 +71,16 @@
                         headRatio: 2.2, // head width, in shaft widths
                         headElongation: 1, // head length, in head widths
                     })
-                    .categoryStat('state')
-                    .categoryOnSymbols(true)
-                    .categoryFillStyle({ migration: '#2166ac', natural: '#e08214' })
-                    .categoryText({ migration: 'Migration', natural: 'Natural change' })
+                    // the datasets...
+                    .stat('population', { customData: size, unitText: 'inhabitants' })
+                    .stat('swing', { customData: swing, unitText: '%' })
+                    .stat('driver', { customData: state })
+                    // ...linked to visual variables: size (arrow length), colour (the state); the swing turns the arrows (angleStat)
+                    .encoding('size', { stat: 'population' })
+                    .encoding('color', {
+                        stat: 'driver',
+                        categories: { migration: { fill: '#2166ac', label: 'Migration' }, natural: { fill: '#e08214', label: 'Natural change' } },
+                    })
                     .legend({
                         position: 'top right',
                         sizeLegend: {
@@ -87,9 +93,6 @@
                         },
                     })
                     .zoomExtent([1, 8])
-                map.statData('size').setData(size)
-                map.statData('swing').setData(swing)
-                map.statData('state').setData(state)
                 map.build()
             })
         </script>

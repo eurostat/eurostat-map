@@ -255,6 +255,15 @@ eurostatmap
 
 Backward-compatible forms are still supported, including channel-named stats such as `.stat('size', ...)` and legacy positional composition signatures.
 
+Colour by a **category** (a text value per region, such as the euro area or not) with `categories` on the `color` encoding. The dataset can come from `customData` or any other source; on proportional symbol maps the symbols take the colour, on choropleths the regions of a category keep their number and also get the category colour and a legend entry:
+
+```javascript
+    .stat('currency', { customData: { DE: 'euro', FR: 'euro', PL: 'other' } })
+    .encoding('color', { stat: 'currency', categories: { euro: { fill: '#2166ac', label: 'Euro area' }, other: { fill: '#d6604d', label: 'Own currency' } } })
+```
+
+This replaces the older `categoryStat` + `categoryFillStyle` + `categoryText` (+ `categoryOnSymbols`), which still work.
+
 Helpers to read the stat bound to an encoding channel (useful in custom tooltips and legends):
 
 | Method                                                                            | Description                                                      |

@@ -452,7 +452,7 @@ export const legend = function (map) {
         const map = out.map
 
         if (layer.encodings_) {
-            if (layer.encodings_['color']) {
+            if (layer.encodings_['color'] && !layer.encodings_['color'].categories) {
                 return layer.getEncodingStatData('color')
             }
             if (layer.encodings_['fill']) {

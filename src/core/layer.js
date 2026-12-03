@@ -48,6 +48,17 @@ export const attachThematicApi = function (layer, map) {
         const color = encodings?.color
         if (!color) return
 
+        // encoding('color', { stat, categories: { code: { fill, label } } }): a categorical dataset drives the colour.
+        // It maps onto the category* settings, which the layers read (symbols on proportional symbol maps, regions on choropleths).
+        if (color.categories) {
+            const entries = Object.entries(color.categories)
+            layer.categoryStat_ = color.stat
+            layer.categoryFillStyle_ = Object.fromEntries(entries.map(([code, c]) => [code, c.fill]))
+            layer.categoryText_ = Object.fromEntries(entries.map(([code, c]) => [code, c.label ?? code]))
+            if ('categoryOnSymbols_' in layer) layer.categoryOnSymbols_ = true
+            return
+        }
+
         if (color.values) {
             layer.catColors_ = layer.catColors_ || {}
             if (Array.isArray(color.values)) {
@@ -92,6 +103,8 @@ export const attachThematicApi = function (layer, map) {
     }
 
     layer.getEncodingStat = (channel, fallback) => {
+        // a categorical colour encoding is not a number to classify: it is handled through categoryStat_
+        if (layer.encodings_[channel]?.categories) return fallback === channel ? undefined : fallback
         const explicit = layer.encodings_[channel]?.stat
         if (explicit) return explicit
 
