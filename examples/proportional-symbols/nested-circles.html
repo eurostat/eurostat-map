@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Permanent crops: nested circles</title>
+    </head>
+
+    <body>
+        <svg id="map" aria-label="Nested circles of the areas of fruit trees, olive groves and vineyards by NUTS 2 region"></svg>
+        <script src="../../build/eurostatmap.js"></script>
+        <script>
+            // Which permanent crops does a region grow, and how much? One circle per crop, all on the same area scale and
+            // multiplied together, so that the overlaps have the colours of a Venn diagram (a region with fruit trees and
+            // vineyards has the colour of the two). Eurostat farm structure survey, 2020.
+            const crop = (label, code) => ({
+                label,
+                eurostatDatasetCode: 'ef_lus_allcrops',
+                filters: { crops: code, unit: 'HA', uaarea: 'TOTAL', so_eur: 'TOTAL', statinfo: 'TOTAL', time: 2020 },
+                unitText: 'ha',
+            })
+
+            const map = eurostatmap
+                .map('proportionalSymbol')
+                .title('Permanent crops')
+                .subtitle('Area of fruit trees, olive groves and vineyards by NUTS 2 region, 2020')
+                .nutsLevel(2)
+                .scale('20M')
+                .insets(false)
+                .stat('fruit', crop('Fruit trees', 'F0000'))
+                .stat('olives', crop('Olive groves', 'O1000'))
+                .stat('vines', crop('Vineyards', 'W1000'))
+                .psSettings({
+                    nested: {
+                        stats: ['fruit', 'olives', 'vines'],
+                        colors: ['#00ffff', '#f5d200', '#ff1493'],
+                    },
+                    minSize: 1,
+                    maxSize: 28,
+                    sizeScale: 'sqrt',
+                })
+                .legend({
+                    position: 'top right',
+                    boxOpacity: 0.9,
+                    title: 'Permanent crops',
+                    sizeLegend: { title: 'Area (hectares)', values: [1000000, 100000, 10000] },
+                    colorLegend: { title: 'Crop' },
+                })
+
+            map.build()
+        </script>
+    </body>
+</html>

@@ -7,6 +7,7 @@ import { getTitlePadding } from '../discrete/shared'
 import { getCentroidsGroup } from '../../core/geo/centroids'
 import { fromCategoryEcl, categoryValueOf } from '../../core/utils'
 import { appendShadingLegend } from '../legend-category-shading'
+import { drawNestedVennLegend } from './legend-nested-venn'
 //types
 /** @typedef {import('../../types/core/MapInstance').MapInstance} MapInstance */
 
@@ -92,6 +93,7 @@ export const legend = function (map, config) {
         divergingLinePadding: 15, // extra gap after the longest legend label, when divergingLineLength isn't explicitly set
         pointOfDivergenceLabelsAtExtremes: false, // position the 2 labels near the top/bottom of the scale instead of near the divergence point
         pointOfDivergenceLabelsStacked: false, // position the 2 labels above/below their arrowhead instead of beside it
+        vennRadius: undefined, // nested circles (psSettings({ nested })): the radius of the circles of the Venn diagram, in pixels (26)
     }
 
     //override attribute values with config values
@@ -157,7 +159,13 @@ export const legend = function (map, config) {
                 drawSizeLegend(out, baseX, baseY)
             }
             const shading = out.layer.categoryShading_
-            if (shading && out.colorLegend) {
+            if (out.layer.psNested_ && out.colorLegend) {
+                let y = baseY
+                if (out._sizeLegendContainer) {
+                    y += out._sizeLegendContainer.node().getBBox().height + out.colorLegend.marginTop
+                }
+                drawNestedVennLegend(out, baseX, y)
+            } else if (shading && out.colorLegend) {
                 let y = baseY
                 if (out._sizeLegendContainer) {
                     y += out._sizeLegendContainer.node().getBBox().height + out.colorLegend.marginTop

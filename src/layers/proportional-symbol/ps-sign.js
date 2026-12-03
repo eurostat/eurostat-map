@@ -44,5 +44,7 @@ export function getSignStyle(layer, negative, classColor) {
 
 /** Whether the land behind the symbols is neutral, so that it favours neither sign. */
 export function usesNeutralBackground(layer) {
+    // nested circles have a colour per statistic: the land favours none
+    if (layer.psNested_) return true
     return !!layer._psSigned && !layer.classifierColor_ && (hasSignColors(layer) || !layer._psFillChosen)
 }

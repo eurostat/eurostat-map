@@ -26,6 +26,7 @@ This document is the narrative usage guide. For generated, signature-accurate AP
         - [Bivariate choropleth map](#bivariate-choropleth-map)
         - [Trivariate choropleth map](#trivariate-choropleth-map)
         - [Venn choropleth](#venn-choropleth)
+        - [Nested circles](#nested-circles)
         - [Stripe composition map](#stripe-composition-map)
         - [Sparkline map](#sparkline-map)
         - [Flow map](#flow-map)
@@ -507,7 +508,7 @@ Please be aware that by using this method you will essentially be turning the ma
 
 | Method                                      | Type             | Default value                                                      | Description                                                                                                                                                                                                                |
 | ------------------------------------------- | ---------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| _map_.**psSettings**([*value*])             | object           | Varies by setting | Grouped proportional-symbol settings, including `ringWidth`, `ringColor`, and `ringTrackColor` for percentage rings, and `positiveFill` and `negativeFill` for [negative values](#negative-values). `hoverRing: true` circles the symbol under the pointer. |
+| _map_.**psSettings**([*value*])             | object           | Varies by setting | Grouped proportional-symbol settings, including `ringWidth`, `ringColor`, and `ringTrackColor` for percentage rings, and `positiveFill` and `negativeFill` for [negative values](#negative-values). `hoverRing: true` circles the symbol under the pointer. `nested` draws [nested circles](#nested-circles) for two or three statistics. |
 | _map_.**psShape**([*value*])                | string           | _circle_                                                           | The shape of the symbol. Accepted values: circle, spike, bar, square, star, cross, diamond, triangle, wye, arrow or custom                                                                                                        |
 | _map_.**psCustomShape**([*value*])          | Object           | null                                                               | A custom symbol to be used with d3.symbol when psShape is set to "custom". See http://using-d3js.com/05_10_symbols.html#h_66iIQ5sJIT                                                                                       |
 | _map_.**psCustomSVG**([*value*])            | Template Literal | null                                                               | Use this method for defining a custom SVG, which will be used as the proportional symbol. E.g. map.psSettings({ customSVG: `<svg width="100" height="100"><rect width="100" height="100" /></svg>` }).                     |
@@ -803,6 +804,34 @@ map.build()
 ```
 
 Venn mode uses independent thresholds. The default ternary mode uses the three values as parts of a composition. Set `vennSettings(false)` to switch back to ternary mode.
+
+To show *how much* of each thing a region has, and not only whether it has it, use [nested circles](#nested-circles) instead.
+
+### Nested circles
+
+Proportional circles can show two or three quantities at once: `psSettings({ nested })` draws one circle per statistic at each region, all on the same area scale, centred on the same point and blended by multiplication, so that the overlaps have the colours of a Venn diagram. A region with fruit trees and vineyards but no olives shows the mix of the two colours; a region with all three has the dark centre. The size legend is the usual grey circles, and the colour legend a Venn diagram: hover a circle or an overlap to show only the regions which have exactly those statistics, hover a label to show the regions which have that one.
+
+```javascript
+const map = eurostatmap
+    .map('proportionalSymbol')
+    .nutsLevel(2)
+    .stat('fruit', { label: 'Fruit trees', eurostatDatasetCode: 'ef_lus_allcrops', filters: { crops: 'F0000', unit: 'HA', uaarea: 'TOTAL', so_eur: 'TOTAL', statinfo: 'TOTAL', time: 2020 }, unitText: 'ha' })
+    .stat('olives', { label: 'Olive groves', eurostatDatasetCode: 'ef_lus_allcrops', filters: { crops: 'O1000', unit: 'HA', uaarea: 'TOTAL', so_eur: 'TOTAL', statinfo: 'TOTAL', time: 2020 }, unitText: 'ha' })
+    .stat('vines', { label: 'Vineyards', eurostatDatasetCode: 'ef_lus_allcrops', filters: { crops: 'W1000', unit: 'HA', uaarea: 'TOTAL', so_eur: 'TOTAL', statinfo: 'TOTAL', time: 2020 }, unitText: 'ha' })
+    .psSettings({ nested: { stats: ['fruit', 'olives', 'vines'], colors: ['#00ffff', '#f5d200', '#ff1493'] }, maxSize: 28 })
+    .legend({ position: 'top right', sizeLegend: { title: 'Area (hectares)', values: [1000000, 100000, 10000] }, colorLegend: { title: 'Crop' } })
+    .build()
+```
+
+| `nested` property | Default | Description |
+| --- | --- | --- |
+| **stats** | | Two or three statistic names, one circle each. Required. |
+| **colors** | `['#00ffff', '#f5d200', '#ff1493']` | One colour per statistic. Light, saturated primaries multiply to distinct overlaps. |
+| **labels** | label of each statistic | Names in the legend and the tooltip. |
+| **blendMode** | `'multiply'` | CSS `mix-blend-mode` of the circles. |
+| **opacity** | 0.85 | Opacity of the circles. |
+
+The size scale is shared by all statistics, from the largest value of any region, so areas compare across crops. Regions where every statistic is missing or zero have no symbol. The Venn diagram's size is `colorLegend.vennRadius` (26 pixels). `psSettings({ nested: false })` goes back to one symbol per region. See `examples/proportional-symbols/nested-circles.html`.
 
 | Setting | Default | Description |
 | --- | --- | --- |
@@ -2099,6 +2128,7 @@ The following parameters are properties of the colorLegend object:
 | **title**                             | String   | _null_                            | Title of the size legend                                                                                                                                                                                      |
 | **titlePadding**                      | Number   | _10_                              | Padding between the legend title and legend body                                                                                                                                                              |
 | **marginTop**                         | Number   | _30_                              | Margin top in pixels. Distance between size and color legends                                                                                                                                                 |
+| **vennRadius**                        | Number   | _26_                              | [Nested circles](#nested-circles) only: radius of the circles of the Venn diagram of the colours, in pixels. |
 | **shapeWidth**                        | Number   | _25 (base shapeWidth)_            | The width of the legend box elements                                                                                                                                                                          |
 | **shapeHeight**                       | Number   | _20 (base shapeHeight)_           | The height of the legend box elements                                                                                                                                                                         |
 | **shapePadding**                      | Number   | _1_                               | The padding between consecutive legend shape elements                                                                                                                                                         |

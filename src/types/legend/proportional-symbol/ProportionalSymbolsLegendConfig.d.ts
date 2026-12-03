@@ -101,6 +101,9 @@ export interface ProportionalSymbolColorLegendConfig {
     /** Top margin (distance from size legend) in pixels. @default 30 */
     marginTop?: number
 
+    /** Nested circles (`psSettings({ nested })`): radius of the circles of the Venn diagram of the colours, in pixels. @default 26 */
+    vennRadius?: number
+
     /** Width of color swatches in pixels. @default 25 */
     shapeWidth?: number
 

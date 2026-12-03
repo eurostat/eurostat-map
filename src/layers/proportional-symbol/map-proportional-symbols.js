@@ -15,6 +15,7 @@ import { getSignStyle, hasNegativeValues, usesNeutralBackground, OUTLINE_STROKE_
 import { appendSpikesToMap } from './symbols/spikes.js'
 import { appendArrowsToMap } from './symbols/arrows.js'
 import { appendCirclesToMap } from './symbols/circles.js'
+import { appendNestedCirclesToMap, getNestedSizeData, normaliseNested } from './symbols/nested-circles.js'
 import { getCircleRingStatData, parseCircleRingValue } from './symbols/circle-ring.js'
 import { appendBarsToMap } from './symbols/bars.js'
 import { appendD3SymbolsToMap } from './symbols/d3-symbols.js'
@@ -47,6 +48,8 @@ const getLayerAndMap = function (layerOrMap) {
 
 export const decorateProportionalSymbolLayer = function (layer, config) {
     //shape
+    // nested circles, one per statistic: { stats, colors, labels, blendMode, opacity }, or null
+    layer.psNested_ = null
     layer.psShape_ = 'circle' // accepted values: circle, bar, square, star, diamond, wye, cross, triangle, spike, arrow
     layer.psCustomShape_ = undefined
     layer.psCustomSVG_ = undefined
@@ -152,6 +155,7 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
             classificationMethod: layer.psClassificationMethod_,
             brightenFactor: layer.psBrightenFactor_,
             codeLabels: layer.psCodeLabels_,
+            nested: layer.psNested_,
         }
     }
 
@@ -194,6 +198,12 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
         }
         if (v.brightenFactor !== undefined) layer.psBrightenFactor_ = v.brightenFactor
         if (v.codeLabels !== undefined) layer.psCodeLabels_ = v.codeLabels
+        // false or null goes back to one symbol per region
+        if (v.nested !== undefined) {
+            layer.psNested_ = normaliseNested(v.nested)
+            layer._nestedSizeData_ = undefined
+            if (layer.psNested_) layer.psShape_ = 'circle'
+        }
 
         if (v.colorFun !== undefined || v.colors !== undefined) {
             layer.psClassToFillStyle_ = getColorLegend(layer.psColorFun_, layer.psColors_)
@@ -357,7 +367,9 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
 
             // append symbols to centroids
             let symb
-            if (layer.psCustomSVG_) {
+            if (layer.psNested_) {
+                symb = appendNestedCirclesToMap(symbolTarget, layer)
+            } else if (layer.psCustomSVG_) {
                 symb = appendCustomSymbolsToMap(map, sizeData, symbolTarget, layer)
             } else if (layer.psShape_ == 'bar') {
                 symb = appendBarsToMap(map, sizeData, symbolTarget, layer)
@@ -373,7 +385,8 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
             }
 
             setRegionStyles(map, sizeData)
-            setSymbolStyles(symb, sizeData)
+            // (nested circles have the colours of their statistics)
+            if (!layer.psNested_) setSymbolStyles(symb, sizeData)
             appendLabelsToSymbols(map, sizeData, layer)
 
             const transitionDuration = map.transitionDuration_ || 0
@@ -780,6 +793,7 @@ export const getColorLegend = function (colorFun, colorArray) {
 
 export function getSizeStatData(layerOrMap) {
     const { layer, map } = getLayerAndMap(layerOrMap)
+    if (layer.psNested_) return getNestedSizeData(layer)
     const encodedSizeData = layer.getEncodingStatData?.('size', undefined, 'size')
     const hasExplicitSizeSource = !!(layer.getEncodingStat?.('size') || map.stat_?.size || layer.stat_?.size)
 
@@ -818,6 +832,29 @@ const tooltipTextFunPs = function (region, layerOrMap) {
             return noDataText || 'Data not available'
         }
         return spaceAsThousandSeparator(val) + (unit ? ' ' + unit : '')
+    }
+
+    // nested circles: a row for each statistic, with the colour of its circle
+    if (layer.psNested_) {
+        const nested = layer.psNested_
+        const rows = nested.stats
+            .map((code, index) => {
+                const data = layer.statData(code)
+                const label = nested.labels?.[index] ?? data?.label_ ?? code
+                const swatch = `<span class="em-venn-tooltip-swatch" aria-hidden="true" style="background-color:${nested.colors[index]}"></span>`
+                return `<tr><td>${swatch}${label}</td><td>${formatValue(data?.get(regionId)?.value, data?.unitText?.() || '', map.noDataText_)}</td></tr>`
+            })
+            .join('')
+        return `
+    <div class="em-tooltip-bar">
+      <b>${regionName}</b>${regionId ? ` (${regionId})` : ''}
+    </div>
+    <div class="em-tooltip-text">
+      <table class="em-tooltip-table">
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `.trim()
     }
 
     // Stat 1

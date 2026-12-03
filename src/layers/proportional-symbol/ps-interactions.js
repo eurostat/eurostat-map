@@ -79,7 +79,8 @@ const addMouseEventsToSymbols = function (map, layer) {
         .on('mouseover', function (e, rg) {
             const sel = select(this.childNodes[0])
             // the ring points the symbol out without hiding its colour
-            if (layer.psHoverRing_) showSymbolRing(this.childNodes[0])
+            if (layer.psNested_) select(this).selectAll('circle').style('stroke', '#000').style('stroke-width', 1)
+            else if (layer.psHoverRing_) showSymbolRing(this.childNodes[0])
             else {
                 sel.attr('fill___', sel.style('fill'))
                 sel.style('fill', map.hoverColor_)
@@ -92,7 +93,10 @@ const addMouseEventsToSymbols = function (map, layer) {
             if (map.onRegionMouseMove_) map.onRegionMouseMove_(e, rg, this, map)
         })
         .on('mouseout', function (e, rg) {
-            if (layer.psHoverRing_) {
+            if (layer.psNested_) {
+                select(this).selectAll('circle').style('stroke', null).style('stroke-width', null)
+                if (tooltipHost) tooltipHost.mouseout()
+            } else if (layer.psHoverRing_) {
                 hideSymbolRing()
                 if (tooltipHost) tooltipHost.mouseout()
             } else {

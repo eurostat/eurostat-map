@@ -103,6 +103,10 @@ Composition maps take one `stat` with `categoryParameter`, `categoryCodes`, `cat
 `categoryColors`, then `.encoding('composition', { stat })`. See `examples/composition` and
 `examples/pie-charts`.
 
+**Which of several things, and how much** (fruit trees, olives, vineyards): not a choropleth. Use proportional
+symbols with `psSettings({ nested: { stats: ['a', 'b', 'c'], colors } })`: one multiply-blended circle per stat on a shared
+area scale, with a Venn diagram colour legend. See [docs/reference.md](../../docs/reference.md#nested-circles).
+
 **Cartograms** are geometry helpers, not map types: `contiguousCartogram`, `nonContiguousCartogram`,
 `cellCartogram`, `demersCartogram` (and `dotDensity`) take projected features and return new ones to draw with
 `.geometries([...])` + `projectionFunction(d3.geoIdentity())`. For a non-contiguous cartogram, `reference` (0 to 1,

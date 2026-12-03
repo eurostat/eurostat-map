@@ -6,6 +6,7 @@ import { getCentroidsGroup } from '../../core/geo/centroids.js'
 import { warnUnknownClassification } from '../../core/option-check.js'
 import { mergeClassBreaks, reportNonNumericValues } from '../../core/class-breaks.js'
 import { hasNegativeValues, sizeByMagnitude } from './ps-sign.js'
+import { getNestedSizeData } from './symbols/nested-circles.js'
 
 /**
  * @description defines classifier functions (layer.classifierColor and layer.classifierSize) for both symbol size and color
@@ -26,6 +27,8 @@ function getColorData(layer) {
 }
 
 function getSizeData(layer) {
+    // nested circles: one scale for all the statistics, from the largest value of each region
+    if (layer.psNested_) return getNestedSizeData(layer)
     const sizeData = layer.map ? layer.map.statData('size') : layer.statData('size')
     const defaultData = layer.map ? layer.map.statData() : layer.statData()
     const encodedSizeData = layer.getEncodingStatData?.('size', undefined, 'size')

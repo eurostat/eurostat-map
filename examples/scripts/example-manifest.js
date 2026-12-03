@@ -71,6 +71,7 @@
         'mushroom/mushroom.html',
         'mushroom/population-age-groups.html',
         'pie-charts/prop-piecharts.html',
+        'proportional-symbols/nested-circles.html',
         'proportional-symbols/population-change.html',
         'proportional-symbols/population-ring.html',
         'proportional-symbols/population-total.html',

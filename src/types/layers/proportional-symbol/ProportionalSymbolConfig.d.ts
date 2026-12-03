@@ -44,6 +44,25 @@ export interface ProportionalSymbolSettings {
     classificationMethod?: 'quantile' | 'equinter' | 'threshold'
     brightenFactor?: number
     codeLabels?: boolean
+    /**
+     * Nested circles: one circle per statistic at each region, on one area scale and blended so that the overlaps have
+     * the colours of a Venn diagram. Shows which of two or three things a region has, and how much of each. The legend
+     * gets a Venn diagram of the colours. `false` or `null` goes back to one symbol per region.
+     */
+    nested?: NestedCirclesSettings | false | null
+}
+
+export interface NestedCirclesSettings {
+    /** Two or three statistic names (as registered with `stat(name, ...)`), one circle each. */
+    stats: string[]
+    /** One colour per statistic. @default ['#00ffff', '#f5d200', '#ff1493'] */
+    colors?: string[]
+    /** Names in the legend and tooltip. @default the label of each statistic */
+    labels?: string[]
+    /** CSS mix-blend-mode of the circles. @default 'multiply' */
+    blendMode?: string
+    /** Opacity of the circles. @default 0.85 */
+    opacity?: number
 }
 
 /**
