@@ -362,7 +362,7 @@ function highlightPsSymbols(map, rawVal, out) {
         if (!ecl || ecl === 'nd') {
             if (rawVal === 'nd') {
                 // Don't dim if we're hovering "no data"
-                symbol.style('opacity', map.psFillOpacity_)
+                symbol.style('opacity', null)
                 return
             }
             symbol.style('opacity', 0) // Dim "no data" if hovering a value
@@ -372,7 +372,7 @@ function highlightPsSymbols(map, rawVal, out) {
         const val = +ecl // raw stat value
         if (val >= rawVal - halfSpan && val <= rawVal + halfSpan) {
             // Within range: keep full opacity
-            symbol.style('opacity', map.psFillOpacity_)
+            symbol.style('opacity', null)
         } else {
             // Outside range: dim
             symbol.style('opacity', 0)
@@ -385,7 +385,7 @@ function unhighlightPsSymbols(map, out) {
 
     // Restore all to default opacity
     allSymbols.each(function () {
-        select(this).style('opacity', map.psFillOpacity_)
+        select(this).style('opacity', null)
     })
 }
 

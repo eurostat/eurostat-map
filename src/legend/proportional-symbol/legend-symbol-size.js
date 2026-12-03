@@ -321,7 +321,7 @@ function highlightPsRegions(map, ecl) {
     const selectedSymbols = allSymbols.filter("[ecl='" + ecl + "']")
     selectedSymbols.each(function (d, i) {
         let symbol = select(this)
-        symbol.style('opacity', layer.psFillOpacity_) // Restore original opacity for selected regions
+        symbol.style('opacity', null) // Restore original opacity for selected regions
     })
 }
 
@@ -333,6 +333,6 @@ function unhighlightPsRegions(map) {
     // Restore each region's original opacity from the fill___ attribute
     allSymbols.each(function (d, i) {
         let symbol = select(this)
-        symbol.style('opacity', layer.psFillOpacity_) // Restore original opacity for selected regions
+        symbol.style('opacity', null) // Restore original opacity for selected regions
     })
 }

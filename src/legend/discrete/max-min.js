@@ -49,7 +49,7 @@ function applyMaxMinHighlightPs(map, id) {
     getCentroidsGroup(layer)
         .selectAll('[ecl]')
         .each(function (d) {
-            select(this).style('opacity', d?.properties?.id === id ? layer.psFillOpacity_ : '0')
+            select(this).style('opacity', d?.properties?.id === id ? null : '0')
         })
 }
 

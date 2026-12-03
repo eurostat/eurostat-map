@@ -3,6 +3,7 @@ import * as Legend from '../legend'
 import { appendPatternFillLegend } from '../legend-pattern-fill'
 import { drawSizeLegend } from './legend-symbol-size'
 import { drawDiscreteLegend, buildDiscreteLabelFormatter, appendCategoryLegendItems } from '../legend-discrete'
+import { getTitlePadding } from '../discrete/shared'
 import { getCentroidsGroup } from '../../core/geo/centroids'
 import { fromCategoryEcl, categoryValueOf } from '../../core/utils'
 import { appendShadingLegend } from '../legend-category-shading'
@@ -196,7 +197,11 @@ export const legend = function (map, config) {
                     .append('g')
                     .attr('class', 'em-discrete-legend-container')
                     .attr('transform', `translate(${x},${y})`)
-                appendCategoryLegendItems(out, 0)
+                // (under the title of the colours, if there is one)
+                if (out.colorLegend.title) {
+                    out._discreteLegendContainer.append('text').attr('class', 'em-color-legend-title').attr('id', 'em-color-legend-title').attr('x', 0).attr('y', 0).text(out.colorLegend.title)
+                }
+                appendCategoryLegendItems(out, out.colorLegend.title ? getTitlePadding(out) : 0)
             }
 
             // Append pattern fill legend items BELOW the main legend
@@ -249,7 +254,7 @@ export function highlightPsSymbols(map, ecl) {
         const size = layer.statData('size')?.getArray?.()?.length ? layer.statData('size') : layer.statData()
         allSymbols.each(function (d) {
             const own = categoryValueOf(layer, (name) => layer.statData(name), size, d?.properties?.id)
-            select(this).style('opacity', String(own) === category ? layer.psFillOpacity_ : 0)
+            select(this).style('opacity', String(own) === category ? null : 0)
         })
         if (!layer.categoryOnSymbols_) {
             Legend.highlightRegions(layer.map || layer, ecl)
@@ -268,7 +273,7 @@ export function highlightPsSymbols(map, ecl) {
     const selectedSymbols = allSymbols.filter("[ecl='" + ecl + "']")
     selectedSymbols.each(function (d, i) {
         let symbol = select(this)
-        symbol.style('opacity', layer.psFillOpacity_) // Restore original opacity for selected regions
+        symbol.style('opacity', null) // Restore original opacity for selected regions
     })
 }
 
@@ -282,6 +287,6 @@ export function unhighlightPsSymbols(map) {
     // Restore each region's original opacity from the fill___ attribute
     allSymbols.each(function (d, i) {
         let symbol = select(this)
-        symbol.style('opacity', layer.psFillOpacity_) // Restore original opacity for selected regions
+        symbol.style('opacity', null) // Restore original opacity for selected regions
     })
 }
