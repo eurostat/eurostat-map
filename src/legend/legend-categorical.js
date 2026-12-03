@@ -51,13 +51,12 @@ export const legend = function (map, config) {
 
             // Optionally add no-data
             if (out.noData) {
-                // close under the classes: a lesser item should not stand apart from the legend it belongs to
-                const legendHeight = out.lgg.node().getBBox().height
+                const legendHeight = out.lgg.node().getBBox().height + 10 // Add some space below the legend
                 const x = baseX
                 const container = out.lgg
                     .append('g')
                     .attr('class', 'em-no-data-legend')
-                    .attr('transform', `translate(${x},${legendHeight + 2})`)
+                    .attr('transform', `translate(${x},${legendHeight + 15})`)
                 out.appendNoDataLegend(container, out.noDataText, highlightRegions, unhighlightRegions)
             }
 
