@@ -78,6 +78,7 @@ export const LEGEND_OPTIONS = [
     'labelOffset',
     'labelOffsetX',
     'labelOffsets',
+    'lineLength',
     'labelPosition',
     'labelRotation',
     'labelType',
