@@ -1518,7 +1518,30 @@ const { squares, centers, sides } = eurostatmap.demersCartogram(
 
 #### Non-contiguous cartograms
 
-`nonContiguousCartogram(features, value, { reference })` keeps each region's shape and place and scales it until its area follows the value. With the default `reference: 1` the densest region keeps its size, so nothing overlaps; a lower quantile lets the densest grow beyond their outlines. The largest come first in the result, so that small ones are drawn on top.
+`nonContiguousCartogram(features, value, { reference })` (Olson, 1976) keeps each region's shape and place and scales it, about the middle of its largest part, until its area follows `value`. It returns new polygon features with the same properties, the largest first, so that small ones are drawn on top. Regions without a positive value are left out. Pass the features in planar (projected) coordinates, such as the EPSG:3035 Nuts2json files.
+
+| Argument | Description |
+| --- | --- |
+| `features` | GeoJSON polygon features in planar coordinates |
+| `value` | `(feature) => number`: the quantity the areas should follow, for example the population |
+| `options.reference` | A number from 0 to 1 (default `1`): the quantile of the densities (value per area) whose regions keep their real size. Regions denser than that grow beyond their outlines and sparser ones shrink. At `1` the densest region keeps its size, so nothing grows and nothing overlaps, but most regions become small. Lower values (for example `0.8`) give a bigger, more legible map at the cost of some overlap among the densest regions |
+
+```javascript
+const shapes = eurostatmap.nonContiguousCartogram(features, (f) => population[f.properties.id], { reference: 0.8 })
+const map = eurostatmap
+    .map('choropleth')
+    .geometries([{ id: 'regions', class: 'regions', statisticalRegions: true, features: shapes }])
+    .projectionFunction(d3.geoIdentity().reflectY(true).fitSize([width, height], { type: 'FeatureCollection', features }))
+```
+
+Colour the regions by a density rather than by the value that sets the area, so that the two channels carry different facts. To let users compare the cartogram with the real geography, add the original `features` as a second, outline-only geometry, hidden until a checkbox turns it on (see `examples/cartogram/area/non-contiguous.html`):
+
+```javascript
+.geometries([
+    { id: 'regions', class: 'regions', statisticalRegions: true, features: shapes },
+    { id: 'true-borders', class: 'true-borders', features }, // CSS: fill none, pointer-events none, display none until toggled
+])
+```
 
 #### Dot density
 

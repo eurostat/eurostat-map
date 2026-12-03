@@ -405,9 +405,21 @@ export function dotDensity(
 
 /**
  * Non-contiguous area cartogram: each region keeps its shape and place and is scaled until its area follows a value.
- * `reference` is the quantile of the densities kept at full size (default 1: nothing grows, nothing overlaps).
+ * Features must be in planar (projected) coordinates. Returns new features, the largest first; regions without a
+ * positive value are left out.
  */
-export function nonContiguousCartogram(features: any[], value: (feature: any) => number, options?: { reference?: number }): any[]
+export function nonContiguousCartogram(
+    features: any[],
+    value: (feature: any) => number,
+    options?: {
+        /**
+         * The quantile (0 to 1, default 1) of the densities (value per area) whose regions keep their real size.
+         * 1: the densest region keeps its size, so nothing grows or overlaps. Lower (e.g. 0.8): the densest regions
+         * grow beyond their outlines, giving a larger map with some overlap.
+         */
+        reference?: number
+    }
+): any[]
 
 /** Which class of thresholds a value falls in (0 below the first), or undefined without a number. */
 export function shadeClass(value: unknown, thresholds: number[]): number | undefined
