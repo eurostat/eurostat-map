@@ -19,7 +19,8 @@
                 .subtitle('Circle area: inhabitants, 2023. Colour: euro area or not (grey: outside the EU)')
                 .nutsLevel(0)
                 .scale('60M')
-                .stat({ eurostatDatasetCode: 'demo_gind', filters: { indic_de: 'JAN', time: 2023 }, unitText: 'inhabitants' })
+                .stat('population', { eurostatDatasetCode: 'demo_gind', filters: { indic_de: 'JAN', time: 2023 }, unitText: 'inhabitants' })
+                .encoding('size', { stat: 'population' })
                 .psSettings({ shape: 'circle', sizeScale: 'sqrt', maxSize: 42, fill: '#b8b8b8', stroke: '#ffffff', strokeWidth: 0.5, fillOpacity: 0.9 }) // sqrt: the area follows the value
 
             const euro = ['AT', 'BE', 'HR', 'CY', 'EE', 'FI', 'FR', 'DE', 'EL', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES']
