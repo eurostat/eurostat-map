@@ -9,6 +9,20 @@
                 stroke: #fff;
                 stroke-width: 0.3px;
             }
+            /* the real boundaries: outlines only, drawn over the cartogram, off until the toggle is on */
+            .true-borders {
+                display: none;
+                pointer-events: none;
+            }
+            .true-borders path {
+                fill: none;
+                stroke: #444;
+                stroke-width: 0.6px;
+                vector-effect: non-scaling-stroke;
+            }
+            #map.show-true-borders .true-borders {
+                display: inline;
+            }
         </style>
     </head>
 
@@ -17,7 +31,9 @@
         <script src="../../../build/eurostatmap.js"></script>
         <script src="https://d3js.org/d3.v7.min.js"></script>
 
-        <script>
+        <script type="module">
+            import { createPanel } from '../../vendor/example-panel.js'
+
             // A non-contiguous cartogram: each region keeps its shape and place, and is scaled until its area follows the population.
             const width = 900
             const height = 700
@@ -59,7 +75,11 @@
                     .height(height)
                     .title('Population of Europe (non-contiguous cartogram)')
                     .subtitle('Area: inhabitants. Colour: inhabitants per km², 2023')
-                    .geometries([{ id: 'regions', class: 'regions', statisticalRegions: true, features: shapes }])
+                    .geometries([
+                        { id: 'regions', class: 'regions', statisticalRegions: true, features: shapes },
+                        // the real shapes and places of the regions, for comparison with the cartogram
+                        { id: 'true-borders', class: 'true-borders', features },
+                    ])
                     .projectionFunction(projection)
                     .zoomExtent([1, 8])
                     .classificationMethod('threshold')
@@ -68,6 +88,14 @@
                     .legend({ title: 'Inhabitants per km²', position: 'top right', boxOpacity: 0.8, decimals: 0 })
                 map.statData().setData(density)
                 map.build()
+
+                const panel = createPanel({ map: '#map', title: 'Settings' })
+                panel.checkbox({
+                    id: 'true-borders',
+                    label: 'Show true borders',
+                    checked: false,
+                    onChange: (on) => document.getElementById('map').classList.toggle('show-true-borders', on),
+                })
             })
         </script>
     </body>
