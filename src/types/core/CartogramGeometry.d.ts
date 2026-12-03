@@ -58,3 +58,13 @@ export interface ContiguousCartogramOptions {
     /** More iterations follow the values more closely and distort shapes more. @default 8 */
     iterations?: number
 }
+
+export interface NonContiguousCartogramOptions {
+    /**
+     * The quantile (0 to 1) of the densities (value per area) whose regions keep their real size.
+     * 1: the densest region keeps its size, so nothing grows or overlaps. Lower (e.g. 0.8): the densest regions
+     * grow beyond their outlines, giving a larger map with some overlap.
+     * @default 1
+     */
+    reference?: number
+}

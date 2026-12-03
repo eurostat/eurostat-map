@@ -1516,6 +1516,20 @@ const { squares, centers, sides } = eurostatmap.demersCartogram(
 
 `cells` are polygon features with the properties `id` (`region-index`), `region` and `index`; `outlines` is a line feature with the borders between regions; `centers` gives the middle of each region's cells, for labels. Use `shape: 'square'` and a count of 1 for a tile map.
 
+Options (defaults in brackets):
+
+| Function | Option | Description |
+| --- | --- | --- |
+| `contiguousCartogram` | `iterations` (8) | More iterations follow the values more closely and distort shapes more |
+| `cellCartogram` | `size` | Width of a cell (required) |
+| | `shape` (`'hexagon'`) | `'hexagon'` or `'square'` |
+| | `extent` | `[[minX, minY], [maxX, maxY]]` the cells have to stay in |
+| | `gap` (0) | Empty strip between the cells of different regions |
+| `demersCartogram` | `largest` | Side of the square of the largest value (required) |
+| | `padding` (1) | Gap kept between squares |
+| | `extent` | `[[minX, minY], [maxX, maxY]]` the squares have to stay in |
+| | `iterations` (300) | Placement iterations |
+
 #### Non-contiguous cartograms
 
 `nonContiguousCartogram(features, value, { reference })` (Olson, 1976) keeps each region's shape and place and scales it, about the middle of its largest part, until its area follows `value`. It returns new polygon features with the same properties, the largest first, so that small ones are drawn on top. Regions without a positive value are left out. Pass the features in planar (projected) coordinates, such as the EPSG:3035 Nuts2json files.

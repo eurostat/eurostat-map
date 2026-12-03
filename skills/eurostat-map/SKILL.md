@@ -103,6 +103,13 @@ Composition maps take one `stat` with `categoryParameter`, `categoryCodes`, `cat
 `categoryColors`, then `.encoding('composition', { stat })`. See `examples/composition` and
 `examples/pie-charts`.
 
+**Cartograms** are geometry helpers, not map types: `contiguousCartogram`, `nonContiguousCartogram`,
+`cellCartogram`, `demersCartogram` (and `dotDensity`) take projected features and return new ones to draw with
+`.geometries([...])` + `projectionFunction(d3.geoIdentity())`. For a non-contiguous cartogram, `reference` (0 to 1,
+default 1) sets how many regions keep their real size; lower is larger with some overlap, and a second outline-only
+geometry of the original features shows the true borders. See the Cartograms section of
+[docs/reference.md](../../docs/reference.md) and `examples/cartogram/area/`.
+
 **Several layers** (for example a choropleth with proportional symbols on top): call
 `eurostatmap.map()` with no type, register the `stat`s once, then `.layers([...])` or `.addLayer(type)`.
 A map can have at most one _base_ layer (choropleth, categorical, bivariate...) plus any number of
