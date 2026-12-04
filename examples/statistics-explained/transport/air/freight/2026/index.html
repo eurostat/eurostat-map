@@ -169,7 +169,17 @@
                                 return colorFunction(parseChangeToPct(d.target.change))
                             },
                         })
-                        .flowSettings({ opacity: 1, arrows: false, outlines: true, outlineWidth: 2, outlineColor: 'white', colorGradient: false, widthGradient: false, topLocations: 0, stack: false })
+                        .flowSettings({
+                            opacity: 1,
+                            arrows: false,
+                            outlines: true,
+                            outlineWidth: 2,
+                            outlineColor: 'white',
+                            colorGradient: false,
+                            widthGradient: false,
+                            topLocations: 0,
+                            stack: false,
+                        })
                         //only for when stacked
                         // .flowOrder((a, b) => {
                         //     console.log(a, b);
@@ -242,7 +252,7 @@
                         })
 
                         .footnote(
-                            "Note: Freight includes both loaded and unloaded. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <tspan style='font-style: italic;'>Source</tspan>: Eurostat (avia_goexcc)"
+                            "Note: Freight includes both loaded and unloaded. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <tspan style='font-style: italic;'>Source</tspan>: Eurostat (avia_goocc)"
                         )
                         .footnoteWrap(150)
 
