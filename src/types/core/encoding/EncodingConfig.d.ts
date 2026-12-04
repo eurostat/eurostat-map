@@ -10,12 +10,19 @@ export interface EncodingConfig {
     stats?: string[]
     /** Whether the encoding is based on raw values or category codes. */
     by?: 'value' | 'category' | 'total' | 'internal'
-    /** Encoding type. */
+    /** @deprecated Ignored: a bivariate or trivariate map is told by its type, and its datasets by `stats`. */
     type?: 'linear' | 'sqrt' | 'threshold' | 'quantile' | 'categorical' | 'bivariate' | 'trivariate'
-    /** Scale type (on flow maps, `size` takes a function from the total of a node to its radius). */
-    scale?: 'linear' | 'sqrt' | 'quantile' | 'threshold' | ((value: number) => number)
-    /** Numeric or color output range. */
-    range?: [number, number] | string[]
+    /**
+     * `fill`/`color`: how the numbers are classified (`'quantile'`, `'equinter'`, `'jenks'`, `'ckmeans'` or `'threshold'`).
+     * `size` on proportional symbols: `'sqrt'` (area follows the value) or `'linear'`. On flow maps, `size` takes a function from
+     * the total of a node to its radius.
+     */
+    scale?: 'linear' | 'sqrt' | 'quantile' | 'equinter' | 'jenks' | 'ckmeans' | 'threshold' | ((value: number) => number)
+    /**
+     * `fill`/`color`: the colours of the classes, or the name of a palette (`'teal'`, `'plum-cobalt'`).
+     * `size` on proportional symbols: the smallest and the largest symbol, in pixels. `height`/`width` of bars: their range in pixels.
+     */
+    range?: [number, number] | string[] | string
     /** Explicit encoded values, for example category colors. */
     values?: Record<string, string | number> | Array<string | number>
     /** Labels keyed by category code or value. */
@@ -52,11 +59,11 @@ export interface EncodingConfig {
     fill?: string[]
     /** Category codes when using array-based values or labels. */
     categoryCodes?: string[]
-    /** Number of classes for classified encodings. */
+    /** `fill`/`color`: the number of classes. */
     classes?: number
-    /** Threshold values for threshold encodings. */
+    /** `fill`/`color`: the class boundaries (sets the classification to `'threshold'`). */
     thresholds?: number[]
-    /** Color scheme name or function. */
+    /** @deprecated Ignored: name the palette in `range`. */
     scheme?: string | Function
     /** Optional unit override for this encoding. */
     unitText?: string

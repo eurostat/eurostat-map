@@ -92,6 +92,43 @@ export const attachThematicApi = function (layer, map) {
         }
     }
 
+    // How the numbers of a dataset become colours and sizes, set on the encoding which binds it (they map onto the settings the
+    // layers read): `fill`/`color`: classes, scale (the classification method), thresholds, range (the colours of the classes);
+    // `size`: scale ('sqrt' or 'linear'), range ([smallest, largest] symbol).
+    const CLASSIFICATIONS = ['quantile', 'equinter', 'equal-interval', 'jenks', 'ckmeans', 'threshold']
+    const applyNumericOptions = function (encodings) {
+        const fill = encodings?.color || encodings?.fill
+        if (fill && !fill.categories && !fill.stats && !fill.values) {
+            const choropleth = 'numberOfClasses_' in layer
+            const symbols = 'psClasses_' in layer
+            const [classes, method, thresholds, colors] = choropleth
+                ? ['numberOfClasses_', 'classificationMethod_', 'thresholds_', 'colors_']
+                : symbols
+                  ? ['psClasses_', 'psClassificationMethod_', 'psThresholds_', 'psColors_']
+                  : []
+            if (classes) {
+                if (fill.classes !== undefined) layer[classes] = fill.classes
+                if (CLASSIFICATIONS.includes(fill.scale)) layer[method] = fill.scale
+                if (fill.thresholds) {
+                    layer[thresholds] = fill.thresholds
+                    layer[method] = 'threshold'
+                }
+                // the colours of the classes, or on a choropleth the name of a palette (`'teal'`, `'plum-cobalt'`)
+                const colours = fill.range
+                if (choropleth && (typeof colours === 'string' || Array.isArray(colours))) layer.colors(colours)
+                else if (Array.isArray(colours) && colours.every((c) => typeof c === 'string')) layer[colors] = colours
+            }
+        }
+        const size = encodings?.size
+        if (size && 'psSizeScale_' in layer) {
+            if (typeof size.scale === 'string') layer.psSizeScale_ = size.scale
+            if (Array.isArray(size.range)) {
+                layer.psMinSize_ = size.range[0]
+                layer.psMaxSize_ = size.range[1]
+            }
+        }
+    }
+
     const applyChannelSideEffects = function (encodings) {
         // encoding('composition', { stats: ['young', 'adult', 'old'], fill: [...], labels: [...] }): the parts of a pie, bar, waffle...
         // are several datasets, each with the colour and the legend text of its part
@@ -106,6 +143,8 @@ export const attachThematicApi = function (layer, map) {
                 if (parts.labels?.[i] != null) layer.catLabels_[code] = parts.labels[i]
             })
         }
+
+        applyNumericOptions(encodings)
 
         const color = encodings?.color || encodings?.fill
         if (!color) return

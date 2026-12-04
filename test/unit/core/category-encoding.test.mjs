@@ -112,3 +112,19 @@ test('categoryFillOf gives the fill of a category value, and nothing for other v
     assert.equal(categoryFillOf(layer, undefined), undefined)
     assert.equal(categoryFillOf({}, '-'), undefined)
 })
+
+test('classes, scale, thresholds and range on a fill encoding set how a choropleth classifies', () => {
+    const layer = make({ numberOfClasses_: 7, classificationMethod_: 'quantile', thresholds_: [0], colors_: null, colors(v) { this.colors_ = v } })
+    layer.encoding('fill', { stat: 'density', scale: 'jenks', classes: 4, range: ['#eee', '#ccc', '#999', '#444'] })
+    assert.deepEqual([layer.numberOfClasses_, layer.classificationMethod_, layer.colors_.length], [4, 'jenks', 4])
+    layer.encoding('fill', { stat: 'density', thresholds: [10, 20] })
+    assert.deepEqual([layer.classificationMethod_, layer.thresholds_], ['threshold', [10, 20]])
+})
+
+test('size and colour options of a proportional symbol layer', () => {
+    const layer = make({ psClasses_: 5, psClassificationMethod_: 'quantile', psSizeScale_: undefined, psMinSize_: 5, psMaxSize_: 30 })
+    layer.encoding('size', { stat: 'population', scale: 'sqrt', range: [2, 40] })
+    layer.encoding('color', { stat: 'gdp', scale: 'equinter', classes: 3 })
+    assert.deepEqual([layer.psSizeScale_, layer.psMinSize_, layer.psMaxSize_], ['sqrt', 2, 40])
+    assert.deepEqual([layer.psClassificationMethod_, layer.psClasses_], ['equinter', 3])
+})

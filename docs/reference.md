@@ -255,7 +255,7 @@ eurostatmap
 
 Backward-compatible forms are still supported, including channel-named stats such as `.stat('size', ...)` and legacy positional composition signatures.
 
-Marked `@deprecated` in the typings (they still work, and print no warning, since the IMAGE tool and exported maps use some of them): `categoryStat`, `categoryFillStyle`, `categoryText`, `categoryOnSymbols` (use a `fill` encoding with `categories`), `flowGraph` (a network dataset with `width`), `statPie`, `statBar`, `statWaffle`, `statStripe`, `statCoxcomb` (a `stat` with `categoryParameter`/`times`, bound with `composition`) and `statSpark` (a `stat` with `dates`, bound with `series`).
+Marked `@deprecated` in the typings (they still work; `flowGraph`, `statPie`, `statBar`, `statWaffle`, an unnamed `stat({...})` and a dataset named after a channel without an encoding print a console warning, and the others do not, since the IMAGE tool and exported maps use them): `categoryStat`, `categoryFillStyle`, `categoryText`, `categoryOnSymbols` (use a `fill` encoding with `categories`), `flowGraph` (a network dataset with `width`), `statPie`, `statBar`, `statWaffle`, `statStripe`, `statCoxcomb` (a `stat` with `categoryParameter`/`times`, bound with `composition`) and `statSpark` (a `stat` with `dates`, bound with `series`).
 
 Colour by a **category** (a text value per region, such as the euro area or not) with `categories` on the `fill` encoding (`color` is the same channel on proportional symbol maps). The dataset can come from `customData` or any other source; on proportional symbol maps the symbols take the colour, on choropleths the regions of a category keep their number and also get the category colour and a legend entry:
 
@@ -945,7 +945,7 @@ eurostatmap
     .stat('bachelor', { label: 'Bachelor', unitText: '%' })
     .stat('master', { label: 'Master', unitText: '%' })
     .stat('phd', { label: 'PhD', unitText: '%' })
-    .encoding('color', { type: 'trivariate', stats: ['bachelor', 'master', 'phd'] })
+    .encoding('fill', { stats: ['bachelor', 'master', 'phd'] })
     .ternarySettings({
         sextant: true,
         meanCentering: true,
@@ -973,7 +973,7 @@ Set `colors` to give each corner of the triangle a colour of your own (in the or
 By default, trivariate maps read datasets from `ternaryCodes` (`['v1','v2','v3']`). You can also bind them through:
 
 ```javascript
-.encoding('color', { type: 'trivariate', stats: ['datasetA', 'datasetB', 'datasetC'] })
+.encoding('fill', { stats: ['datasetA', 'datasetB', 'datasetC'] })
 ```
 
 ### Stripe composition map

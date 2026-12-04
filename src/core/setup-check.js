@@ -3,7 +3,7 @@
 import { reportConfigError } from './errors.js'
 import { suggestOption } from './option-check.js'
 
-export const ENCODING_CHANNELS = ['fill', 'color', 'size', 'x', 'y', 'composition', 'opacity', 'ring', 'height', 'width', 'left', 'right', 'alpha', 'v1', 'v2', 'v3', 'shade', 'rotation', 'shape', 'stroke', 'pattern', 'series']
+export const ENCODING_CHANNELS = ['fill', 'color', 'size', 'x', 'y', 'composition', 'opacity', 'ring', 'height', 'width', 'left', 'right', 'v1', 'v2', 'v3', 'shade', 'rotation', 'stroke', 'series']
 
 /** Dataset names that used to bind a dataset to the visual variable of the same name without an encoding */
 const CHANNEL_NAMED_STATS = ['size', 'color', 'fill', 'width', 'height', 'opacity', 'ring']
