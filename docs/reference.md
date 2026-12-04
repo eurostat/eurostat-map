@@ -802,7 +802,7 @@ eurostatmap
 | _map_.**classToFillStyle**([*value*]) | Function | _auto_        | A function returning the colors for each pair of classes i,j.                                                                                          |
 | _map_.**noDataFillStyle**([*value*])  | color    | _"lightgray"_ | The fill style to be used for regions where no data is available.                                                                                      |
 
-By default, bivariate maps read datasets `v1` and `v2`. Bind your own with the `fill` encoding, which takes the two datasets that together set the colour (`encoding('x', ...)` and `encoding('y', ...)` still work):
+By default, bivariate maps read datasets `v1` and `v2`. Bind your own with the `fill` encoding, which takes the two datasets that together set the colour (`encoding('x', ...)` and `encoding('y', ...)` still work, with a console hint):
 
 ```javascript
 .encoding('fill', { stats: ['myFirstDataset', 'mySecondDataset'] })
