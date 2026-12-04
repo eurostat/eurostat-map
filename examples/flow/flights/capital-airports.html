@@ -206,7 +206,8 @@
                     .width(width)
                     .height(Math.round(width * 0.85))
                     .position({ x: 3900000, y: 2900000, z: Math.round((6400 * 795) / width) }) // the same view of Europe in every map
-                    .flowGraph(graph)
+                    .stat('routes', graph)
+                    .encoding('width', { stat: 'routes' })
                     .flowSettings({
                         lineType: 'straight',
                         lineGeometry: 'greatCircle',

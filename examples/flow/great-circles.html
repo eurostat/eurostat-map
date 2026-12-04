@@ -90,7 +90,8 @@
                     .geo('WORLD')
                     .drawGraticule(true)
                     .zoomButtons(true)
-                    .flowGraph(JSON.parse(JSON.stringify(graph)))
+                    .stat('routes', JSON.parse(JSON.stringify(graph)))
+                    .encoding('width', { stat: 'routes' })
                     .flowSettings({
                         lineType: 'straight',
                         lineGeometry: settings.geometry,

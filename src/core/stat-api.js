@@ -230,6 +230,11 @@ export const attachStatAccessors = function (out) {
             // a network dataset: nodes and the links between them (flow maps), bound with encoding('width', { stat })
             if (v?.nodes && v?.links) {
                 out.graphs_ = { ...out.graphs_, [k]: v }
+                // layers already bound to it (a built map whose flows change) take the new network
+                const layers = out.layers_?.length ? out.layers_ : [out]
+                layers.forEach((l) => {
+                    if (l.encodings_?.width?.stat === k) l.onEncodingChange_?.call(l)
+                })
                 return out
             }
             if (isCategoricalStatConfig(v)) return out._registerCategoricalStatChannel(k, v)

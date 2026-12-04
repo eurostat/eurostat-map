@@ -703,7 +703,7 @@
 
                 // an existing map only needs its flows and legend redrawn: the base map and zoom stay as they are
                 if (!rebuild) {
-                    map.subtitle(label).flowGraph(graph).flowSettings(flowSettings)
+                    map.subtitle(label).stat('flights', graph).flowSettings(flowSettings)
                     map.legend(legendConfig) // redraws the flows, then the legend
                     drawOverlays()
                     return
@@ -724,7 +724,8 @@
                     .header(true)
                     .footer(true)
                     .position({ x: 3900000, y: 2900000, z: 6400 })
-                    .flowGraph(graph)
+                    .stat('flights', graph)
+                    .encoding('width', { stat: 'flights' })
                     .flowSettings(flowSettings)
                     .tooltip({ textFunction: tooltip, offset: { x: 60, y: 40 } }) // follows the pointer; default offset is 30 x 20
                     .labels({

@@ -102,15 +102,14 @@
                 .subtitle('Eight largest flows by country of previous residence, 2024')
                 .position({ x: 4380000, y: 2920000, z: 5600 })
                 .drawCoastalMargin(false)
-                .flowGraph(graphFor(displayedCountry))
+                .stat('immigration', graphFor(displayedCountry))
+                .encoding('width', { stat: 'immigration', min: 1, max: 9 })
+                .encoding('stroke', { color: routeColor })
                 .flowSettings({
                     lineType: 'straight',
                     arrows: true,
                     opacity: 1,
-                    color: routeColor,
                     regionColors: ['#c7e0e8', '#72a8bc'],
-                    maxWidth: 9,
-                    minWidth: 1,
                 })
                 .legend(legendFor(displayedCountry))
                 .onRegionClick((event, region) => showDestination(region.properties.id))
@@ -124,7 +123,7 @@
                 history.replaceState(null, '', url)
                 summary.textContent = describe(target)
                 map.title(`EU immigration to ${countryNames.of(target)}`)
-                map.flowGraph(graphFor(target))
+                map.stat('immigration', graphFor(target))
                 map.legend(legendFor(target))
             }
 
