@@ -818,7 +818,7 @@ To show *how much* of each thing a region has, and not only whether it has it, u
 
 ### Nested circles
 
-Proportional circles can show two or three quantities at once: `psSettings({ nested })` draws one circle per statistic at each region, all on the same area scale, centred on the same point and blended by multiplication, so that the overlaps have the colours of a Venn diagram. A region with fruit trees and vineyards but no olives shows the mix of the two colours; a region with all three has the dark centre. The size legend is the usual grey circles, and the colour legend a Venn diagram: hover a circle or an overlap to show only the regions which have exactly those statistics, hover a label to show the regions which have that one.
+Proportional circles can show two or three quantities at once: several datasets on the `size` encoding (`encoding('size', { stats: [...] })`, with their colours in `encoding('color', { values, labels, blendMode, opacity })`; the older `psSettings({ nested })` does the same) draw one circle per statistic at each region, all on the same area scale, centred on the same point and blended by multiplication, so that the overlaps have the colours of a Venn diagram. A region with fruit trees and vineyards but no olives shows the mix of the two colours; a region with all three has the dark centre. The size legend is the usual grey circles, and the colour legend a Venn diagram: hover a circle or an overlap to show only the regions which have exactly those statistics, hover a label to show the regions which have that one.
 
 ```javascript
 const map = eurostatmap
@@ -827,7 +827,9 @@ const map = eurostatmap
     .stat('fruit', { label: 'Fruit trees', eurostatDatasetCode: 'ef_lus_allcrops', filters: { crops: 'F0000', unit: 'HA', uaarea: 'TOTAL', so_eur: 'TOTAL', statinfo: 'TOTAL', time: 2020 }, unitText: 'ha' })
     .stat('olives', { label: 'Olive groves', eurostatDatasetCode: 'ef_lus_allcrops', filters: { crops: 'O1000', unit: 'HA', uaarea: 'TOTAL', so_eur: 'TOTAL', statinfo: 'TOTAL', time: 2020 }, unitText: 'ha' })
     .stat('vines', { label: 'Vineyards', eurostatDatasetCode: 'ef_lus_allcrops', filters: { crops: 'W1000', unit: 'HA', uaarea: 'TOTAL', so_eur: 'TOTAL', statinfo: 'TOTAL', time: 2020 }, unitText: 'ha' })
-    .psSettings({ nested: { stats: ['fruit', 'olives', 'vines'], colors: ['#00ffff', '#f5d200', '#ff1493'] }, maxSize: 28 })
+    .encoding('size', { stats: ['fruit', 'olives', 'vines'] })
+    .encoding('color', { values: ['#00ffff', '#f5d200', '#ff1493'] })
+    .psSettings({ maxSize: 28 })
     .legend({ position: 'top right', sizeLegend: { title: 'Area (hectares)', values: [1000000, 100000, 10000] }, colorLegend: { title: 'Crop' } })
     .build()
 ```

@@ -45,6 +45,12 @@ export const attachThematicApi = function (layer, map) {
     }
 
     const applyEncodingSideEffects = function (encodings) {
+        applyChannelSideEffects(encodings)
+        // a layer type may react to the whole set of encodings (nested circles: several stats on `size`)
+        if (typeof layer.onEncodingChange_ === 'function') layer.onEncodingChange_()
+    }
+
+    const applyChannelSideEffects = function (encodings) {
         const color = encodings?.color
         if (!color) return
 

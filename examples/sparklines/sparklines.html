@@ -15,7 +15,7 @@
                 .title('Regional unemployment trend (mixed NUTS)')
                 .subtitle("Regression test: nutsLevel('mixed') for sparklines")
                 .nutsLevel(2)
-                .stat({
+                .stat('unemployment', {
                     eurostatDatasetCode: 'lfst_r_lfu3rt',
                     filters: { isced11: 'TOTAL', sex: 'T', age: 'Y15-74', unit: 'PC' },
                     dates: ['2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024'],

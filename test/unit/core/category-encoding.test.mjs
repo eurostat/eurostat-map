@@ -24,3 +24,11 @@ test('a categorical colour encoding is not a statistic to classify', () => {
     assert.equal(layer.getEncodingStat('color', 'color'), undefined)
     assert.equal('categoryOnSymbols_' in layer, false)
 })
+
+test('a layer type can react to the set of encodings', () => {
+    let calls = 0
+    const layer = make({ onEncodingChange_: () => calls++ })
+    layer.encoding('size', { stats: ['a', 'b'] })
+    layer.encoding({ color: { values: ['#f00', '#00f'] } })
+    assert.equal(calls, 2)
+})

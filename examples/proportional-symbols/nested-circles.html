@@ -30,15 +30,11 @@
                 .stat('fruit', crop('Fruit trees', 'F0000'))
                 .stat('olives', crop('Olive groves', 'O1000'))
                 .stat('vines', crop('Vineyards', 'W1000'))
-                .psSettings({
-                    nested: {
-                        stats: ['fruit', 'olives', 'vines'],
-                        colors: ['#00ffff', '#f5d200', '#ff1493'],
-                    },
-                    minSize: 1,
-                    maxSize: 28,
-                    sizeScale: 'sqrt',
-                })
+                // one circle per crop, all on the same area scale: several datasets on the size channel,
+                // and a colour for each one
+                .encoding('size', { stats: ['fruit', 'olives', 'vines'] })
+                .encoding('color', { values: ['#00ffff', '#f5d200', '#ff1493'] })
+                .psSettings({ minSize: 1, maxSize: 28, sizeScale: 'sqrt' })
                 .legend({
                     position: 'top right',
                     boxOpacity: 0.9,

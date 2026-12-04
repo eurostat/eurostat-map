@@ -50,6 +50,17 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
     //shape
     // nested circles, one per statistic: { stats, colors, labels, blendMode, opacity }, or null
     layer.psNested_ = null
+    // encoding('size', { stats: [a, b, c] }) draws nested circles; encoding('color', { values, labels, blendMode, opacity }) styles them
+    layer.onEncodingChange_ = function () {
+        const size = layer.encodings_?.size
+        if (!(size?.stats?.length > 1)) return
+        const color = layer.encodings_.color || {}
+        const nested = { stats: size.stats, colors: color.values, labels: color.labels, blendMode: color.blendMode, opacity: color.opacity }
+        Object.keys(nested).forEach((k) => nested[k] === undefined && delete nested[k])
+        layer.psNested_ = normaliseNested(nested)
+        layer._nestedSizeData_ = undefined
+        layer.psShape_ = 'circle'
+    }
     layer.psShape_ = 'circle' // accepted values: circle, bar, square, star, diamond, wye, cross, triangle, spike, arrow
     layer.psCustomShape_ = undefined
     layer.psCustomSVG_ = undefined
