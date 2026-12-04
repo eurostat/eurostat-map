@@ -28,7 +28,8 @@
                 .map('pie')
                 .title('Utilised agricultural area by main use')
                 .nutsLevel(2)
-                .statPie({
+                // the dataset (one value per land use, with the share of each in `categoryCodes`)...
+                .stat('landUse', {
                     eurostatDatasetCode: 'ef_lus_main',
                     filters: { crops: 'UAA', so_eur: 'TOTAL', uaarea: 'TOTAL', unit: 'HA', time: '2020' },
                     categoryParameter: 'crops',
@@ -38,6 +39,8 @@
                     totalCode: 'UAA',
                     unitText: 'ha',
                 })
+                // ...linked to the parts of the circles
+                .encoding('composition', { stat: 'landUse' })
                 .compositionSettings({
                     type: 'stripedCircle',
                     order: ['ARA', 'J0000T', 'PECR', 'other'], // from left to right
