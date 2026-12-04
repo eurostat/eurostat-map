@@ -8,6 +8,10 @@
 export interface StatConfig {
     /** Custom data keyed by region ID. Use instead of a remote data source. */
     customData?: Record<string, number | string | { value: number | string; status?: string }>
+    /** A network dataset (flow maps): the nodes, which are regions or have their own x and y. Bind it with `encoding('width' | 'size', { stat })`. */
+    nodes?: Array<{ id: string; name?: string; x?: number; y?: number; [key: string]: any }>
+    /** A network dataset (flow maps): the links between the nodes, with the value which sets their width. */
+    links?: Array<{ source: string; target: string; value: number; [key: string]: any }>
     /** Eurostat dataset code. e.g. 'demo_r_d3dens' */
     eurostatDatasetCode?: string
     /**

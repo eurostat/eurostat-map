@@ -39,8 +39,6 @@ export interface EncodingConfig {
     max?: number
     /** `rotation`: degrees turned from straight down by `max`. @default 75 */
     sweep?: number
-    /** `size` on flow maps: a function from the total of a node to its radius. */
-    scale?: any
     /** `stroke`: the colour of lines (flow maps): a CSS colour or a function of the link. */
     color?: string | ((link: any) => string)
     /** `width`: the narrowest line or shaft. */
