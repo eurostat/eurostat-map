@@ -33,11 +33,16 @@ export interface ChoroplethConfig extends MapConfig {
      * keyed by the raw data value (e.g. `{ '-': '#cccccc' }` for regions whose value is the
      * string '-'). Matching regions get their own legend/tooltip entry instead of being
      * classified numerically or treated as generic "no data". */
+    /** @deprecated Use `encoding('fill', { stat, categories: { code: { fill, label } } })`. */
     categoryFillStyle?: { [rawValue: string]: string }
     /** Legend/tooltip text for each extra category, keyed by the same raw data value as
      * `categoryFillStyle`. Ex.: `{ '-': 'No railway lines' }` */
+    /** @deprecated Use `encoding('fill', { stat, categories: { code: { fill, label } } })`. */
     categoryText?: { [rawValue: string]: string }
-    /** Name of the statistic whose values pick the category of each region, instead of the map's main one: a region keeps its number and also gets the category's colour and legend entry. */
+    /**
+     * Name of the statistic whose values pick the category of each region, instead of the map's main one: a region keeps its number and also gets the category's colour and legend entry.
+     * @deprecated Use `encoding('fill', { stat, categories })` (on a choropleth, `overrides` of the numeric `fill`).
+     */
     categoryStat?: string
 
     /** Value transformation (for continuous schemes). */

@@ -73,13 +73,23 @@ export interface ProportionalSymbolConfig extends MapConfig {
      * Fill styles for categorical exceptions, keyed by raw value - colors the matching region's
      * own polygon, independently of its symbol (which represents a separate, numeric value and
      * doesn't render at all for a region whose value is a category with no magnitude).
+     * @deprecated Use `encoding('fill', { stat, categories: { code: { fill, label } } })`.
      */
     categoryFillStyle?: { [rawValue: string]: string }
-    /** Legend and tooltip labels for categorical exceptions, keyed by raw value. */
+    /**
+     * Legend and tooltip labels for categorical exceptions, keyed by raw value.
+     * @deprecated Use `encoding('fill', { stat, categories: { code: { fill, label } } })`.
+     */
     categoryText?: { [rawValue: string]: string }
-    /** Name of the statistic whose values pick the category of each region, instead of the map's main one: a region keeps its number and also gets the category's colour and legend entry. */
+    /**
+     * Name of the statistic whose values pick the category of each region, instead of the map's main one: a region keeps its number and also gets the category's colour and legend entry.
+     * @deprecated Use `encoding('fill', { stat, categories })` (on a choropleth, `overrides` of the numeric `fill`).
+     */
     categoryStat?: string
-    /** With `categoryFillStyle`: colour the symbols of the regions of a category, instead of the regions themselves. */
+    /**
+     * With `categoryFillStyle`: colour the symbols of the regions of a category, instead of the regions themselves.
+     * @deprecated Use `encoding('fill', { stat, categories })`: symbols take the colour.
+     */
     categoryOnSymbols?: boolean
 
     /** Direction and proportions of `psShape: 'arrow'` symbols. Angles are degrees clockwise from pointing up. */

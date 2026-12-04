@@ -6,15 +6,19 @@ import type { ProportionalSymbolSettings } from './ProportionalSymbolConfig'
  * Proportional symbol map object
  */
 export interface ProportionalSymbolMap extends MapInstance {
+    /** @deprecated Use `encoding('fill', { stat, categories: { code: { fill, label } } })`. */
     categoryFillStyle(): { [rawValue: string]: string } | undefined
     categoryFillStyle(v: { [rawValue: string]: string }): this
 
+    /** @deprecated Use `encoding('fill', { stat, categories: { code: { fill, label } } })`. */
     categoryText(): { [rawValue: string]: string } | undefined
     categoryText(v: { [rawValue: string]: string }): this
 
+    /** @deprecated Use `encoding('fill', { stat, categories })` (on a choropleth, `overrides` of the numeric `fill`). */
     categoryStat(): string | undefined
     categoryStat(v: string): this
 
+    /** @deprecated Use `encoding('fill', { stat, categories })`: symbols take the colour. */
     categoryOnSymbols(): boolean
     categoryOnSymbols(v: boolean): this
 

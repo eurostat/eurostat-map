@@ -81,11 +81,18 @@ export interface BarMapConfig extends MapConfig {
     /**
      * Fill styles for categorical exceptions, keyed by raw value - colors the matching region's
      * own polygon, independently of its bar symbol.
+     * @deprecated Use `encoding('fill', { stat, categories: { code: { fill, label } } })`.
      */
     categoryFillStyle?: { [rawValue: string]: string }
-    /** Legend and tooltip labels for categorical exceptions, keyed by raw value. */
+    /**
+     * Legend and tooltip labels for categorical exceptions, keyed by raw value.
+     * @deprecated Use `encoding('fill', { stat, categories: { code: { fill, label } } })`.
+     */
     categoryText?: { [rawValue: string]: string }
-    /** Name of the statistic whose values pick the category of each region, instead of the map's main one: a region keeps its number and also gets the category's colour and legend entry. */
+    /**
+     * Name of the statistic whose values pick the category of each region, instead of the map's main one: a region keeps its number and also gets the category's colour and legend entry.
+     * @deprecated Use `encoding('fill', { stat, categories })` (on a choropleth, `overrides` of the numeric `fill`).
+     */
     categoryStat?: string
     /** Legend. */
     legend?: BarChartLegendConfig | false

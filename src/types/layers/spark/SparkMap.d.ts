@@ -57,6 +57,9 @@ export interface SparkMap extends MapInstance {
 
     /** Manually set sparkline data instead of fetching it from Eurostat. */
     sparklineData(dataObject: Record<string, Record<string, number>>): this
-    /** Configure fetching data from Eurostat and generating spark lines. */
+    /**
+     * Configure fetching data from Eurostat and generating spark lines.
+     * @deprecated Use `stat(name, { ..., dates })` with `encoding('series', { stat: name })`.
+     */
     statSpark(config: SparkStatConfig): this
 }

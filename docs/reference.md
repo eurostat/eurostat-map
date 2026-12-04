@@ -255,6 +255,8 @@ eurostatmap
 
 Backward-compatible forms are still supported, including channel-named stats such as `.stat('size', ...)` and legacy positional composition signatures.
 
+Marked `@deprecated` in the typings (they still work, and print no warning, since the IMAGE tool and exported maps use some of them): `categoryStat`, `categoryFillStyle`, `categoryText`, `categoryOnSymbols` (use a `fill` encoding with `categories`), `flowGraph` (a network dataset with `width`), `statPie`, `statBar`, `statWaffle`, `statStripe`, `statCoxcomb` (a `stat` with `categoryParameter`/`times`, bound with `composition`) and `statSpark` (a `stat` with `dates`, bound with `series`).
+
 Colour by a **category** (a text value per region, such as the euro area or not) with `categories` on the `fill` encoding (`color` is the same channel on proportional symbol maps). The dataset can come from `customData` or any other source; on proportional symbol maps the symbols take the colour, on choropleths the regions of a category keep their number and also get the category colour and a legend entry:
 
 ```javascript

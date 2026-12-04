@@ -107,7 +107,10 @@ export interface FlowBundleSettings {
  * Configuration for flow maps.
  */
 export interface FlowMapConfig extends MapConfig {
-    /** Flow graph. */
+    /**
+     * Flow graph.
+     * @deprecated Use `stat(name, { nodes, links })` with `encoding('width', { stat: name })`.
+     */
     flowGraph?: FlowGraph
 
     /** Grouped flow settings object. */

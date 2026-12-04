@@ -67,6 +67,7 @@ export interface StripeMap extends MapInstance {
     statCodes(): string[] | undefined
     statCodes(v: string[] | undefined): this
 
+    /** @deprecated Use `stat(name, { ..., categoryParameter, categoryCodes })` with `encoding('composition', { stat: name })`. */
     statStripe(config: CompositionStatConfig): this
     /** @deprecated Legacy positional signature. Prefer statStripe({ categoryParameter, categoryCodes, ... }). */
     statStripe(

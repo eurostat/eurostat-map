@@ -219,6 +219,13 @@ export const decorateCoxcombLayer = function (out, config) {
      *   unitText: 'Tourist nights'
      * })
      */
+    // stat('name', { times, categoryCodes, ... }): a dataset with a time and a category dimension, bound with encoding('composition')
+    out.handleStatConfig = function (cfg) {
+        if (!(cfg?.times && (cfg.categoryCodes || cfg.stat?.categoryCodes))) return false
+        out.statCoxcomb(cfg)
+        return true
+    }
+
     out.statCoxcomb = function (config) {
         // ── Backwards compat: flatten nested stat object ─────────────────────
         if (config.stat) {

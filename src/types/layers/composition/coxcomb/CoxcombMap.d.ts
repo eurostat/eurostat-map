@@ -72,5 +72,6 @@ export interface CoxcombMap extends MapInstance {
     /** @deprecated Use coxcombSettings({ offsets }) */
     coxcombOffsets(v: { x: number; y: number }): this
 
+    /** @deprecated Use `stat(name, { ..., times, categoryCodes })` with `encoding('composition', { stat: name })`. */
     statCoxcomb(config: CoxcombStatConfig): this
 }

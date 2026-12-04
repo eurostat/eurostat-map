@@ -151,6 +151,7 @@ export interface BarMap extends MapInstance {
     statCodes(): string[] | undefined
     statCodes(v: string[] | undefined): this
 
+    /** @deprecated Use `stat(name, { ..., categoryParameter, categoryCodes })` with `encoding('composition', { stat: name })`. */
     statBar(config: CompositionStatConfig): this
     /** @deprecated Legacy positional signature. Prefer statBar({ categoryParameter, categoryCodes, ... }). */
     statBar(

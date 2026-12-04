@@ -57,12 +57,15 @@ export interface ChoroplethMap extends MapInstance {
     noDataFillStyle(): string
     noDataFillStyle(style: string): this
 
+    /** @deprecated Use `encoding('fill', { stat, categories: { code: { fill, label } } })`. */
     categoryFillStyle(): { [rawValue: string]: string } | undefined
     categoryFillStyle(v: { [rawValue: string]: string }): this
 
+    /** @deprecated Use `encoding('fill', { stat, categories: { code: { fill, label } } })`. */
     categoryText(): { [rawValue: string]: string } | undefined
     categoryText(v: { [rawValue: string]: string }): this
 
+    /** @deprecated Use `encoding('fill', { stat, categories })` (on a choropleth, `overrides` of the numeric `fill`). */
     categoryStat(): string | undefined
     categoryStat(v: string): this
 

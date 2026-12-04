@@ -5,6 +5,7 @@ import type { FlowGraph, FlowColor, FlowCurvatureSettings, FlowWidthGradientSett
  * Flow map type.
  */
 export interface FlowMap extends MapInstance {
+    /** @deprecated Use `stat(name, { nodes, links })` with `encoding('width', { stat: name })`. */
     flowGraph(): FlowGraph
     flowGraph(v: FlowGraph): this
 

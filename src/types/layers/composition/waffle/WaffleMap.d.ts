@@ -105,6 +105,7 @@ export interface WaffleMap extends MapInstance {
     statCodes(): string[] | undefined
     statCodes(v: string[] | undefined): this
 
+    /** @deprecated Use `stat(name, { ..., categoryParameter, categoryCodes })` with `encoding('composition', { stat: name })`. */
     statWaffle(config: CompositionStatConfig): this
     /** @deprecated Legacy positional signature. Prefer statWaffle({ categoryParameter, categoryCodes, ... }). */
     statWaffle(

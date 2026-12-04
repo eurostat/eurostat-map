@@ -196,7 +196,7 @@ export const attachStatAccessors = function (out) {
         // Keep stat()/statData() map-owned to avoid map <-> layer forwarding recursion, but let
         // the active layer explicitly handle this specialized config shape when required.
         // A name given to such a config changes nothing: the layer names the datasets itself.
-        const special = arguments.length === 1 ? k : arguments.length === 2 && v?.dates ? v : null
+        const special = arguments.length === 1 ? k : arguments.length === 2 && (v?.dates || v?.times) ? v : null
         if (special && typeof special === 'object' && !Array.isArray(special)) {
             const layer = out.activeLayer?.()
             const handler =

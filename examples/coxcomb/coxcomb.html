@@ -122,7 +122,9 @@
                     .subtitle(config.subtitle)
                     .scale('60M')
                     .nutsLevel(config.nutsLevel)
-                    .statCoxcomb(config.data)
+                    // the dataset (a time and a category dimension), bound to the wedges of the coxcombs
+                    .stat('series', config.data)
+                    .encoding('composition', { stat: 'series' })
                     .coxcombSettings({ minRadius: 5, maxRadius: 40, strokeFill: 'white', strokeWidth: 0.1, rings: false })
                     .legend({
                         x: 570,
