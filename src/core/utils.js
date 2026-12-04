@@ -409,6 +409,18 @@ export function categoryValueOf(layer, statOf, main, id) {
     return data?.get(id)?.value
 }
 
+/**
+ * The fill of an extra category (`categoryFillStyle`) for a raw value, or undefined if the value is not one of the categories.
+ *
+ * @param {Object} layer layer or map holding `categoryFillStyle_`
+ * @param {*} value raw value of a region
+ * @returns {string|undefined}
+ */
+export function categoryFillOf(layer, value) {
+    const fills = layer.categoryFillStyle_
+    return value !== undefined && fills && Object.prototype.hasOwnProperty.call(fills, value) ? fills[value] : undefined
+}
+
 export function fromCategoryEcl(ecl) {
     return typeof ecl === 'string' && ecl.startsWith(CATEGORY_ECL_PREFIX) ? ecl.slice(CATEGORY_ECL_PREFIX.length) : undefined
 }

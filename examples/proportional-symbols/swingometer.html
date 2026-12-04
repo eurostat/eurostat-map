@@ -64,10 +64,6 @@
                     .nutsLevel(2)
                     .scale('60M')
                     .psSettings({ shape: 'arrow', sizeScale: 'sqrt', maxSize: 40 })
-                    .psArrowSettings({
-                        headRatio: 2.2, // head width, in shaft widths
-                        headElongation: 1, // head length, in head widths
-                    })
                     // the datasets...
                     .stat('population', { customData: size, unitText: 'inhabitants' })
                     .stat('swing', { customData: swing, unitText: '%' })

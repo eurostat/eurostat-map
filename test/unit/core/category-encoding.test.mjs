@@ -84,3 +84,31 @@ test("encoding('fill', { stats }) feeds bivariate x and y, and the trivariate co
     tri.encoding('fill', { stats: ['a', 'b', 'c'] })
     assert.deepEqual(tri.getEncodingStats('color'), ['a', 'b', 'c'])
 })
+
+test("encoding('x') and encoding('y') on a bivariate layer point to fill stats, once", () => {
+    const seen = []
+    const original = console.warn
+    console.warn = (m) => seen.push(m)
+    try {
+        const layer = make({ breaks2_: [] })
+        layer.encoding('x', { stat: 'a' })
+        layer.encoding('y', { stat: 'b' })
+        layer.encoding('x') // reading is not a use
+        const fresh = make({ breaks2_: [] })
+        fresh.encoding('fill', { stats: ['a', 'b'] })
+        assert.deepEqual([fresh.encoding('x').stat, fresh.encoding('y').stat], ['a', 'b'])
+    } finally {
+        console.warn = original
+    }
+    assert.equal(seen.length, 1)
+    assert.match(seen[0], /encoding\('fill', \{ stats: \[x, y\] \}\)/)
+})
+
+test('categoryFillOf gives the fill of a category value, and nothing for other values', async () => {
+    const { categoryFillOf } = await import('../../../src/core/utils.js')
+    const layer = { categoryFillStyle_: { '-': '#f0f' } }
+    assert.equal(categoryFillOf(layer, '-'), '#f0f')
+    assert.equal(categoryFillOf(layer, 12), undefined)
+    assert.equal(categoryFillOf(layer, undefined), undefined)
+    assert.equal(categoryFillOf({}, '-'), undefined)
+})

@@ -21,7 +21,7 @@ export const DEFAULT_ARROW_SETTINGS = {
 /**
  * The settings of the arrows of a layer: the defaults, `psArrowSettings` (the fixed geometry of the arrows) and what the
  * `rotation` and `width` encodings say (the datasets which turn the arrows and set the width of their shafts).
- * `encoding('rotation', { stat, max, sweep })`, `encoding('width', { stat, scale, min, max })`.
+ * `encoding('rotation', { stat, max, sweep })`, `encoding('width', { stat, scale, min, max, headRatio, headElongation })`.
  */
 export function arrowSettingsOf(layer) {
     const settings = { ...DEFAULT_ARROW_SETTINGS, ...layer.psArrowSettings_ }
@@ -37,6 +37,8 @@ export function arrowSettingsOf(layer) {
         if (width.min !== undefined) settings.minWidth = width.min
         if (width.max !== undefined) settings.maxWidth = width.max
         if (width.scale !== undefined) settings.widthScale = width.scale
+        if (width.headRatio !== undefined) settings.headRatio = width.headRatio
+        if (width.headElongation !== undefined) settings.headElongation = width.headElongation
     }
     return settings
 }

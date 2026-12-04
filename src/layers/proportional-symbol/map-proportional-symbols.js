@@ -4,7 +4,7 @@ import { piecewise, interpolateLab } from 'd3-interpolate'
 import * as StatMap from '../../core/stat-map.js'
 import * as ProportionalSymbolLegend from '../../legend/proportional-symbol/legend-proportional-symbols.js'
 import * as RankedBarChart from '../../core/decoration/ranked-bar-chart.js'
-import { spaceAsThousandSeparator, executeForAllInsets, toCategoryEcl, categoryValueOf, getRegionsSelector, getTextColorForBackground } from '../../core/utils.js'
+import { spaceAsThousandSeparator, executeForAllInsets, toCategoryEcl, categoryValueOf, categoryFillOf, getRegionsSelector, getTextColorForBackground } from '../../core/utils.js'
 import { applyPatternFill } from '../../core/decoration/pattern-fill.js'
 import { shadeClass, shadeColor } from '../../core/category-shading.js'
 import { runDorlingSimulation, stopDorlingSimulation } from '../../core/dorling/dorling.js'
@@ -444,11 +444,7 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
             const getCategoryColor = (rg) => {
                 // (categoryOnSymbols colours the symbols of the category, and leaves the regions as they are)
                 if (layer.categoryOnSymbols_) return undefined
-                const value = categoryOf(rg)
-                if (value !== undefined && layer.categoryFillStyle_ && Object.prototype.hasOwnProperty.call(layer.categoryFillStyle_, value)) {
-                    return layer.categoryFillStyle_[value]
-                }
-                return undefined
+                return categoryFillOf(layer, categoryOf(rg))
             }
 
             // In layered maps with a base layer, preserve region ecl classes from the base
@@ -530,8 +526,8 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
         const fillOf = function () {
             if (symbolCategory) {
                 const id = this.__data__?.properties?.id ?? this.parentNode?.__data__?.properties?.id
-                const value = categoryValueOf(layer, (name) => layer.statData(name), sizeData, id)
-                if (value !== undefined && Object.prototype.hasOwnProperty.call(layer.categoryFillStyle_, value)) return layer.categoryFillStyle_[value]
+                const fill = categoryFillOf(layer, categoryValueOf(layer, (name) => layer.statData(name), sizeData, id))
+                if (fill !== undefined) return fill
             }
             return styleOf(this).fill
         }

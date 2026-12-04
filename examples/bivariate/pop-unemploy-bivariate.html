@@ -30,13 +30,12 @@
                     unitText: 'inh./km²',
                     filters: { time: 2024 },
                 })
-                .encoding('x', { stat: 'population-density' })
                 .stat('unemployment', {
                     eurostatDatasetCode: 'lfst_r_lfu3rt',
                     filters: { age: 'Y20-64', sex: 'T', unit: 'PC', time: 2024 },
                     unitText: '% unemployed',
                 })
-                .encoding('y', { stat: 'unemployment' })
+                .encoding('fill', { stats: ['population-density', 'unemployment'] })
                 .numberOfClasses(n)
                 .legend({
                     label1: 'Inhabitants per km²',

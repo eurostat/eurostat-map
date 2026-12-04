@@ -1,6 +1,7 @@
 // src/core/layer.js
 import { select } from 'd3-selection'
 import { getRole } from './layer-registry'
+import { warnDeprecated } from './errors'
 import * as Legend from '../legend/legend'
 
 /** @typedef {import('../types/core/MapInstance').MapInstance} MapInstance */
@@ -156,6 +157,11 @@ export const attachThematicApi = function (layer, map) {
     // forwarder (forwardChainableMethod) substitutes the map as the return value.
     layer.encoding = function (channel, config) {
         if (!arguments.length) return layer.encodings_
+        // the two datasets of a bivariate colour are one binding: encoding('fill', { stats: [x, y] })
+        const named = typeof channel === 'string' || channel instanceof String ? [channel] : Object.keys(channel || {})
+        if (arguments.length !== 1 || typeof channel !== 'string')
+            if (named.some((c) => c === 'x' || c === 'y') && 'breaks2_' in layer)
+                warnDeprecated(layer, "encoding('x') and encoding('y')", "encoding('fill', { stats: [x, y] })")
         if (arguments.length === 1) {
             if (typeof channel === 'string' || channel instanceof String) return layer.encodings_[canon(channel)]
             const encodings = canonAll(channel)

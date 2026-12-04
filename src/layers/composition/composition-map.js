@@ -2,7 +2,7 @@ import { scaleSqrt, scaleLinear } from 'd3-scale'
 import { select } from 'd3-selection'
 import { extent } from 'd3-array'
 import { getCentroidsGroup } from '../../core/geo/centroids'
-import { formatRawValue, categoryValueOf } from '../../core/utils'
+import { formatRawValue, categoryValueOf, categoryFillOf } from '../../core/utils'
 import { DEFAULT_CATEGORICAL_COLORS } from '../../core/color-palettes'
 import { warnDeprecated } from '../../core/errors'
 //types
@@ -465,11 +465,7 @@ export const buildCompositionCategoryColorFn = function (map, layer) {
     if (!layer.categoryFillStyle_) return undefined
     const defaultData = map.statData()
     return (regionId) => {
-        const value = categoryValueOf(layer, (name) => map.statData(name), defaultData, regionId)
-        if (value !== undefined && Object.prototype.hasOwnProperty.call(layer.categoryFillStyle_, value)) {
-            return layer.categoryFillStyle_[value]
-        }
-        return undefined
+        return categoryFillOf(layer, categoryValueOf(layer, (name) => map.statData(name), defaultData, regionId))
     }
 }
 

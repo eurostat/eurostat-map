@@ -44,6 +44,10 @@ export interface EncodingConfig {
     color?: string | ((link: any) => string)
     /** `width`: the narrowest line or shaft. */
     min?: number
+    /** `width` on arrow symbols: how many times as wide as its shaft the head is (plus 2 px). @default 1.6 */
+    headRatio?: number
+    /** `width` on arrow symbols: the length of the head as a multiple of its width. @default 0.8 */
+    headElongation?: number
     /** `composition` with several datasets as parts: the colour of each part, in the order of `stats`. */
     fill?: string[]
     /** Category codes when using array-based values or labels. */

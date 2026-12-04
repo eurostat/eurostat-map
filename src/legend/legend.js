@@ -455,7 +455,7 @@ export const legend = function (map) {
             if (layer.encodings_['color'] && !layer.encodings_['color'].categories) {
                 return layer.getEncodingStatData('color')
             }
-            if (layer.encodings_['fill']) {
+            if (layer.encodings_['fill']?.stat) {
                 return layer.getEncodingStatData('fill')
             }
         }
