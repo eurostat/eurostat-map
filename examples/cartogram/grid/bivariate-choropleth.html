@@ -23,13 +23,13 @@
                 .nutsLevel(0)
                 .nutsYear(2016)
                 .stat('statV1', { eurostatDatasetCode: 'demo_r_d3dens', unitText: 'inh./km²', filters: { time: 2021 } })
-                .encoding('x', { stat: 'statV1' })
                 .stat('statV2', {
                     eurostatDatasetCode: 'lfst_r_lfu3rt',
                     filters: { age: 'Y20-64', sex: 'T', unit: 'PC', time: 2021 },
                     unitText: '%',
                 })
-                .encoding('y', { stat: 'statV2' })
+                // two datasets, one colour: the fill shows both at once
+                .encoding('fill', { stats: ['statV1', 'statV2'] })
                 .legend({
                     squareSize: 100,
                     label1: 'Inhabitants per km²',

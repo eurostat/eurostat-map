@@ -29,7 +29,7 @@
                 .stat('older', ageShare('Aged 65 and over', 'PC_Y65_MAX'))
 
             map.addLayer('trivariateChoropleth')
-                .encoding('color', { stats: ['young', 'middle', 'older'] })
+                .encoding('fill', { stats: ['young', 'middle', 'older'] })
                 .vennSettings({})
                 .legend({
                     position: 'top right',

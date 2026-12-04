@@ -52,7 +52,20 @@ export const attachThematicApi = function (layer, map) {
 
     // Proportional symbol layers keep their colour under 'color'; 'fill' is the same channel there (Bertin's value and hue)
     const canon = (channel) => (channel === 'fill' && 'psNested_' in layer ? 'color' : channel)
-    const canonAll = (encodings) => Object.fromEntries(Object.entries(encodings || {}).map(([k, v]) => [canon(k), v]))
+    const canonAll = (encodings) => {
+        const out = Object.fromEntries(Object.entries(encodings || {}).map(([k, v]) => [canon(k), v]))
+        return expandFillStats(out)
+    }
+    // encoding('fill', { stats: [a, b] }) on a bivariate map, { stats: [a, b, c] } on a trivariate one: the datasets which together
+    // set the colour. The layers read them from the channels they always had (x and y, color).
+    const expandFillStats = (encodings) => {
+        const fill = encodings.fill
+        if (!fill?.stats?.length) return encodings
+        const { fill: _fill, ...rest } = encodings
+        if ('breaks2_' in layer) return { ...rest, x: { ...fill, stat: fill.stats[0], stats: undefined }, y: { ...fill, stat: fill.stats[1], stats: undefined } }
+        if ('ternaryCodes_' in layer) return { ...rest, color: fill }
+        return encodings
+    }
 
     // Colour by category: a categorical dataset and, for each code, its fill and legend label. It maps onto the category*
     // settings which the layers read (symbols on proportional symbol maps, regions on choropleths and categorical maps).
@@ -150,8 +163,9 @@ export const attachThematicApi = function (layer, map) {
             applyEncodingSideEffects(encodings)
             return layer
         }
-        layer.encodings_[canon(channel)] = config
-        applyEncodingSideEffects({ [canon(channel)]: config })
+        const expanded = canonAll({ [channel]: config })
+        layer.encodings_ = { ...layer.encodings_, ...expanded }
+        applyEncodingSideEffects(expanded)
         return layer
     }
 

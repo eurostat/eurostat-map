@@ -781,8 +781,7 @@ eurostatmap
         filters: { age: 'Y20-64', sex: 'T', unit: 'PC', time: 2017 },
         unitText: '%',
     })
-    .encoding('x', { stat: 'populationDensity' })
-    .encoding('y', { stat: 'unemploymentRate' })
+    .encoding('fill', { stats: ['populationDensity', 'unemploymentRate'] })
     .numberOfClasses(4)
     .build()
 ```
@@ -801,11 +800,10 @@ eurostatmap
 | _map_.**classToFillStyle**([*value*]) | Function | _auto_        | A function returning the colors for each pair of classes i,j.                                                                                          |
 | _map_.**noDataFillStyle**([*value*])  | color    | _"lightgray"_ | The fill style to be used for regions where no data is available.                                                                                      |
 
-By default, bivariate maps read datasets `v1` and `v2`. You can override this through encodings:
+By default, bivariate maps read datasets `v1` and `v2`. Bind your own with the `fill` encoding, which takes the two datasets that together set the colour (`encoding('x', ...)` and `encoding('y', ...)` still work):
 
 ```javascript
-.encoding('x', { stat: 'myFirstDataset' })
-.encoding('y', { stat: 'mySecondDataset' })
+.encoding('fill', { stats: ['myFirstDataset', 'mySecondDataset'] })
 ```
 
 ### Venn choropleth
@@ -819,7 +817,7 @@ const map = eurostatmap.map()
     .stat('older', olderPopulationStat)
 
 map.addLayer('trivariateChoropleth')
-    .encoding('color', { stats: ['young', 'middle', 'older'] })
+    .encoding('fill', { stats: ['young', 'middle', 'older'] })
     .vennSettings({})
     .legend({ title: 'Population shares', labels: ['15–29', '45–64', '65+'] })
 

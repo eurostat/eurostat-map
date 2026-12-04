@@ -64,3 +64,15 @@ test("encoding('composition', { stats }) names the parts with their colours and 
     assert.deepEqual(layer.catColors_, { a: '#f00', b: '#00f' })
     assert.deepEqual(layer.catLabels_, { a: 'A', b: 'B' })
 })
+
+test("encoding('fill', { stats }) feeds bivariate x and y, and the trivariate colour", () => {
+    const biv = make({ breaks2_: undefined })
+    biv.encoding('fill', { stats: ['a', 'b'] })
+    assert.equal(biv.encoding('x').stat, 'a')
+    assert.equal(biv.encoding('y').stat, 'b')
+    assert.equal(biv.encoding('fill'), undefined)
+
+    const tri = make({ ternaryCodes_: ['v1', 'v2', 'v3'] })
+    tri.encoding('fill', { stats: ['a', 'b', 'c'] })
+    assert.deepEqual(tri.getEncodingStats('color'), ['a', 'b', 'c'])
+})

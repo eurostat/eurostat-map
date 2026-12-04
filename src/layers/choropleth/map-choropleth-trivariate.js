@@ -122,7 +122,7 @@ export const decorateTrivariateChoroplethLayer = function (out, config) {
         if (!out._ternaryInvalid) return true
         reportConfigError(
             map,
-            "Trivariate maps need encoding('color', { stats: [a, b, c] }) with the names of three statistics" +
+            "Trivariate maps need encoding('fill', { stats: [a, b, c] }) with the names of three statistics" +
                 (unknown.length ? `: there is no statistic named '${unknown.join("', '")}'.` : '.')
         )
         return false
