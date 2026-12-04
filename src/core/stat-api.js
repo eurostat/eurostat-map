@@ -203,7 +203,11 @@ export const attachStatAccessors = function (out) {
                 layer && Object.prototype.hasOwnProperty.call(layer, 'handleStatConfig') && typeof layer.handleStatConfig === 'function'
                     ? layer.handleStatConfig
                     : null
-            if (handler?.call(layer, special)) return out
+            if (handler?.call(layer, special)) {
+                // a named time series (`dates`): the dataset which `encoding('series', { stat })` binds
+                if (arguments.length === 2) out.series_ = { ...out.series_, [k]: v }
+                return out
+            }
         }
 
         //legacy multi-argument API for categorical composition stats:

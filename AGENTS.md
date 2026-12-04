@@ -144,13 +144,13 @@ dataset which visual variable it is: a quantity is `size`, a category is `color`
   channel-named stats (`.stat('size', ...)`) without `encoding`, the legacy `categoryStat` family, the old positional
   composition signatures. They still work for old callers; they are not how we show the library.
 - Nested circles are `encoding('size', { stats: [...] })` + `encoding('color', { values })`; sparklines name their dataset
-  (`.stat('unemployment', { dates, ... })`).
+  (`.stat('unemployment', { dates, ... })` + `.encoding('series', { stat: 'unemployment' })`).
 - Flow maps: `.stat('trade', { nodes, links })` + `.encoding('width', { stat: 'trade' })` + `.encoding('stroke', { color })`; node circles `.encoding('size', { stat: 'trade' })`; exporter/importer regions
   `.encoding('fill', { categories: { exporter, importer } })` (not `flowSettings({ nodes, regionColors })`).
   Composition parts: `.encoding('composition', { stats: [...], fill: [...], labels: [...] })`.
 - A dataset with a category dimension is `.stat('landUse', { eurostatDatasetCode, filters, categoryParameter, categoryCodes, categoryLabels, categoryColors })`
   + `.encoding('composition', { stat: 'landUse' })`, not `statPie`/`statBar`/`statWaffle`.
-- Exceptions stay as they are until the library has an encoding for them: the time-series helpers (`statCoxcomb`, sparkline `dates`) and the frozen publication maps (`RYB`, `URE`, `statistics-explained`,
+- Exceptions stay as they are until the library has an encoding for them: the coxcomb time helper (`statCoxcomb`) and the frozen publication maps (`RYB`, `URE`, `statistics-explained`,
   which load a pinned vendor bundle). Do not "convert" those; if a gap blocks a conversion, add the encoding to the library.
 - Grep for legacy forms before committing an example: `grep -nE "\.stat\(\s*\{|statData\(\)\.setData|categoryStat" file.html`.
 

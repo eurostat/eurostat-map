@@ -3,7 +3,7 @@
 import { reportConfigError } from './errors.js'
 import { suggestOption } from './option-check.js'
 
-export const ENCODING_CHANNELS = ['fill', 'color', 'size', 'x', 'y', 'composition', 'opacity', 'ring', 'height', 'width', 'left', 'right', 'alpha', 'v1', 'v2', 'v3', 'shade', 'rotation', 'shape', 'stroke', 'pattern']
+export const ENCODING_CHANNELS = ['fill', 'color', 'size', 'x', 'y', 'composition', 'opacity', 'ring', 'height', 'width', 'left', 'right', 'alpha', 'v1', 'v2', 'v3', 'shade', 'rotation', 'shape', 'stroke', 'pattern', 'series']
 
 /** ISO country codes that NUTS spells differently */
 const NUTS_CODES = { GR: 'EL', GB: 'UK' }
@@ -70,7 +70,7 @@ export function checkMapSetup(map) {
             }
             const names = encoding?.stats || (encoding?.stat ? [encoding.stat] : [])
             names.forEach((name) => {
-                if (map.stat_?.[name] || map.graphs_?.[name] || map.statMeta_?.[name] || map.statData_?.[name]?.hasData()) return
+                if (map.stat_?.[name] || map.graphs_?.[name] || map.series_?.[name] || map.statMeta_?.[name] || map.statData_?.[name]?.hasData()) return
                 reportConfigError(map, `encoding('${channel}') uses a statistic named '${name}', which does not exist.`)
             })
         })

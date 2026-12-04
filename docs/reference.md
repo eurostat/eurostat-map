@@ -1059,7 +1059,7 @@ Example:
 eurostatmap
     .map('sparkline')
     .nutsLevel(1)
-    .stat({
+    .stat('population', {
         eurostatDatasetCode: 'demo_r_pjanaggr3',
         filters: { sex: 'T', unit: 'NR' },
         unitText: 'people',
@@ -1068,6 +1068,7 @@ eurostatmap
         dates: ['2009', '2010', '2011', '2012', '2013', '2014', '2015', '2016', '2017', '2018', '2019'],
         labels: ['2009', '2010', '2011', '2012', '2013', '2014', '2015', '2016', '2017', '2018', '2019'],
     })
+    .encoding('series', { stat: 'population' }) // the dataset is a time series: one line for each region
     .sparkSettings({
         type: 'area',
         lineWidth: 70,

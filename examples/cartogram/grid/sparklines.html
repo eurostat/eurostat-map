@@ -69,6 +69,8 @@
                         '2024',
                     ],
                 })
+                // the series is the mark: one line for each region
+                .encoding('series', { stat: 'unemployment' })
                 .sparkSettings({ type: 'bar' }) //line, area, bar
 
                 .sparkSettings({
