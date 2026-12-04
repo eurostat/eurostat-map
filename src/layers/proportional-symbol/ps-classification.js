@@ -6,7 +6,7 @@ import { getCentroidsGroup } from '../../core/geo/centroids.js'
 import { warnUnknownClassification } from '../../core/option-check.js'
 import { mergeClassBreaks, reportNonNumericValues } from '../../core/class-breaks.js'
 import { hasNegativeValues, sizeByMagnitude } from './ps-sign.js'
-import { getSizeStatData } from './ps-data.js'
+import { getSizeStatData, getColorStatData } from './ps-data.js'
 
 /**
  * @description defines classifier functions (layer.classifierColor and layer.classifierSize) for both symbol size and color
@@ -22,9 +22,7 @@ export function defineClassifiers(layer) {
     }
 }
 
-function getColorData(layer) {
-    return layer.getEncodingStatData?.('color', undefined, 'color') || (layer.map ? layer.map.statData('color') : layer.statData('color'))
-}
+const getColorData = getColorStatData
 
 const getSizeData = getSizeStatData
 
@@ -122,7 +120,7 @@ export function applyClassificationToMap(map, layer) {
     const classifier = activeLayer.classifierColor_
     if (typeof classifier !== 'function') return
 
-    const colorData = activeLayer.getEncodingStatData?.('color', undefined, 'color') || map.statData('color')
+    const colorData = getColorStatData(activeLayer)
     if (!colorData) return
 
     // classifierColor_/getEncodingStatData above always live on the shared layer (an inset has

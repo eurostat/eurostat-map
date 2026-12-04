@@ -8,6 +8,12 @@ export const getLayerAndMap = function (layerOrMap) {
     return { layer: layerOrMap, map: layerOrMap }
 }
 
+/** The dataset which sets the colour of the symbols: the one bound with `encoding('fill' | 'color', ...)`, or the one named 'color'. */
+export function getColorStatData(layerOrMap) {
+    const { layer, map } = getLayerAndMap(layerOrMap)
+    return layer.getEncodingStatData?.('color', undefined, 'color') || map.statData('color')
+}
+
 /**
  * The dataset which sets the size of the symbols: the one bound with `encoding('size', ...)`; for older maps the dataset named
  * 'size', or the unnamed default one (`map.statData().setData(...)`). The one place where those old ways are resolved.

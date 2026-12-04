@@ -16,7 +16,7 @@ import { appendSpikesToMap } from './symbols/spikes.js'
 import { appendArrowsToMap } from './symbols/arrows.js'
 import { appendCirclesToMap } from './symbols/circles.js'
 import { arrowSettingsOf } from './symbols/arrows.js'
-import { getLayerAndMap, getSizeStatData } from './ps-data.js'
+import { getLayerAndMap, getSizeStatData, getColorStatData } from './ps-data.js'
 import { appendNestedCirclesToMap, normaliseNested } from './symbols/nested-circles.js'
 import { getCircleRingStatData, parseCircleRingValue } from './symbols/circle-ring.js'
 import { appendBarsToMap } from './symbols/bars.js'
@@ -799,7 +799,7 @@ export const getColorLegend = function (colorFun, colorArray) {
 export { getSizeStatData }
 
 const getCategoryData = (layer) =>
-    (layer.categoryStat_ && layer.map.statData(layer.categoryStat_)) || layer.getEncodingStatData?.('color', undefined, 'color') || layer.map.statData('color')
+    (layer.categoryStat_ && layer.map.statData(layer.categoryStat_)) || getColorStatData(layer)
 
 const getShadeData = (layer) => layer.getEncodingStatData?.('shade', undefined, 'shade') || layer.map.statData('shade')
 
