@@ -69,7 +69,8 @@
             .scale("60M")
 
             // flow settings
-            .flowGraph(maritimeFlowGraph)
+            .stat('flows', maritimeFlowGraph)
+.encoding('width', { stat: 'flows' })
             .flowSettings({
                 color: (d) => {
                     if (d.meta.direction == 'Outwards') {
@@ -114,8 +115,7 @@
             .zoomExtent([0.6, 10])
             .zoomButtons(false) //static map, no zoom buttons
             .lockPanUntilZoom(false)
-            //.flowRegionColors(["#2171b5", "#51824f"])
-            .flowSettings({ regionColors: ['#2171b5', '#51824f'] })
+            .encoding('fill', { categories: { exporter: { fill: '#2171b5' }, importer: { fill: '#51824f' } } })
             .onBuild(() => {
                 const euCodes = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "EL"]
                 // set fill of regions

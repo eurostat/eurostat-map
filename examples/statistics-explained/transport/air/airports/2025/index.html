@@ -138,7 +138,8 @@
                         .scale('60M')
 
                         // flow settings
-                        .flowGraph(graphData)
+                        .stat('flows', graphData)
+.encoding('width', { stat: 'flows' })
                         .flowSettings({ minWidth: 3, maxWidth: 15, lineType: 'curved', stack: true })
                         .flowSettings({
                             color: (d) => {

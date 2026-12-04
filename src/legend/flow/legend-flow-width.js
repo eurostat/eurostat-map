@@ -106,21 +106,21 @@ export function drawHorizontalFlowWidthLegend(out, baseX, baseY) {
     // captions for min/max aligned with baseline ends
     if (!cfg.maxMin) return
     const captionY = lineY + maxStroke / 2 + 4
-    texts
-        .append('text')
-        .attr('x', innerStart)
-        .attr('y', captionY)
-        .attr('class', 'em-legend-label em-flow-legend-min-label')
-        .attr('dy', '0.9em')
-        .text(format(min))
-
-    texts
-        .append('text')
-        .attr('x', innerEnd)
-        .attr('y', captionY)
-        .attr('class', 'em-legend-label em-flow-legend-max-label')
-        .attr('dy', '0.9em')
-        .text(format(max))
+    // a caption that repeats a label already shown above the line says nothing new
+    const shown = new Set(labels.map((l) => l.text()))
+    ;[
+        ['min', innerStart, format(min)],
+        ['max', innerEnd, format(max)],
+    ].forEach(([kind, cx, text]) => {
+        if (shown.has(text)) return
+        texts
+            .append('text')
+            .attr('x', cx)
+            .attr('y', captionY)
+            .attr('class', `em-legend-label em-flow-legend-${kind}-label`)
+            .attr('dy', '0.9em')
+            .text(text)
+    })
 }
 
 export function drawVerticalFlowWidthLegend(out, baseX, baseY) {

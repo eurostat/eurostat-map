@@ -167,7 +167,8 @@
                     .geo('WORLD')
                     .proj('4326')
                     .scale('60M')
-                    .flowGraph(graph)
+                    .stat('flows', graph)
+.encoding('width', { stat: 'flows' })
                     .flowSettings({
                         minWidth: 3,
                         maxWidth: 15,

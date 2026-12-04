@@ -151,8 +151,8 @@ dataset which visual variable it is: a quantity is `size`, a category is `color`
 - A dataset with a category dimension is `.stat('landUse', { eurostatDatasetCode, filters, categoryParameter, categoryCodes, categoryLabels, categoryColors })`
   + `.encoding('composition', { stat: 'landUse' })`, not `statPie`/`statBar`/`statWaffle`.
 - Time series are `.stat(name, { dates | times, ... })` + `.encoding('series' | 'composition', { stat: name })`.
-- The one exception: the frozen publication maps (`RYB`, `URE`, `statistics-explained`), which load a pinned vendor bundle.
-  Do not "convert" those; if a gap blocks a conversion elsewhere, add the encoding to the library.
+- The one exception: the frozen publication maps (`RYB`, `URE`, and the `statistics-explained` pages that load a pinned vendor
+  bundle). Do not "convert" those (the transport pages that load `build/eurostatmap.js` are converted); if a gap blocks a conversion elsewhere, add the encoding to the library.
 - Grep for legacy forms before committing an example: `grep -nE "\.stat\(\s*\{|statData\(\)\.setData|categoryStat" file.html`.
 
 ## Use the library's API in examples; fix the library instead of working around it
