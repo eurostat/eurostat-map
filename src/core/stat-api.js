@@ -233,7 +233,7 @@ export const attachStatAccessors = function (out) {
                 // layers already bound to it (a built map whose flows change) take the new network
                 const layers = out.layers_?.length ? out.layers_ : [out]
                 layers.forEach((l) => {
-                    if (l.encodings_?.width?.stat === k) l.onEncodingChange_?.call(l)
+                    if (l.encodings_?.width?.stat === k || l.encodings_?.size?.stat === k) l.onEncodingChange_?.call(l)
                 })
                 return out
             }

@@ -67,7 +67,7 @@ Three kinds of data source (the `config` of `stat`):
 
 Categories colour through the `color` channel: `.stat('currency', { customData: { DE: 'euro', PL: 'other' } })` then
 `.encoding('fill', { stat: 'currency', categories: { euro: { fill: '#2166ac', label: 'Euro area' }, other: { fill: '#d6604d', label: 'Own currency' } } })`
-(symbols on proportional symbol maps, regions on choropleths). Always name your datasets and bind them with `encoding`; avoid
+(symbols on proportional symbol maps, regions on choropleths). Flow maps: `stat('trade', { nodes, links })` then `encoding('width' | 'size' | 'stroke' | 'fill', ...)`. Always name your datasets and bind them with `encoding`; avoid
 unnamed `stat({...})`, `statData().setData` and the `categoryStat` family.
 
 Rules that cause most mistakes:

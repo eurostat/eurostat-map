@@ -145,7 +145,8 @@ dataset which visual variable it is: a quantity is `size`, a category is `color`
   composition signatures. They still work for old callers; they are not how we show the library.
 - Nested circles are `encoding('size', { stats: [...] })` + `encoding('color', { values })`; sparklines name their dataset
   (`.stat('unemployment', { dates, ... })`).
-- Flow maps: `.stat('trade', { nodes, links })` + `.encoding('width', { stat: 'trade' })` + `.encoding('stroke', { color })`.
+- Flow maps: `.stat('trade', { nodes, links })` + `.encoding('width', { stat: 'trade' })` + `.encoding('stroke', { color })`; node circles `.encoding('size', { stat: 'trade' })`; exporter/importer regions
+  `.encoding('fill', { categories: { exporter, importer } })` (not `flowSettings({ nodes, regionColors })`).
   Composition parts: `.encoding('composition', { stats: [...], fill: [...], labels: [...] })`.
 - A dataset with a category dimension is `.stat('landUse', { eurostatDatasetCode, filters, categoryParameter, categoryCodes, categoryLabels, categoryColors })`
   + `.encoding('composition', { stat: 'landUse' })`, not `statPie`/`statBar`/`statWaffle`.

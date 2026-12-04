@@ -96,6 +96,9 @@ export const attachThematicApi = function (layer, map) {
         const color = encodings?.color || encodings?.fill
         if (!color) return
 
+        // (flow maps read their own `fill` categories: the net exporters and importers, see onEncodingChange_)
+        if ('flowRegionColors_' in layer) return
+
         // encoding('fill', { stat: 'winner', categories: {...}, shade: { stat: 'share', thresholds } })
         // encoding('fill', { stat: 'density', overrides: { stat: 'currency', categories: {...} } }): the number stays the fill
         // of all the regions, those of a category take its colour on top (one binding per channel, so nothing conflicts).

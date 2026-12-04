@@ -117,8 +117,24 @@ export const decorateFlowLayer = function (out, config) {
     out.onEncodingChange_ = function () {
         const layer = this // (the layer the encoding was set on, which may not be `out`)
         const width = layer.encodings_?.width
-        const graph = width?.stat && (layer.map?.graphs_ ?? layer.graphs_)?.[width.stat]
+        const size = layer.encodings_?.size
+        const graphs = layer.map?.graphs_ ?? layer.graphs_
+        const graph = (width?.stat && graphs?.[width.stat]) || (size?.stat && graphs?.[size.stat])
         if (graph) layer.flowGraph_ = graph
+        // size: circles at the nodes, as large as what flows through them (by: 'total', or 'internal' for flows within a node)
+        if (size && graph) {
+            layer.flowNodes_ = true
+            if (size.by !== undefined) layer.flowNodeSizeBy_ = size.by
+            if (size.min !== undefined) layer.flowMinNodeSize_ = size.min
+            if (size.max !== undefined) layer.flowMaxNodeSize_ = size.max
+            if (typeof size.scale === 'function') layer.flowNodeSizeScale_ = size.scale
+        }
+        // fill: the colour and legend text of the regions of the net exporters and importers
+        const roles = layer.encodings_?.fill?.categories
+        if (roles && (roles.exporter || roles.importer)) {
+            layer.flowRegionColors_ = [roles.exporter?.fill ?? layer.flowRegionColors_[0], roles.importer?.fill ?? layer.flowRegionColors_[1]]
+            layer.flowRegionLabels_ = [roles.exporter?.label ?? layer.flowRegionLabels_[0], roles.importer?.label ?? layer.flowRegionLabels_[1]]
+        }
         if (width?.min !== undefined) layer.flowMinWidth_ = width.min
         if (width?.max !== undefined) layer.flowMaxWidth_ = width.max
         const stroke = layer.encodings_?.stroke

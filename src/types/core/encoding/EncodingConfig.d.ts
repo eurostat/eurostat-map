@@ -9,11 +9,11 @@ export interface EncodingConfig {
     /** Names of datasets for multi-stat encodings such as bivariate color, nested circles or the parts of a composition. */
     stats?: string[]
     /** Whether the encoding is based on raw values or category codes. */
-    by?: 'value' | 'category'
+    by?: 'value' | 'category' | 'total' | 'internal'
     /** Encoding type. */
     type?: 'linear' | 'sqrt' | 'threshold' | 'quantile' | 'categorical' | 'bivariate' | 'trivariate'
-    /** Scale type. */
-    scale?: 'linear' | 'sqrt' | 'quantile' | 'threshold'
+    /** Scale type (on flow maps, `size` takes a function from the total of a node to its radius). */
+    scale?: 'linear' | 'sqrt' | 'quantile' | 'threshold' | ((value: number) => number)
     /** Numeric or color output range. */
     range?: [number, number] | string[]
     /** Explicit encoded values, for example category colors. */
@@ -39,6 +39,8 @@ export interface EncodingConfig {
     max?: number
     /** `rotation`: degrees turned from straight down by `max`. @default 75 */
     sweep?: number
+    /** `size` on flow maps: a function from the total of a node to its radius. */
+    scale?: any
     /** `stroke`: the colour of lines (flow maps): a CSS colour or a function of the link. */
     color?: string | ((link: any) => string)
     /** `width`: the narrowest line or shaft. */

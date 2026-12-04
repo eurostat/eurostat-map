@@ -663,7 +663,6 @@
                     internal: false,
                     arrows: !s.merge && !s.bundling,
                     outlines: false,
-                    nodes: true,
                     nodeType: 'circle', // donut or circle
                     colorGradient: false,
                     widthGradient: false,
@@ -726,6 +725,7 @@
                     .position({ x: 3900000, y: 2900000, z: 6400 })
                     .stat('flights', graph)
                     .encoding('width', { stat: 'flights' })
+                    .encoding('size', { stat: 'flights' }) // circles at the airports
                     .flowSettings(flowSettings)
                     .tooltip({ textFunction: tooltip, offset: { x: 60, y: 40 } }) // follows the pointer; default offset is 30 x 20
                     .labels({

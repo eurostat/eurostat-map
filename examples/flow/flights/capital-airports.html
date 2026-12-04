@@ -208,6 +208,7 @@
                     .position({ x: 3900000, y: 2900000, z: Math.round((6400 * 795) / width) }) // the same view of Europe in every map
                     .stat('routes', graph)
                     .encoding('width', { stat: 'routes' })
+                    .encoding('size', { stat: 'routes' }) // circles at the airports, as large as the passengers through them
                     .flowSettings({
                         lineType: 'straight',
                         lineGeometry: 'greatCircle',
@@ -220,7 +221,6 @@
                         widthDomain, // the same passengers-to-width scale in every map
                         opacity: 0.85,
                         color: (link) => colourByPartner.get(link.destId ?? link.target.id) || '#999',
-                        nodes: true,
                         nodeType: 'circle',
                     })
                     .tooltip({ textFunction: tooltipFor(hub) })

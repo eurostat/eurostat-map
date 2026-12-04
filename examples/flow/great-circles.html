@@ -92,6 +92,7 @@
                     .zoomButtons(true)
                     .stat('routes', JSON.parse(JSON.stringify(graph)))
                     .encoding('width', { stat: 'routes' })
+                    .encoding('size', { stat: 'routes' })
                     .flowSettings({
                         lineType: 'straight',
                         lineGeometry: settings.geometry,
@@ -103,7 +104,6 @@
                         opacity: 0.55,
                         minWidth: 1,
                         maxWidth: 8,
-                        nodes: true,
                         nodeType: 'circle',
                         nodeLabels: true,
                     })

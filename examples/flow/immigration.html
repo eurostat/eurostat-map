@@ -105,11 +105,12 @@
                 .stat('immigration', graphFor(displayedCountry))
                 .encoding('width', { stat: 'immigration', min: 1, max: 9 })
                 .encoding('stroke', { color: routeColor })
+                // the regions of the countries of previous residence and of the destination
+                .encoding('fill', { categories: { exporter: { fill: '#c7e0e8' }, importer: { fill: '#72a8bc' } } })
                 .flowSettings({
                     lineType: 'straight',
                     arrows: true,
                     opacity: 1,
-                    regionColors: ['#c7e0e8', '#72a8bc'],
                 })
                 .legend(legendFor(displayedCountry))
                 .onRegionClick((event, region) => showDestination(region.properties.id))

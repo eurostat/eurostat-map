@@ -1129,8 +1129,12 @@ eurostatmap
     .stat('exports', { nodes, links })
     .encoding('width', { stat: 'exports', max: 40 })
     .encoding('stroke', { color: '#72bb6f' })
+    .encoding('size', { stat: 'exports', by: 'total', max: 20 }) // circles at the nodes, as large as the flows through them
+    .encoding('fill', { categories: { exporter: { fill: '#bbd7ee', label: 'Exporter' }, importer: { fill: '#c7e3c6', label: 'Importer' } } }) // regions
     .build()
 ```
+
+`size` takes `by` (`'total'` or `'internal'`, the flows within a node), `min` and `max` (radius in pixels) and a `scale` function; `fill` colours the regions of the net exporters and importers and names them in the legend.
 
 ```javascript
 const exampleGraph = {
