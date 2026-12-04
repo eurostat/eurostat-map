@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compareRegionIds, regionIds } from '../../../src/core/setup-check.js'
+import { checkMapSetup, compareRegionIds, regionIds } from '../../../src/core/setup-check.js'
 import { parsePixelSize } from '../../../src/core/option-check.js'
 
 test('the regions of every level of a mixed NUTS map are on the map', () => {
@@ -33,4 +33,19 @@ test('sizes are read from numbers and pixel text only', () => {
     } finally {
         console.warn = warn
     }
+})
+
+test('a dataset named after a channel which no encoding binds is reported, once', () => {
+    const seen = []
+    const warn = console.warn
+    console.warn = (m) => seen.push(m)
+    try {
+        const map = { stat_: { size: {}, population: {}, color: {} }, encodings_: { color: { stat: 'color' } } }
+        checkMapSetup(map)
+        checkMapSetup(map)
+    } finally {
+        console.warn = warn
+    }
+    assert.equal(seen.length, 1)
+    assert.match(seen[0], /stat\('size', \.\.\.\) is read by convention/)
 })

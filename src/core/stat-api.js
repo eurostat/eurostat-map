@@ -1,4 +1,5 @@
 import * as StatisticalData from './stat-data'
+import { warnDeprecated } from './errors'
 
 const isCategoricalStatConfig = function (config) {
     return config && typeof config === 'object' && Array.isArray(config.categoryCodes)
@@ -249,6 +250,7 @@ export const attachStatAccessors = function (out) {
         //one string argument: getter - return the config k
         if (typeof k === 'string' || k instanceof String) return out.stat_[k]
         //one non-string argument: setter - set the entire dictionnary
+        warnDeprecated(out, 'stat({ ... }) without a name', "stat(name, { ... }) with encoding(channel, { stat: name })")
         if (isCategoricalStatConfig(k)) return out._registerCategoricalStatChannel('default', k)
         if (k?.customData) return out._registerScalarCustomStat('default', k)
         out.stat_ = k.default ? k : { default: k }
