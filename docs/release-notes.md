@@ -1,5 +1,134 @@
 # Release notes
 
+## 4.18.0
+
+Every map is now described the same way: **name a dataset with `stat(name, config)`, then bind it to a visual variable with `encoding(channel, config)`**. The older map-type calls still work.
+
+### New
+
+- **Colour by a category**: a text dataset colours symbols (proportional symbols) or the regions of a category on top of their number (choropleths). `color` is the same channel as `fill`.
+
+    Example
+
+    ```javascript
+    eurostatmap
+        .map('proportionalSymbol')
+        .stat('population', { eurostatDatasetCode: 'demo_gind', filters: { indic_de: 'JAN', time: 2023 } })
+        .stat('currency', { customData: { FR: 'euro', DK: 'other' } })
+        .encoding('size', { stat: 'population' })
+        .encoding('fill', { stat: 'currency', categories: { euro: { fill: '#2166ac', label: 'Euro area' }, other: { fill: '#d6604d', label: 'Own currency' } } })
+    ```
+
+- **Categories among the numbers** (a `'-'` in a numeric dataset), and a number-and-category choropleth in one binding:
+
+    Example
+
+    ```javascript
+    map.encoding('fill', { stat: 'density', overrides: { categories: { '-': { fill: '#ccc', label: 'No railway' } } } })
+    // overrides: { stat: 'otherDataset', categories } takes the categories from a second dataset
+    ```
+
+- **Shade each category colour by a second dataset** (the winner of an election, by its share of the vote): `shade`.
+
+    Example
+
+    ```javascript
+    map.encoding('fill', { stat: 'winner', categories, shade: { stat: 'share', thresholds: [30, 40, 50] } })
+    ```
+
+- **`classes`, `scale`, `thresholds` and `range` on `fill` and `size`**: how numbers become colours and sizes, on the encoding which binds them.
+
+    Example
+
+    ```javascript
+    map.encoding('fill', { stat: 'density', scale: 'jenks', classes: 5, range: 'teal' })
+    map.encoding('size', { stat: 'population', scale: 'sqrt', range: [5, 30] })
+    ```
+
+- **Arrows through encodings**: `rotation` turns each arrow by a second dataset (a swingometer), `width` sets the width of the shafts and the proportions of the heads (`headRatio`, `headElongation`).
+
+    Example
+
+    ```javascript
+    map.encoding('rotation', { stat: 'swing', sweep: 90, max: 15 }).encoding('width', { stat: 'votes', headRatio: 2.2 })
+    ```
+
+- **Bivariate and trivariate colours** take their datasets as one binding.
+
+    Example
+
+    ```javascript
+    map.encoding('fill', { stats: ['populationDensity', 'unemployment'] })
+    ```
+
+- **Nested circles**: several datasets on the `size` encoding draw one circle per dataset on a shared area scale, with their colours in `color`.
+
+    Example
+
+    ```javascript
+    map.encoding('size', { stats: ['total', 'young', 'old'] }).encoding('color', { values: ['#888', '#2166ac', '#d6604d'], labels: ['All', 'Young', 'Old'] })
+    ```
+
+- **Flow maps with a network dataset**: nodes and links are a dataset, drawn with `width` (lines), `size` (node circles), `stroke` (colour) and `fill` (exporter and importer regions). `stat(name, newNetwork)` swaps the network of a built map.
+
+    Example
+
+    ```javascript
+    map.stat('trade', { nodes, links })
+        .encoding('width', { stat: 'trade', min: 3, max: 30 })
+        .encoding('size', { stat: 'trade' })
+        .encoding('stroke', { color: (link) => (link.value > 1e6 ? '#c00' : '#888') })
+        .encoding('fill', { categories: { exporter: { fill: '#2171b5' }, importer: { fill: '#51824f' } } })
+    ```
+
+- **Pies, bars, waffles, stripes and coxcombs** take their parts as datasets: `encoding('composition', { stat })` for a dataset with a category dimension, or `{ stats, fill, labels }` for one dataset per part. Time series (sparklines, coxcombs) are `stat(name, { dates | times })` bound with `encoding('series' | 'composition', { stat })`.
+
+    Example
+
+    ```javascript
+    map.stat('landUse', { eurostatDatasetCode: 'lan_lcv_ovw', categoryParameter: 'landcover', categoryCodes: ['LCV_A', 'LCV_B'], categoryLabels: ['Artificial', 'Forest'], categoryColors: ['#999', '#2a7'] })
+        .encoding('composition', { stat: 'landUse' })
+    ```
+
+- **Setup checks**: console warnings (once per map) for an unnamed `stat({...})`, a dataset named after a channel (`stat('size', ...)`) that no encoding binds, `encoding('x')`/`encoding('y')` (use `fill` with `stats`), `flowGraph()` and `statPie()`/`statBar()`/`statWaffle()`, each naming the replacement. They all still work.
+
+- **Flow width legend**: `lineLength` for the sample lines of the vertical legend.
+
+    Example
+
+    ```javascript
+    map.legend({ flowWidthLegend: { orientation: 'vertical', lineLength: 70 } })
+    ```
+
+### Improvements
+
+- The flow width legend no longer repeats its minimum and maximum under the line when the labels above it already show them, and flow legends are stacked from measured sizes so that labels do not touch.
+- The no-data item sits closer under the classes of a legend, and the max/min/no-data labels are lighter.
+- Hovering a legend item on a proportional symbol map clears the inline opacity instead of setting it, so thousands of symbols no longer become separate translucent groups.
+- The `size`, `width`, `stroke` and `series` encodings, `graphs_` and time series are recognised by the setup check, and an `encoding()` that names a dataset which does not exist is reported.
+
+### Fixes
+
+- Flow maps: the value labels of nodes read 0 after a resize (the links held node objects instead of ids).
+- Spikes: the key is drawn as wide as the spikes it stands for, and the `maxMin` options of proportional symbol colour legends are no longer dropped.
+- A `fill` encoding without a `stat` on a map that uses the default dataset now shows its legend.
+- `shape`, `pattern` and `alpha` were accepted as encoding channels but nothing read them: they are now reported as unknown channels.
+
+### Deprecated
+
+Still working; tagged `@deprecated` in the typings: `categoryStat`, `categoryFillStyle`, `categoryText`, `categoryOnSymbols` (use a `fill` encoding with `categories`), `flowGraph`, `flowSettings({ regionColors })`, `statPie`, `statBar`, `statWaffle`, `statStripe`, `statCoxcomb`, `statSpark`, `psArrowSettings` angle and width datasets, and the `type` and `scheme` options of an encoding (ignored).
+
+### Breaking Changes
+
+- `categoryShading()` (typed on proportional symbol and categorical maps, never in the release notes) is removed: shade the colour of each category by a second dataset with `shade` on the `fill` encoding.
+
+    Example
+
+    ```javascript
+    // before: map.categoryShading({ stat: 'share', thresholds: [30, 40, 50] })
+    map.encoding('fill', { stat: 'winner', categories, shade: { stat: 'share', thresholds: [30, 40, 50] } })
+    ```
+
 ## 4.17.0
 
 ### New
