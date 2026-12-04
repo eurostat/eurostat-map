@@ -17,6 +17,7 @@ import { drawNodeCircles, prepareCircleNodes } from './circles'
 import { buildBidirectionalRouteMap } from './flow-bidirectional'
 import { scaleOrdinal } from 'd3-scale'
 import { addFlowValueLabels, addFlowNodeLabels } from '../../core/decoration/labels'
+import { calculateNodeTotals } from './node-totals.js'
 import { getResponsiveSymbolSize } from '../../core/responsive'
 //types
 /** @typedef {import('../../types/core/MapInstance').MapInstance} MapInstance */
@@ -442,7 +443,7 @@ function prepareFlowGraph(out) {
     // if nodes in the graph dont have coordinates specified by the user then use nuts2json centroids instead
     addCoordinatesToGraph(out)
     projectAllNodeCoordinates(out)
-    calculateNodeTotals(out)
+    calculateNodeTotals(out.flowGraph_)
     computeNodeLinks(out)
     if (out.flowTopLocations_) computeTopFlowLocations(out) // compute top locations based on user-selected type
     computeMaxMinFlowCounts(out)
@@ -585,21 +586,6 @@ function find(nodeById, id) {
     const node = nodeById.get(id)
     if (!node) throw new Error('missing: ' + id)
     return node
-}
-
-function calculateNodeTotals(out) {
-    // Sum values for each node
-    const { nodes, links } = out.flowGraph_
-    const nodeTotals = new Map()
-    links.forEach((link) => {
-        nodeTotals.set(link.source, (nodeTotals.get(link.source) || 0) + link.value)
-        nodeTotals.set(link.target, (nodeTotals.get(link.target) || 0) + link.value)
-    })
-
-    // Add the totals to nodes
-    nodes.forEach((node) => {
-        node.value = nodeTotals.get(node.id) || 0
-    })
 }
 
 /**
