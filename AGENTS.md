@@ -403,7 +403,7 @@ A thumbnail also shows mistakes in the example (a swingometer dial stretched by 
 and keep its text short (a long `maxMinRegionLabels` name widens the box over the map). Look at the screenshot before committing.
 - Pick the mark for what the variable is (Bertin): size (circle area, `sizeScale: 'sqrt'`) for a quantity, hue for a category, orientation only where a direction means something (arrows pointing all one way carry nothing). Give regions with no category a neutral grey (`psSettings({ fill })`), never the default blue, which reads as another category.
 - Do not encode one fact in two channels. Election-style maps (swingometer): length = size (votes), direction = the swing since the 
-previous date, colour = the state (who won), set with `categoryStat` + `categoryOnSymbols`; `signKey: false` and `dialFill` stop the 
+previous date, colour = the state (who won), set with `encoding('fill', { stat, categories })`; `signKey: false` and `dialFill` stop the 
 sign colours from claiming a second meaning. Label the dial with what it is compared with (`angleSideLabels: [['Decrease','since 2013'], ...]`).
 
 ## Example gallery categories

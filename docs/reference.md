@@ -255,12 +255,14 @@ eurostatmap
 
 Backward-compatible forms are still supported, including channel-named stats such as `.stat('size', ...)` and legacy positional composition signatures.
 
-Colour by a **category** (a text value per region, such as the euro area or not) with `categories` on the `color` encoding. The dataset can come from `customData` or any other source; on proportional symbol maps the symbols take the colour, on choropleths the regions of a category keep their number and also get the category colour and a legend entry:
+Colour by a **category** (a text value per region, such as the euro area or not) with `categories` on the `fill` encoding (`color` is the same channel on proportional symbol maps). The dataset can come from `customData` or any other source; on proportional symbol maps the symbols take the colour, on choropleths the regions of a category keep their number and also get the category colour and a legend entry:
 
 ```javascript
     .stat('currency', { customData: { DE: 'euro', FR: 'euro', PL: 'other' } })
-    .encoding('color', { stat: 'currency', categories: { euro: { fill: '#2166ac', label: 'Euro area' }, other: { fill: '#d6604d', label: 'Own currency' } } })
+    .encoding('fill', { stat: 'currency', categories: { euro: { fill: '#2166ac', label: 'Euro area' }, other: { fill: '#d6604d', label: 'Own currency' } } })
 ```
+
+On a choropleth, put the category in `overrides` of the numeric `fill` (`encoding('fill', { stat: 'density', overrides: { stat: 'currency', categories } })`): the number colours every region and the regions of a category take its colour on top.
 
 This replaces the older `categoryStat` + `categoryFillStyle` + `categoryText` (+ `categoryOnSymbols`), which still work.
 
@@ -539,10 +541,9 @@ Please be aware that by using this method you will essentially be turning the ma
 | _map_.**psThresholds**([*value*])           | Array            | _[0]_                                                              | If _psClassificationMethod = "threshold"_, the breaks of the classification.                                                                                                                                               |
 | _map_.**psColors**([*value*])               | Array            | null                                                               | The colours to be using data-driven colour. The number of colours specified in the array should match the number of classes (specified using psClasses())                                                                  |
 | _map_.**psSpikeWidth**([*value*])           | number           | _7_                                                                | Width of spike symbols when `psShape("spike")` is used.                                                                                                                                                                    |
-| _map_.**psArrowSettings**([*value*])        | object           | _up and down_                                                      | With `psShape('arrow')`: `positiveAngle` (0) and `negativeAngle` (180), in degrees clockwise from pointing up, and `width` (3), `headWidth` (9), `headLength` (7). Arrow length shows the amount, colour and direction the sign (see [negative values](#negative-values)). For a swing between two sides, use e.g. 45 and -45. A second variable can set the width of the shafts: `widthStat` names a statistic, drawn from `minWidth` (0.5) to `maxWidth` (12) px, by `widthScale` `'sqrt'` (default) or `'linear'`, with heads `headRatio` (1.6) times as wide as the shafts and `headElongation` (0.8) times as long as they are wide; the legend then has a key of widths (`sizeLegend` `widthTitle`, `widthValues`, `widthLabelFormatter`). For a swingometer, `angleStat` names a statistic which turns each arrow from straight down, to the right above zero and the left below, by `sweep` (75) degrees at `angleMax` (default: the largest magnitude); colours follow its sign, and the legend has a dial (`sizeLegend` `angleTitle`, `angleLabelFormatter`). With `psSettings({ sizeScale: 'sqrt' })` lengths grow with the square root of the values. |
+| _map_.**psArrowSettings**([*value*])        | object           | _up and down_                                                      | With `psShape('arrow')`: `positiveAngle` (0) and `negativeAngle` (180), in degrees clockwise from pointing up, and `width` (3), `headWidth` (9), `headLength` (7). Arrow length shows the amount, colour and direction the sign (see [negative values](#negative-values)). For a swing between two sides, use e.g. 45 and -45. The proportions of the arrows only: a second dataset sets their width with `encoding('width', { stat, min, max, scale })` (drawn from `min` 0.5 to `max` 12 px, `scale` `'sqrt'` or `'linear'`; `headRatio` (1.6) and `headElongation` (0.8) shape the heads; the legend then has a key of widths: `sizeLegend` `widthTitle`, `widthValues`, `widthLabelFormatter`), and a third turns them with `encoding('rotation', { stat, max, sweep })` (a swingometer: straight down at zero, to the right above it and to the left below, by `sweep` 75 degrees at `max`, default the largest magnitude; colours follow its sign, and the legend has a dial: `sizeLegend` `angleTitle`, `angleLabelFormatter`). With `psSettings({ sizeScale: 'sqrt' })` lengths grow with the square root of the values. |
 | _map_.**psCodeLabels**([*value*])           | boolean          | _false_                                                            | Deprecated alias of `psSettings({ codeLabels })`. Show region codes inside proportional symbols.                                                                                                                           |
 | _map_.**psBrightenFactor**([*value*])       | number           | _0.9_                                                              | Brightening factor used for region background color beneath symbols.                                                                                                                                                       |
-| _map_.**categoryShading**([*value*])        | object           | _undefined_                                                        | Colours symbols by category (the `color` statistic), shaded by the `shade` statistic: see [category shading](#category-shading). |
 | _map_.**noDataFillStyle**([*value*])        | String           | _"lightgray"_                                                      | The fill style to be used for regions where no data is available.                                                                                                                                                          |
 
 ### Proportional pie chart map
@@ -701,47 +702,51 @@ eurostatmap
 | _map_.**classToFillStyle**([*value*]) | Object | _auto_        | An object giving the fill style depending on the class code. If not specify, use default colors.          |
 | _map_.**classToText**([*value*])      | Object | _auto_        | An object giving the legend label text depending on the class code. If not specified, use the class code. |
 | _map_.**noDataFillStyle**([*value*])  | String | _"lightgray"_ | The fill style to be used for regions where no data is available.                                         |
-| _map_.**categoryShading**([*value*]) | Object | _undefined_   | Shades each category's colour by a second statistic: see [category shading](#category-shading).            |
 
 #### Category shading
 
-`categoryShading` keeps the colour of each category and shades it by a second, numeric statistic named `shade` (or bound with `encoding('shade', ...)`): light for low values, dark for high ones. A typical use is the winner of an election, shaded by its share of the vote. The legend becomes one row of shades per category.
+A category `fill` can be shaded by a second, numeric dataset: each category keeps its colour, light for low values and dark for high ones. A typical use is the winner of an election, shaded by its share of the vote. The legend becomes one row of shades per category.
 
 ```javascript
 const map = eurostatmap
     .map('categorical')
-    .classToFillStyle({ a: '#e30613', b: '#1d84ce' })
-    .classToText({ a: 'Party A', b: 'Party B' })
-    .categoryShading({ thresholds: [30, 40, 50, 60], title: 'Share of vote (%)' })
-map.statData().setData(winners) // { regionId: 'a' | 'b' }
-map.statData('shade').setData(winnerShares) // { regionId: percentage }
-map.build()
+    .stat('winner', { customData: winners }) // { regionId: 'a' | 'b' }
+    .stat('share', { customData: winnerShares }) // { regionId: percentage }
+    .encoding('fill', {
+        stat: 'winner',
+        categories: { a: { fill: '#e30613', label: 'Party A' }, b: { fill: '#1d84ce', label: 'Party B' } },
+        shade: { stat: 'share', thresholds: [30, 40, 50, 60], title: 'Share of vote (%)' },
+    })
+    .build()
 ```
 
-On a [proportional symbol map](#proportional-symbol-map) the categories are the values of the `color` statistic, and the setting also gives their colours and texts:
+On a [proportional symbol map](#proportional-symbol-map) the same `fill` encoding colours the symbols, and `size` gives their area:
 
 ```javascript
-const map = eurostatmap.map('proportionalSymbol').categoryShading({
-    thresholds: [30, 40, 50, 60],
-    title: 'Share of vote (%)',
-    colors: { a: '#e30613', b: '#1d84ce' },
-    labels: { a: 'Party A', b: 'Party B' },
-})
-map.statData('size').setData(votes)
-map.statData('color').setData(winners)
-map.statData('shade').setData(winnerShares)
-map.build()
+const map = eurostatmap
+    .map('proportionalSymbol')
+    .stat('votes', { customData: votes })
+    .stat('winner', { customData: winners })
+    .stat('share', { customData: winnerShares })
+    .encoding('size', { stat: 'votes' })
+    .encoding('fill', {
+        stat: 'winner',
+        categories: { a: { fill: '#e30613', label: 'Party A' }, b: { fill: '#1d84ce', label: 'Party B' } },
+        shade: { stat: 'share', thresholds: [30, 40, 50, 60], title: 'Share of vote (%)' },
+    })
+    .build()
 ```
 
-| Setting           | Type     | Default | Description                                                                                          |
+The `shade` options:
+
+| Option            | Type     | Default | Description                                                                                          |
 | ----------------- | -------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| **stat**          | string   |         | The numeric dataset which shades the colours.                                                        |
 | **thresholds**    | number[] |         | Ascending class boundaries of the `shade` statistic: n thresholds give n + 1 shades.                 |
 | **title**         | string   |         | What the shades measure, written above the legend swatches.                                          |
 | **shades**        | Function | _auto_  | `(color, count) => colors`: your own shades of a category colour, from light to dark.                |
 | **labelFormatter** | Function | _none_  | Formats the thresholds in the legend.                                                                |
 | **swatchWidth**, **swatchHeight** | number | _22, 16_ | Size of the legend swatches.                                                      |
-| **colors**        | Object   |         | Proportional symbol maps: colour of each category.                                                   |
-| **labels**        | Object   |         | Proportional symbol maps: legend and tooltip text of each category.                                  |
 | **order**         | string[] | _all_   | Proportional symbol maps: categories shown in the legend, in order (on categorical maps, `legend({ order })`). |
 
 A region or symbol with a category but no `shade` value takes the no data style.
@@ -2124,9 +2129,9 @@ The following parameters are properties of the sizeLegend object:
 | **negativeText**     | String   | _'Negative'_                      | Label of negative values in that key.                                                         |
 | **followZoom** | Boolean | _false_ | Spikes and arrows: after a zoom the key shows them as large as they now are on the map, labelled with the smaller values which look that large. |
 | **shaftWidth** | Number | _as on the map_ | Arrows: the width of the shafts in the key of lengths, where those of the map are too thin to read. |
-| **angleTitle**, **angleLabelFormatter** | String, Function | _none_ | Arrows with `psArrowSettings({ angleStat })`: the title and number format of the dial of directions. |
+| **angleTitle**, **angleLabelFormatter** | String, Function | _none_ | Arrows with the `rotation` encoding: the title and number format of the dial of directions. |
 | **dialFill**, **angleEndLabels**, **angleSideLabels** | String, Array | _none_ | The dial of directions in one colour (where the colours of the arrows mean something else than the direction), the words under its two ends (`angleEndLabels`) and, in muted text, above them (`angleSideLabels`), `[lowest, highest]`. |
-| **widthTitle**, **widthValues**, **widthLabelFormatter** | String, Array, Function | _none_ | Arrows with `psArrowSettings({ widthStat })`: the title, values and number format of the key of widths. |
+| **widthTitle**, **widthValues**, **widthLabelFormatter** | String, Array, Function | _none_ | Arrows with the `width` encoding: the title, values and number format of the key of widths. |
 | **noData**           | Boolean  | _false_                           | Show a 'no data' legend item in the size legend.                                              |
 | **noDataText**       | String   | _'No data'_                       | Text shown in the 'no data' legend item in the size legend.                                   |
 
@@ -2793,7 +2798,7 @@ After changing some parameters, one of the following methods need to be executed
 | _map_.**updateStyle**()          | _this_ | Update the map when parameters on the styling have changed.                                                                             |
 | _map_.**recalculateLayout**()    | void   | Recalculate map/header/footer layout after structural changes.                                                                          |
 | _map_.**updateLegend**()         | _this_ | Force-update the legend after data or style changes.                                                                                    |
-| _map_.**restyle**()              | _this_ | Applies colour and style settings changed after `build()` (e.g. `categoryShading`, or `psSettings` fills and strokes) without resizing, recreating or rearranging symbols, so Dorling cartograms stay as they are. |
+| _map_.**restyle**()              | _this_ | Applies colour and style settings changed after `build()` (e.g. a changed `encoding`, or `psSettings` fills and strokes) without resizing, recreating or rearranging symbols, so Dorling cartograms stay as they are. |
 | _map_.**zoomToRegion**(_ids_, _options_) | Promise  | Glides to a region (or several) and points it out, on its symbol where there is one. For a search box, say. Options: `duration` (ms), `fill` (share of the map the region should take) and `tooltip` (show its tooltip on arriving). Resolves to `false` if there is no such region. |
 | _map_.**zoomBy**(_factor_) | _this_ | Zooms in (factor above 1) or out about the middle of the map, for zoom buttons of a page's own. |
 | _map_.**zoomTransform**([*value*]) | Object {k, x, y} | _{k: 1, x: 0, y: 0}_ | The current zoom and pan: the map is drawn scaled by `k` and moved by `x`, `y` pixels. Setting it moves the view at once, e.g. to carry the view of a map over to another drawn in its place. |

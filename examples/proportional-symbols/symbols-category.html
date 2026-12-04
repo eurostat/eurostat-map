@@ -11,7 +11,7 @@
         <script src="../../build/eurostatmap.js"></script>
         <script>
             // One fact per visual variable (Bertin): the area of each circle shows a quantity (inhabitants); its hue shows
-            // a category (the euro area or not), which a second dataset gives (a colour encoding with categories) and which
+            // a category (the euro area or not), which a second dataset gives (a fill encoding with categories) and which
             // colours the symbols. Grey: countries outside the EU, which have no category.
             const euro = ['AT', 'BE', 'HR', 'CY', 'EE', 'FI', 'FR', 'DE', 'EL', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PT', 'SK', 'SI', 'ES']
             const other = ['BG', 'CZ', 'DK', 'HU', 'PL', 'RO', 'SE']
@@ -25,9 +25,9 @@
                 // the datasets...
                 .stat('population', { eurostatDatasetCode: 'demo_gind', filters: { indic_de: 'JAN', time: 2023 }, unitText: 'inhabitants' })
                 .stat('currency', { customData: { ...Object.fromEntries(euro.map((id) => [id, 'euro'])), ...Object.fromEntries(other.map((id) => [id, 'other'])) } })
-                // ...linked to visual variables: size shows the quantity, colour the category
+                // ...linked to visual variables: size shows the quantity, fill the category
                 .encoding('size', { stat: 'population' })
-                .encoding('color', {
+                .encoding('fill', {
                     stat: 'currency',
                     categories: { euro: { fill: '#2166ac', label: 'Euro area' }, other: { fill: '#d6604d', label: 'EU, own currency' } },
                 })

@@ -65,9 +65,6 @@
                     .scale('60M')
                     .psSettings({ shape: 'arrow', sizeScale: 'sqrt', maxSize: 40 })
                     .psArrowSettings({
-                        angleStat: 'swing', // turns each arrow from straight down
-                        sweep: 90, // a half circle: the dial has its two ends and its pin on one line
-                        angleMax: 15, // +-15 % turns an arrow all the way: outliers do not flatten the rest
                         headRatio: 2.2, // head width, in shaft widths
                         headElongation: 1, // head length, in head widths
                     })
@@ -75,9 +72,11 @@
                     .stat('population', { customData: size, unitText: 'inhabitants' })
                     .stat('swing', { customData: swing, unitText: '%' })
                     .stat('driver', { customData: state })
-                    // ...linked to visual variables: size (arrow length), colour (the state); the swing turns the arrows (angleStat)
+                    // ...linked to visual variables: size (arrow length), fill (the state), rotation (the swing, which turns each arrow)
                     .encoding('size', { stat: 'population' })
-                    .encoding('color', {
+                    // from straight down; a half circle, so that the dial has its two ends and its pin on one line, and +-15 % turn an arrow all the way: outliers do not flatten the rest
+                    .encoding('rotation', { stat: 'swing', sweep: 90, max: 15 })
+                    .encoding('fill', {
                         stat: 'driver',
                         categories: { migration: { fill: '#2166ac', label: 'Migration' }, natural: { fill: '#e08214', label: 'Natural change' } },
                     })

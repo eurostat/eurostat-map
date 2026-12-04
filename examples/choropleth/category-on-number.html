@@ -20,10 +20,13 @@
                 .nutsLevel(0)
                 .stat('density', { eurostatDatasetCode: 'demo_r_d3dens', filters: { time: 2023 }, unitText: 'inhabitants/km²' })
                 .stat('currency', { customData: { DE: 'euro', FR: 'euro', ES: 'euro', IT: 'euro', NL: 'euro', IE: 'euro', PL: 'other', SE: 'other', DK: 'other' } })
-                .encoding('fill', { stat: 'density' })
-                .encoding('color', {
-                    stat: 'currency',
-                    categories: { euro: { fill: '#6fa8dc', label: 'Euro area' }, other: { fill: '#c27ba0', label: 'Own currency' } },
+                // the number colours every region; the regions of a category take its colour on top (one binding for the channel)
+                .encoding('fill', {
+                    stat: 'density',
+                    overrides: {
+                        stat: 'currency',
+                        categories: { euro: { fill: '#6fa8dc', label: 'Euro area' }, other: { fill: '#c27ba0', label: 'Own currency' } },
+                    },
                 })
                 .classificationMethod('threshold')
                 .thresholds([25, 50, 100, 200, 500])

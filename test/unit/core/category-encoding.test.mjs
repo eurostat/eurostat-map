@@ -32,3 +32,27 @@ test('a layer type can react to the set of encodings', () => {
     layer.encoding({ color: { values: ['#f00', '#00f'] } })
     assert.equal(calls, 2)
 })
+
+test("on proportional symbol layers 'fill' is the 'color' channel", () => {
+    const layer = make({ psNested_: null, categoryOnSymbols_: false })
+    layer.encoding('fill', { stat: 'currency', categories: { euro: { fill: '#00f' } } })
+    assert.equal(layer.encoding('color').stat, 'currency')
+    assert.equal(layer.encoding('fill').stat, 'currency')
+    assert.equal(layer.categoryStat_, 'currency')
+})
+
+test('overrides add category colours without taking the number off the fill channel', () => {
+    const layer = make({ categoryStat_: undefined })
+    layer.encoding('fill', { stat: 'density', overrides: { stat: 'currency', categories: { euro: { fill: '#00f', label: 'Euro' } } } })
+    assert.equal(layer.getEncodingStat('fill'), 'density')
+    assert.equal(layer.categoryStat_, 'currency')
+    assert.deepEqual(layer.categoryFillStyle_, { euro: '#00f' })
+})
+
+test('a shade binds a second dataset to category colours', () => {
+    const layer = make({ classToText_: undefined, classToFillStyle_: undefined, categoryShading_: undefined })
+    layer.encoding('fill', { stat: 'winner', categories: { a: { fill: '#f00', label: 'A' } }, shade: { stat: 'share', thresholds: [30, 40] } })
+    assert.deepEqual(layer.classToFillStyle_, { a: '#f00' })
+    assert.equal(layer.encoding('shade').stat, 'share')
+    assert.deepEqual(layer.categoryShading_, { thresholds: [30, 40] })
+})

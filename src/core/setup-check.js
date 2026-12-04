@@ -3,7 +3,7 @@
 import { reportConfigError } from './errors.js'
 import { suggestOption } from './option-check.js'
 
-export const ENCODING_CHANNELS = ['fill', 'color', 'size', 'x', 'y', 'composition', 'opacity', 'ring', 'height', 'width', 'left', 'right', 'alpha', 'v1', 'v2', 'v3', 'shade']
+export const ENCODING_CHANNELS = ['fill', 'color', 'size', 'x', 'y', 'composition', 'opacity', 'ring', 'height', 'width', 'left', 'right', 'alpha', 'v1', 'v2', 'v3', 'shade', 'rotation', 'shape', 'stroke', 'pattern']
 
 /** ISO country codes that NUTS spells differently */
 const NUTS_CODES = { GR: 'EL', GB: 'UK' }

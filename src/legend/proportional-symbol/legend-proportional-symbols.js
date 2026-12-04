@@ -42,10 +42,10 @@ export const legend = function (map, config) {
         signKey: true, // explain the two signs when the data has negative values
         positiveText: 'Positive',
         negativeText: 'Negative',
-        // arrows whose width stands for data (psArrowSettings widthStat): the key of widths
+        // arrows whose width stands for data (the width encoding): the key of widths
         followZoom: false, // spikes and arrows: the key shows them as large as they are on the zoomed map
         shaftWidth: undefined, // arrows: the width of the shafts in the key of lengths, if not that of the map
-        // arrows turned by data (psArrowSettings angleStat): the title and number format of the dial of directions
+        // arrows turned by data (the rotation encoding): the title and number format of the dial of directions
         angleTitle: null,
         dialFill: null,
         angleEndLabels: null,

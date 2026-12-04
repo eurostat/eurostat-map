@@ -354,9 +354,9 @@ export interface MapInstance {
     updateLegend(): this
 
     /**
-     * Applies colour and style settings changed after build() (e.g. categoryShading, psSettings fills and strokes)
+     * Applies colour and style settings changed after build() (e.g. a changed encoding, psSettings fills and strokes)
      * without resizing, recreating or rearranging symbols.
-     * @example map.categoryShading(shading).restyle()
+     * @example map.encoding('fill', { stat: 'winner', categories, shade: { stat: 'share', thresholds: [30, 40, 50] } }).restyle()
      */
     restyle(): this
 

@@ -413,7 +413,7 @@ export function nonContiguousCartogram(features: any[], value: (feature: any) =>
 /** Which class of thresholds a value falls in (0 below the first), or undefined without a number. */
 export function shadeClass(value: unknown, thresholds: number[]): number | undefined
 
-/** Shades of a category's colour, from light to dark, as maps with categoryShading draw them. */
+/** Shades of a category's colour, from light to dark, as maps with a `shade` in their fill encoding draw them. */
 export function shadePalette(color: string, count: number): string[]
 
 /** The colour of a category in a shade class. */

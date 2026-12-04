@@ -50,20 +50,49 @@ export const attachThematicApi = function (layer, map) {
         if (typeof layer.onEncodingChange_ === 'function') layer.onEncodingChange_()
     }
 
+    // Proportional symbol layers keep their colour under 'color'; 'fill' is the same channel there (Bertin's value and hue)
+    const canon = (channel) => (channel === 'fill' && 'psNested_' in layer ? 'color' : channel)
+    const canonAll = (encodings) => Object.fromEntries(Object.entries(encodings || {}).map(([k, v]) => [canon(k), v]))
+
+    // Colour by category: a categorical dataset and, for each code, its fill and legend label. It maps onto the category*
+    // settings which the layers read (symbols on proportional symbol maps, regions on choropleths and categorical maps).
+    const applyCategories = function (stat, categories, { pure, shade }) {
+        const entries = Object.entries(categories)
+        const fills = Object.fromEntries(entries.map(([code, c]) => [code, c.fill]))
+        const labels = Object.fromEntries(entries.map(([code, c]) => [code, c.label ?? code]))
+        if ('classToText_' in layer) {
+            // a categorical map: its classes are the categories
+            layer.classToFillStyle_ = fills
+            layer.classToText_ = labels
+        } else {
+            layer.categoryStat_ = stat
+            layer.categoryFillStyle_ = fills
+            layer.categoryText_ = labels
+            if ('categoryOnSymbols_' in layer) layer.categoryOnSymbols_ = true
+        }
+        if (shade) {
+            // each category colour in the shade of a second, numeric dataset
+            const { stat: shadeStat, ...options } = shade
+            layer.encodings_ = { ...layer.encodings_, shade: { stat: shadeStat } }
+            layer.categoryShading_ = 'psNested_' in layer ? { ...options, colors: fills, labels } : options
+        }
+    }
+
     const applyChannelSideEffects = function (encodings) {
-        const color = encodings?.color
+        const color = encodings?.color || encodings?.fill
         if (!color) return
 
-        // encoding('color', { stat, categories: { code: { fill, label } } }): a categorical dataset drives the colour.
-        // It maps onto the category* settings, which the layers read (symbols on proportional symbol maps, regions on choropleths).
+        // encoding('fill', { stat: 'winner', categories: {...}, shade: { stat: 'share', thresholds } })
+        // encoding('fill', { stat: 'density', overrides: { stat: 'currency', categories: {...} } }): the number stays the fill
+        // of all the regions, those of a category take its colour on top (one binding per channel, so nothing conflicts).
+        if (color.overrides?.categories) {
+            applyCategories(color.overrides.stat, color.overrides.categories, { pure: false })
+        }
         if (color.categories) {
-            const entries = Object.entries(color.categories)
-            layer.categoryStat_ = color.stat
-            layer.categoryFillStyle_ = Object.fromEntries(entries.map(([code, c]) => [code, c.fill]))
-            layer.categoryText_ = Object.fromEntries(entries.map(([code, c]) => [code, c.label ?? code]))
-            if ('categoryOnSymbols_' in layer) layer.categoryOnSymbols_ = true
+            applyCategories(color.stat, color.categories, { pure: true, shade: color.shade })
             return
         }
+        if (!encodings.color) return // (`values` and `labels` below belong to the colour of categories of a composition)
 
         if (color.values) {
             layer.catColors_ = layer.catColors_ || {}
@@ -98,19 +127,21 @@ export const attachThematicApi = function (layer, map) {
     layer.encoding = function (channel, config) {
         if (!arguments.length) return layer.encodings_
         if (arguments.length === 1) {
-            if (typeof channel === 'string' || channel instanceof String) return layer.encodings_[channel]
-            layer.encodings_ = { ...layer.encodings_, ...channel }
-            applyEncodingSideEffects(channel)
+            if (typeof channel === 'string' || channel instanceof String) return layer.encodings_[canon(channel)]
+            const encodings = canonAll(channel)
+            layer.encodings_ = { ...layer.encodings_, ...encodings }
+            applyEncodingSideEffects(encodings)
             return layer
         }
-        layer.encodings_[channel] = config
-        applyEncodingSideEffects({ [channel]: config })
+        layer.encodings_[canon(channel)] = config
+        applyEncodingSideEffects({ [canon(channel)]: config })
         return layer
     }
 
     layer.getEncodingStat = (channel, fallback) => {
+        channel = canon(channel)
         // a categorical colour encoding is not a number to classify: it is handled through categoryStat_
-        if (layer.encodings_[channel]?.categories) return fallback === channel ? undefined : fallback
+        if (channel === 'color' && layer.encodings_[channel]?.categories) return fallback === channel ? undefined : fallback
         const explicit = layer.encodings_[channel]?.stat
         if (explicit) return explicit
 
@@ -129,7 +160,7 @@ export const attachThematicApi = function (layer, map) {
     }
 
     layer.getEncodingStats = (channel, fallback) => {
-        const e = layer.encodings_[channel]
+        const e = layer.encodings_[canon(channel)]
         if (e?.stats) return e.stats
         if (e?.stat) return [e.stat]
         return fallback

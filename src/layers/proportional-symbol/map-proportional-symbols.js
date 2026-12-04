@@ -15,6 +15,7 @@ import { getSignStyle, hasNegativeValues, usesNeutralBackground, OUTLINE_STROKE_
 import { appendSpikesToMap } from './symbols/spikes.js'
 import { appendArrowsToMap } from './symbols/arrows.js'
 import { appendCirclesToMap } from './symbols/circles.js'
+import { arrowSettingsOf } from './symbols/arrows.js'
 import { appendNestedCirclesToMap, getNestedSizeData, normaliseNested } from './symbols/nested-circles.js'
 import { getCircleRingStatData, parseCircleRingValue } from './symbols/circle-ring.js'
 import { appendBarsToMap } from './symbols/bars.js'
@@ -258,7 +259,6 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
         'categoryText_',
         'categoryStat_',
         'categoryOnSymbols_',
-        'categoryShading_',
         'dorlingSettings_',
     ]
     paramNames.forEach(function (att) {
@@ -526,7 +526,7 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
             }
             if (!layer._psSigned) return { fill: layer.classifierColor_ ? classColor : layer.psFill_ }
             // arrows turned by a second statistic take their sign, and so their colour, from it
-            const angleStat = layer.psShape_ === 'arrow' && layer.psArrowSettings_?.angleStat
+            const angleStat = layer.psShape_ === 'arrow' && arrowSettingsOf(layer).angleStat
             const signed = angleStat ? layer.statData(angleStat) : sizeData
             const value = signed.get(node.__data__?.properties?.id)?.value
             return getSignStyle(layer, Number(value) < 0, classColor)
@@ -630,7 +630,7 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
             return v != null && v !== ':' && !isNaN(+v) ? Math.abs(+v) : -Infinity
         }
         // arrows whose widths stand for data cover most when wide: the widest go underneath
-        const widthStat = layer.psShape_ === 'arrow' && layer.psArrowSettings_?.widthStat
+        const widthStat = layer.psShape_ === 'arrow' && arrowSettingsOf(layer).widthStat
         const widthData = widthStat ? layer.statData(widthStat) : undefined
         const orderOf = widthData ? (f) => Number(widthData.get(f.properties.id)?.value) || 0 : valueOf
         const sorted = centroidFeatures.slice().sort((a, b) => orderOf(b) - orderOf(a))
@@ -818,7 +818,8 @@ export function getSizeStatData(layerOrMap) {
     return map.statData()
 }
 
-const getCategoryData = (layer) => layer.getEncodingStatData?.('color', undefined, 'color') || layer.map.statData('color')
+const getCategoryData = (layer) =>
+    (layer.categoryStat_ && layer.map.statData(layer.categoryStat_)) || layer.getEncodingStatData?.('color', undefined, 'color') || layer.map.statData('color')
 
 const getShadeData = (layer) => layer.getEncodingStatData?.('shade', undefined, 'shade') || layer.map.statData('shade')
 

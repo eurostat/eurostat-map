@@ -18,6 +18,29 @@ export const DEFAULT_ARROW_SETTINGS = {
     sweep: 75, // degrees turned from straight down by angleMax: to the right above zero, to the left below
 }
 
+/**
+ * The settings of the arrows of a layer: the defaults, `psArrowSettings` (the fixed geometry of the arrows) and what the
+ * `rotation` and `width` encodings say (the datasets which turn the arrows and set the width of their shafts).
+ * `encoding('rotation', { stat, max, sweep })`, `encoding('width', { stat, scale, min, max })`.
+ */
+export function arrowSettingsOf(layer) {
+    const settings = { ...DEFAULT_ARROW_SETTINGS, ...layer.psArrowSettings_ }
+    const rotation = layer.encodings_?.rotation
+    if (rotation?.stat) {
+        settings.angleStat = rotation.stat
+        if (rotation.max !== undefined) settings.angleMax = rotation.max
+        if (rotation.sweep !== undefined) settings.sweep = rotation.sweep
+    }
+    const width = layer.encodings_?.width
+    if (width?.stat) {
+        settings.widthStat = width.stat
+        if (width.min !== undefined) settings.minWidth = width.min
+        if (width.max !== undefined) settings.maxWidth = width.max
+        if (width.scale !== undefined) settings.widthScale = width.scale
+    }
+    return settings
+}
+
 const numberIn = (statData, id) => {
     const value = statData?.get(id)?.value
     return value === undefined || value === null || value === '' || value === ':' || Number.isNaN(+value) ? undefined : +value
@@ -89,7 +112,7 @@ export function arrowPath(length, settings) {
  * @returns {object} d3 selection of the arrows
  */
 export function appendArrowsToMap(map, sizeData, out, layer) {
-    const settings = { ...DEFAULT_ARROW_SETTINGS, ...layer.psArrowSettings_ }
+    const settings = arrowSettingsOf(layer)
     const valueOf = (d) => numberIn(sizeData, d?.properties?.id)
     const widths = arrowWidthScale(layer, settings)
     const angles = arrowAngleScale(layer, settings)

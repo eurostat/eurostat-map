@@ -14,8 +14,6 @@ export interface CategoricalMap extends MapInstance {
     classToText(v: Record<string, string>): this
 
     /** Shade each category's colour by the 'shade' statistic. */
-    categoryShading(): CategoryShading | undefined
-    categoryShading(v: CategoryShading | undefined): this
 
     noDataFillStyle(): string
     noDataFillStyle(v: string): this

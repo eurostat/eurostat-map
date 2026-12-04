@@ -1,6 +1,8 @@
 /**
  * Configuration for mapping a named stat dataset to a visual channel.
  */
+import type { CategoryShading } from '../CategoryShading'
+
 export interface EncodingConfig {
     /** Name of a dataset registered with map.stat(name, config). */
     stat?: string
@@ -23,6 +25,22 @@ export interface EncodingConfig {
      * Proportional symbol maps colour the symbols; choropleths colour the regions of a category over their number.
      */
     categories?: Record<string, { fill: string; label?: string }>
+    /**
+     * With `categories` on `fill`: shade each category colour by a second, numeric dataset (light for low values, dark for
+     * high ones), as for the winner of an election shaded by its share of the vote.
+     */
+    shade?: CategoryShading & { stat: string }
+    /**
+     * With a numeric `stat` on `fill`: regions of some categories take the colour of their category on top of their number
+     * (one binding for the channel, so nothing conflicts).
+     */
+    overrides?: { stat: string; categories: Record<string, { fill: string; label?: string }> }
+    /** `rotation`: the value turned furthest from the start direction, by default the largest (either side of zero). */
+    max?: number
+    /** `rotation`: degrees turned from straight down by `max`. @default 75 */
+    sweep?: number
+    /** `width`: the narrowest line or shaft. */
+    min?: number
     /** Category codes when using array-based values or labels. */
     categoryCodes?: string[]
     /** Number of classes for classified encodings. */

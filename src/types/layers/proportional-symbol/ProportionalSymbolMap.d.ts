@@ -19,12 +19,10 @@ export interface ProportionalSymbolMap extends MapInstance {
     categoryOnSymbols(v: boolean): this
 
     /** Direction and proportions of `psShape('arrow')` symbols. Angles are degrees clockwise from pointing up. */
-    psArrowSettings(): { positiveAngle?: number; negativeAngle?: number; width?: number; headWidth?: number; headLength?: number; widthStat?: string; minWidth?: number; maxWidth?: number; widthScale?: 'sqrt' | 'linear'; headRatio?: number; headElongation?: number; angleStat?: string; angleMax?: number; sweep?: number } | undefined
-    psArrowSettings(v: { positiveAngle?: number; negativeAngle?: number; width?: number; headWidth?: number; headLength?: number; widthStat?: string; minWidth?: number; maxWidth?: number; widthScale?: 'sqrt' | 'linear'; headRatio?: number; headElongation?: number; angleStat?: string; angleMax?: number; sweep?: number }): this
+    psArrowSettings(): { positiveAngle?: number; negativeAngle?: number; width?: number; headWidth?: number; headLength?: number; headRatio?: number; headElongation?: number } | undefined
+    psArrowSettings(v: { positiveAngle?: number; negativeAngle?: number; width?: number; headWidth?: number; headLength?: number; headRatio?: number; headElongation?: number }): this
 
     /** Colour symbols by the category of the 'color' statistic, shaded by the 'shade' statistic. */
-    categoryShading(): SymbolCategoryShading | undefined
-    categoryShading(v: SymbolCategoryShading | undefined): this
 
     psSettings(): ProportionalSymbolSettings
     psSettings(v: ProportionalSymbolSettings): this

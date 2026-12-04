@@ -2,7 +2,7 @@ import { select } from 'd3-selection'
 import { arc } from 'd3-shape'
 import { formatLegendValues } from '../legend-utils'
 import { getSizeLegendFill } from './legend-size-fill'
-import { arrowPath, arrowAngleScale, arrowWidthScale, weightedArrow, DEFAULT_ARROW_SETTINGS } from '../../layers/proportional-symbol/symbols/arrows'
+import { arrowPath, arrowAngleScale, arrowWidthScale, weightedArrow, arrowSettingsOf } from '../../layers/proportional-symbol/symbols/arrows'
 import { getFontSizeFromClass, spaceAsThousandSeparator } from '../../core/utils'
 
 /** The arrows of the key of lengths: as on the map, or with thicker shafts, where those of the map are too thin to read. */
@@ -34,7 +34,7 @@ export function buildSpikeLegend(out) {
 
     // SVG path for a spike
     // arrow symbols share this legend: a row of upward symbols, each with its value below
-    const arrowSettings = { ...DEFAULT_ARROW_SETTINGS, ...map.psArrowSettings_ }
+    const arrowSettings = arrowSettingsOf(out.layer)
     // on a zoomed map the symbols are k times as large: the key keeps its size and shows the smaller values which now
     // look that large
     const k = keyZoom(out)
