@@ -145,8 +145,10 @@ dataset which visual variable it is: a quantity is `size`, a category is `color`
   composition signatures. They still work for old callers; they are not how we show the library.
 - Nested circles are `encoding('size', { stats: [...] })` + `encoding('color', { values })`; sparklines name their dataset
   (`.stat('unemployment', { dates, ... })`).
+- Flow maps: `.stat('trade', { nodes, links })` + `.encoding('width', { stat: 'trade' })` + `.encoding('stroke', { color })`.
+  Composition parts: `.encoding('composition', { stats: [...], fill: [...], labels: [...] })`.
 - Exceptions stay as they are until the library has an encoding for them: the `statPie`/`statCoxcomb`...
-  composition helpers, flow graphs, and the frozen publication maps (`RYB`, `URE`, `statistics-explained`,
+  helpers (new examples use the `stats` form) and the frozen publication maps (`RYB`, `URE`, `statistics-explained`,
   which load a pinned vendor bundle). Do not "convert" those; if a gap blocks a conversion, add the encoding to the library.
 - Grep for legacy forms before committing an example: `grep -nE "\.stat\(\s*\{|statData\(\)\.setData|categoryStat" file.html`.
 

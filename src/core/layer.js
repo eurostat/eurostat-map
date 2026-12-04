@@ -47,7 +47,7 @@ export const attachThematicApi = function (layer, map) {
     const applyEncodingSideEffects = function (encodings) {
         applyChannelSideEffects(encodings)
         // a layer type may react to the whole set of encodings (nested circles: several stats on `size`)
-        if (typeof layer.onEncodingChange_ === 'function') layer.onEncodingChange_()
+        if (typeof layer.onEncodingChange_ === 'function') layer.onEncodingChange_.call(layer)
     }
 
     // Proportional symbol layers keep their colour under 'color'; 'fill' is the same channel there (Bertin's value and hue)
@@ -79,6 +79,20 @@ export const attachThematicApi = function (layer, map) {
     }
 
     const applyChannelSideEffects = function (encodings) {
+        // encoding('composition', { stats: ['young', 'adult', 'old'], fill: [...], labels: [...] }): the parts of a pie, bar, waffle...
+        // are several datasets, each with the colour and the legend text of its part
+        const parts = encodings?.composition
+        if (parts?.stats?.length) {
+            layer.statCodes_ = parts.stats
+            layer.catColors_ = layer.catColors_ || {}
+            layer.catLabels_ = layer.catLabels_ || {}
+            const fills = parts.fill || parts.colors
+            parts.stats.forEach((code, i) => {
+                if (fills?.[i] != null) layer.catColors_[code] = fills[i]
+                if (parts.labels?.[i] != null) layer.catLabels_[code] = parts.labels[i]
+            })
+        }
+
         const color = encodings?.color || encodings?.fill
         if (!color) return
 

@@ -56,3 +56,11 @@ test('a shade binds a second dataset to category colours', () => {
     assert.equal(layer.encoding('shade').stat, 'share')
     assert.deepEqual(layer.categoryShading_, { thresholds: [30, 40] })
 })
+
+test("encoding('composition', { stats }) names the parts with their colours and labels", () => {
+    const layer = make()
+    layer.encoding('composition', { stats: ['a', 'b'], fill: ['#f00', '#00f'], labels: ['A', 'B'] })
+    assert.deepEqual(layer.statCodes_, ['a', 'b'])
+    assert.deepEqual(layer.catColors_, { a: '#f00', b: '#00f' })
+    assert.deepEqual(layer.catLabels_, { a: 'A', b: 'B' })
+})

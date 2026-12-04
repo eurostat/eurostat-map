@@ -227,6 +227,11 @@ export const attachStatAccessors = function (out) {
 
         //two-or-more arguments: setter - set the config k with value v
         if (arguments.length >= 2) {
+            // a network dataset: nodes and the links between them (flow maps), bound with encoding('width', { stat })
+            if (v?.nodes && v?.links) {
+                out.graphs_ = { ...out.graphs_, [k]: v }
+                return out
+            }
             if (isCategoricalStatConfig(v)) return out._registerCategoricalStatChannel(k, v)
             if (v?.customData) return out._registerScalarCustomStat(k, v)
             out.stat_[k] = v

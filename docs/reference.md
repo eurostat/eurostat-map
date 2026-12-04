@@ -574,6 +574,15 @@ eurostatmap
     .build()
 ```
 
+The parts can also be several datasets, one for each part, with their colours and legend texts in the encoding:
+
+```javascript
+    .stat('young', { customData: young })
+    .stat('adult', { customData: adult })
+    .stat('old', { customData: old })
+    .encoding('composition', { stats: ['young', 'adult', 'old'], fill: ['#33a02c', '#cab2d6', '#ff7f00'], labels: ['< 15', '15 to 64', '65 +'] })
+```
+
 Equivalent helper API:
 
 ```javascript
@@ -1111,6 +1120,17 @@ eurostatmap
 [![Example](https://raw.githubusercontent.com/eurostat/eurostat-map/master/docs/img/flow_ex.png)](https://eurostat.github.io/eurostat-map/test/manual/map-types/flow-map/flights/flights.html)
 
 Here is [an example](https://eurostat.github.io/eurostat-map/examples/flow/flowmap.html) of such map (see [the code](https://github.com/eurostat/eurostat-map/blob/master/examples/flow/flowmap.html))
+
+Like the other maps, a flow map defines a dataset and links it to visual variables: a **network dataset** (`stat(name, { nodes, links })`, the graph below), whose link values set the line `width` (`encoding('width', { stat, min, max })`), and a colour for the lines with `encoding('stroke', { color })`. Define the dataset before its encoding. `flowGraph()` and `flowSettings({ color, minWidth, maxWidth })` still work.
+
+```javascript
+eurostatmap
+    .map('flow')
+    .stat('exports', { nodes, links })
+    .encoding('width', { stat: 'exports', max: 40 })
+    .encoding('stroke', { color: '#72bb6f' })
+    .build()
+```
 
 ```javascript
 const exampleGraph = {

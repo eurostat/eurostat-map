@@ -6,7 +6,7 @@ import type { CategoryShading } from '../CategoryShading'
 export interface EncodingConfig {
     /** Name of a dataset registered with map.stat(name, config). */
     stat?: string
-    /** Names of datasets for multi-stat encodings such as bivariate color. */
+    /** Names of datasets for multi-stat encodings such as bivariate color, nested circles or the parts of a composition. */
     stats?: string[]
     /** Whether the encoding is based on raw values or category codes. */
     by?: 'value' | 'category'
@@ -39,8 +39,12 @@ export interface EncodingConfig {
     max?: number
     /** `rotation`: degrees turned from straight down by `max`. @default 75 */
     sweep?: number
+    /** `stroke`: the colour of lines (flow maps): a CSS colour or a function of the link. */
+    color?: string | ((link: any) => string)
     /** `width`: the narrowest line or shaft. */
     min?: number
+    /** `composition` with several datasets as parts: the colour of each part, in the order of `stats`. */
+    fill?: string[]
     /** Category codes when using array-based values or labels. */
     categoryCodes?: string[]
     /** Number of classes for classified encodings. */

@@ -111,6 +111,19 @@ export const decorateFlowLayer = function (out, config) {
     }
     out.flowBundleSettings_ = { ...DEFAULT_BUNDLE_SETTINGS } // chargeStrength > 0 bundles routes, < 0 un-bundles them (they fan out into arcs)
 
+    // encoding('width', { stat: 'exports', min, max }): the links of a network dataset (stat('exports', { nodes, links })), drawn
+    // as lines whose width shows their value; encoding('stroke', { color }): their colour
+    out.onEncodingChange_ = function () {
+        const layer = this // (the layer the encoding was set on, which may not be `out`)
+        const width = layer.encodings_?.width
+        const graph = width?.stat && (layer.map?.graphs_ ?? layer.graphs_)?.[width.stat]
+        if (graph) layer.flowGraph_ = graph
+        if (width?.min !== undefined) layer.flowMinWidth_ = width.min
+        if (width?.max !== undefined) layer.flowMaxWidth_ = width.max
+        const stroke = layer.encodings_?.stroke
+        if (stroke?.color !== undefined) layer.flowColor_ = stroke.color
+    }
+
     /**
      * flowmap-specific setters/getters
      */
