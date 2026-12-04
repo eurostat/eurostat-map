@@ -76,6 +76,8 @@
                 .ribbonWidth(300)
                 .ribbonHeight(50)
                 .nutsLevel(0)
+                .stat('tonnage', { customData: portsSizeData })
+                .encoding('size', { stat: 'tonnage' })
                 .psSettings({
                     fill: 'rgba(0, 114, 67,1)',
                     minSize: 3,
@@ -230,7 +232,7 @@
                 })
                 .build()
 
-            map.statData('size').setData(portsSizeData)
+            
 
             // The ports are drawn asynchronously and their circles grow to size in a transition. Wait until every callout's
             // circle has a size that has stopped changing, then put the end of each line on its circle and redraw.
@@ -316,7 +318,7 @@
                 const regionId = region.properties.id
 
                 // Stat 1
-                const v1 = map.statData('size').getArray() ? map.statData('size') : map.statData()
+                const v1 = map.statData('tonnage')
                 const sv1 = v1.get(region.properties.id)
                 const unit1 = v1.unitText?.() || ''
                 const row1 = `<tr><td>${(sv1?.value / 1000000).toFixed(1) + ' million tonnes'}</td></tr>`

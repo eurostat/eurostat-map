@@ -226,7 +226,7 @@
             }
 
             function updateMap() {
-                map.statData('asymmetry').setData(getStats())
+                map.stat('asymmetry', { customData: getStats() })
                 map.updateStatValues()
                 map.updateClassification()
                 map.updateStyle()
