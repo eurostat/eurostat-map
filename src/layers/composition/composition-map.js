@@ -4,6 +4,7 @@ import { extent } from 'd3-array'
 import { getCentroidsGroup } from '../../core/geo/centroids'
 import { formatRawValue, categoryValueOf } from '../../core/utils'
 import { DEFAULT_CATEGORICAL_COLORS } from '../../core/color-palettes'
+import { warnDeprecated } from '../../core/errors'
 //types
 /** @typedef {import('../../types/core/MapInstance').MapInstance} MapInstance */
 /** @typedef {import('../../types/layers/composition/CompositionStatConfig').CompositionStatConfig} CompositionStatConfig */
@@ -498,6 +499,11 @@ export const buildCompositionCategoryColorFn = function (map, layer) {
  */
 export const buildStatCompositionMethod = function (out, totalCodeKey, channel = 'composition') {
     return function (config, categoryParameter, categoryCodes, categoryLabels, categoryColors, totalCode) {
+        warnDeprecated(
+            out,
+            'statPie(), statBar() and statWaffle()',
+            "stat(name, { eurostatDatasetCode, filters, categoryParameter, categoryCodes, ... }) with encoding('composition', { stat: name })"
+        )
         // ── Backwards compat: positional arguments ───────────────────────────
         // Old API: .statBar(statConfig, categoryParameter, categoryCodes, labels, colors, totalCode)
         if (categoryParameter !== undefined && typeof categoryParameter === 'string') {

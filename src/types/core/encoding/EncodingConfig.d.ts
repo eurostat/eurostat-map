@@ -32,9 +32,10 @@ export interface EncodingConfig {
     shade?: CategoryShading & { stat: string }
     /**
      * With a numeric `stat` on `fill`: regions of some categories take the colour of their category on top of their number
-     * (one binding for the channel, so nothing conflicts).
+     * (one binding for the channel, so nothing conflicts). Without `stat`, the categories are values of the encoding's own dataset
+     * (a placeholder such as `'-'` among the numbers).
      */
-    overrides?: { stat: string; categories: Record<string, { fill: string; label?: string }> }
+    overrides?: { stat?: string; categories: Record<string, { fill: string; label?: string }> }
     /** `rotation`: the value turned furthest from the start direction, by default the largest (either side of zero). */
     max?: number
     /** `rotation`: degrees turned from straight down by `max`. @default 75 */

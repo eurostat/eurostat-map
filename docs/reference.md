@@ -264,7 +264,7 @@ Colour by a **category** (a text value per region, such as the euro area or not)
     .encoding('fill', { stat: 'currency', categories: { euro: { fill: '#2166ac', label: 'Euro area' }, other: { fill: '#d6604d', label: 'Own currency' } } })
 ```
 
-On a choropleth, put the category in `overrides` of the numeric `fill` (`encoding('fill', { stat: 'density', overrides: { stat: 'currency', categories } })`): the number colours every region and the regions of a category take its colour on top.
+On a choropleth, put the category in `overrides` of the numeric `fill` (`encoding('fill', { stat: 'density', overrides: { stat: 'currency', categories } })`): the number colours every region and the regions of a category take its colour on top. Leave `stat` out of `overrides` when the categories are values of the same dataset (a `'-'` among the numbers).
 
 This replaces the older `categoryStat` + `categoryFillStyle` + `categoryText` (+ `categoryOnSymbols`), which still work.
 

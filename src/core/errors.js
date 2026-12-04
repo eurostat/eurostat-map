@@ -64,3 +64,17 @@ export const reportConfigError = function (map, message) {
     console.error('[eurostat-map] ' + message)
     reportMapError(map, { type: 'data', message })
 }
+
+/**
+ * Warns, once per call and map, that a method still works but has a replacement (console only: nothing reaches map.onError()).
+ * @param {*} map The map (or layer) the method was called on
+ * @param {string} method e.g. 'flowGraph()'
+ * @param {string} replacement e.g. "stat(name, { nodes, links }) with encoding('width', { stat: name })"
+ */
+export const warnDeprecated = function (map, method, replacement) {
+    const message = `${method} is deprecated: use ${replacement}.`
+    const seen = (map._deprecationWarnings = map._deprecationWarnings || new Set())
+    if (seen.has(message)) return
+    seen.add(message)
+    console.warn('[eurostat-map] ' + message)
+}

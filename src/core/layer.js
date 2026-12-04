@@ -116,7 +116,7 @@ export const attachThematicApi = function (layer, map) {
         // encoding('fill', { stat: 'density', overrides: { stat: 'currency', categories: {...} } }): the number stays the fill
         // of all the regions, those of a category take its colour on top (one binding per channel, so nothing conflicts).
         if (color.overrides?.categories) {
-            applyCategories(color.overrides.stat, color.overrides.categories, { pure: false })
+            applyCategories(color.overrides.stat ?? color.stat, color.overrides.categories, { pure: false })
         }
         if (color.categories) {
             applyCategories(color.stat, color.categories, { pure: true, shade: color.shade })

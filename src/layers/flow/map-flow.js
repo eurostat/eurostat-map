@@ -6,6 +6,7 @@ import { scaleLinear } from 'd3-scale'
 import { geoPath } from 'd3-geo'
 import { buildSingleLayerMap } from '../../core/stat-map'
 import { registerLayerType } from '../../core/layer-registry'
+import { warnDeprecated } from '../../core/errors'
 import * as FlowLegend from '../../legend/flow/legend-flow'
 import { select } from 'd3-selection'
 import { createSankeyFlowMap } from './sankey'
@@ -180,6 +181,8 @@ export const decorateFlowLayer = function (out, config) {
     paramNames.forEach(function (att) {
         out[att.substring(0, att.length - 1)] = function (v) {
             if (!arguments.length) return out[att]
+            if (att === 'flowGraph_')
+                warnDeprecated(out, 'flowGraph()', "stat(name, { nodes, links }) with encoding('width', { stat: name })")
             out[att] = v
             return out
         }

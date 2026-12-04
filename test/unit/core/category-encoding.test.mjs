@@ -49,6 +49,14 @@ test('overrides add category colours without taking the number off the fill chan
     assert.deepEqual(layer.categoryFillStyle_, { euro: '#00f' })
 })
 
+test('overrides without a stat are categories among the values of the fill dataset itself', () => {
+    const layer = make({ categoryStat_: undefined })
+    layer.encoding('fill', { stat: 'density', overrides: { categories: { '-': { fill: '#f0f', label: 'None' } } } })
+    assert.equal(layer.getEncodingStat('fill'), 'density')
+    assert.equal(layer.categoryStat_, 'density')
+    assert.deepEqual(layer.categoryFillStyle_, { '-': '#f0f' })
+})
+
 test('a shade binds a second dataset to category colours', () => {
     const layer = make({ classToText_: undefined, classToFillStyle_: undefined, categoryShading_: undefined })
     layer.encoding('fill', { stat: 'winner', categories: { a: { fill: '#f00', label: 'A' } }, shade: { stat: 'share', thresholds: [30, 40] } })
