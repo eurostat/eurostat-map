@@ -6,7 +6,7 @@ import { getCentroidsGroup } from '../../core/geo/centroids.js'
 import { warnUnknownClassification } from '../../core/option-check.js'
 import { mergeClassBreaks, reportNonNumericValues } from '../../core/class-breaks.js'
 import { hasNegativeValues, sizeByMagnitude } from './ps-sign.js'
-import { getNestedSizeData } from './symbols/nested-circles.js'
+import { getSizeStatData } from './ps-data.js'
 
 /**
  * @description defines classifier functions (layer.classifierColor and layer.classifierSize) for both symbol size and color
@@ -26,22 +26,7 @@ function getColorData(layer) {
     return layer.getEncodingStatData?.('color', undefined, 'color') || (layer.map ? layer.map.statData('color') : layer.statData('color'))
 }
 
-function getSizeData(layer) {
-    // nested circles: one scale for all the statistics, from the largest value of each region
-    if (layer.psNested_) return getNestedSizeData(layer)
-    const sizeData = layer.map ? layer.map.statData('size') : layer.statData('size')
-    const defaultData = layer.map ? layer.map.statData() : layer.statData()
-    const encodedSizeData = layer.getEncodingStatData?.('size', undefined, 'size')
-    const hasExplicitSizeSource = !!(layer.getEncodingStat?.('size') || (layer.map ? layer.map.stat_?.size : layer.stat_?.size))
-
-    if (hasExplicitSizeSource) return encodedSizeData || sizeData
-
-    if (sizeData?.getArray?.()?.length) return sizeData
-
-    // Backward compatibility for older proportional-symbol maps using
-    // map.statData().setData(...) without a dedicated size stat key.
-    return defaultData
-}
+const getSizeData = getSizeStatData
 
 function defineColorClassifier(layer) {
     //simply return the array [0,1,2,3,...,nb-1]

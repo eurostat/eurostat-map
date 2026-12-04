@@ -16,7 +16,8 @@ import { appendSpikesToMap } from './symbols/spikes.js'
 import { appendArrowsToMap } from './symbols/arrows.js'
 import { appendCirclesToMap } from './symbols/circles.js'
 import { arrowSettingsOf } from './symbols/arrows.js'
-import { appendNestedCirclesToMap, getNestedSizeData, normaliseNested } from './symbols/nested-circles.js'
+import { getLayerAndMap, getSizeStatData } from './ps-data.js'
+import { appendNestedCirclesToMap, normaliseNested } from './symbols/nested-circles.js'
 import { getCircleRingStatData, parseCircleRingValue } from './symbols/circle-ring.js'
 import { appendBarsToMap } from './symbols/bars.js'
 import { appendD3SymbolsToMap } from './symbols/d3-symbols.js'
@@ -38,13 +39,6 @@ import { registerLayerType } from '../../core/layer-registry.js'
  */
 export const map = function (config) {
     return StatMap.buildSingleLayerMap('proportionalSymbol', config)
-}
-
-const getLayerAndMap = function (layerOrMap) {
-    if (layerOrMap.map) {
-        return { layer: layerOrMap, map: layerOrMap.map }
-    }
-    return { layer: layerOrMap, map: layerOrMap }
 }
 
 export const decorateProportionalSymbolLayer = function (layer, config) {
@@ -802,21 +796,7 @@ export const getColorLegend = function (colorFun, colorArray) {
     }
 }
 
-export function getSizeStatData(layerOrMap) {
-    const { layer, map } = getLayerAndMap(layerOrMap)
-    if (layer.psNested_) return getNestedSizeData(layer)
-    const encodedSizeData = layer.getEncodingStatData?.('size', undefined, 'size')
-    const hasExplicitSizeSource = !!(layer.getEncodingStat?.('size') || map.stat_?.size || layer.stat_?.size)
-
-    if (hasExplicitSizeSource) return encodedSizeData || map.statData('size')
-
-    const legacySizeData = map.statData('size')
-    if (legacySizeData?.getArray?.()?.length) return legacySizeData
-
-    // Backward compatibility: old proportional-symbol maps often populated the
-    // default stat dataset via map.statData().setData(...)
-    return map.statData()
-}
+export { getSizeStatData }
 
 const getCategoryData = (layer) =>
     (layer.categoryStat_ && layer.map.statData(layer.categoryStat_)) || layer.getEncodingStatData?.('color', undefined, 'color') || layer.map.statData('color')
