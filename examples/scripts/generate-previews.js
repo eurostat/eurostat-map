@@ -148,14 +148,15 @@ async function run() {
             fs.mkdirSync(path.dirname(outFile), { recursive: true })
             await page.goto(url, { waitUntil: 'networkidle', timeout: 30_000 })
             // Strip body margin/padding so the SVG sits flush against the viewport
-            await page.addStyleTag({ content: 'body { margin: 0 !important; padding: 0 !important; }' })
+            await page.addStyleTag({ content: 'body:not([data-preview="page"]) { margin: 0 !important; padding: 0 !important; }' })
             // Extra wait for D3 async rendering after network idle
             await page.waitForTimeout(EXTRA_WAIT)
 
             // Clip to the first SVG element (the map); fall back to full viewport.
             // Only use the SVG box if it is actually visible within the current viewport.
+            // A page of many maps asks for the whole viewport with <body data-preview="page">.
             let clip = { x: 0, y: 0, width: WIDTH, height: HEIGHT }
-            const svgEl = await page.$('svg')
+            const svgEl = (await page.$('body[data-preview="page"]')) ? null : await page.$('svg')
             if (svgEl) {
                 const box = await svgEl.boundingBox()
                 if (box && box.width > 10 && box.height > 10) {

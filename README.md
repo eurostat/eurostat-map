@@ -1,7 +1,7 @@
 # eurostat-map: Data-Driven Maps
 
 <div align="center">
-  <img src="https://img.shields.io/bundlephobia/minzip/eurostat-map?label=minified%20%2B%20gzipped" alt="minified and gzipped size">
+  <img src="https://img.badgesize.io/https://unpkg.com/eurostat-map/build/eurostatmap.min.js?compression=gzip&label=min%20%2B%20gzip" alt="size of the script tag bundle, minified and gzipped">
   <img src="https://img.shields.io/npm/v/eurostat-map" alt="npm">
   <img src="https://img.shields.io/badge/license-EUPL-success" alt="license">
   <a href="http://www.awesomeofficialstatistics.org"><img src="https://awesome.re/mentioned-badge.svg" alt="Mentioned in Awesome Official Statistics"></a>
@@ -24,7 +24,7 @@
 <div align="center">
   <a href="https://eurostat.github.io/eurostat-map/docs/reference.html" target="_blank"><strong>Documentation</strong></a> ·
   <a href="https://eurostat.github.io/eurostat-map/examples/index.html" target="_blank"><strong>Live examples</strong></a> ·
-  <a href="https://observablehq.com/collection/@eurostat-ws/eurostatmap-js" target="_blank"><strong>Quickstart notebook</strong></a>
+  <a href="https://eurostat.github.io/eurostat-map/docs/tutorial.html" target="_blank"><strong>Tutorial</strong></a>
 </div>
 <hr>
 
@@ -58,6 +58,7 @@
 ## Resources
 
 - [Quick Start](#quick-start)
+- [Tutorial](docs/tutorial.md)
 - [Examples](https://eurostat.github.io/eurostat-map/examples/index.html)
 - [Documentation](#documentation)
 - [Made with eurostat-map](#made-with-eurostat-map)
@@ -134,8 +135,7 @@ const map = eurostatmap
 
 Legacy patterns such as `stat({...})` for single-dataset maps or channel-named datasets (`stat('size', ...)`, `stat('color', ...)`) remain supported for backward compatibility.
 
-Want a guided setup? Try the notebook:
-https://observablehq.com/@joewdavies/eurostat-map-js
+Want a guided setup? Follow the [tutorial](https://eurostat.github.io/eurostat-map/docs/tutorial.html).
 
 ## Documentation
 

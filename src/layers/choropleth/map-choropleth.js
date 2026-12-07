@@ -185,11 +185,14 @@ export const decorateChoroplethLayer = function (layer, config) {
         const n = classCount()
         const classifier = layer.classifier_
         const extent = layer.dataExtent_
-        if (!classifier || !extent || typeof classifier.invertExtent !== 'function') return divergingPalette(name, n)
+        // the caller's thresholds fix the classes whatever the data: maps which share them (small multiples, a map whose
+        // data are updated) must give a class the same colour
+        const fixed = layer.classificationMethod_ === 'threshold'
+        if (!classifier || (!fixed && !extent) || typeof classifier.invertExtent !== 'function') return divergingPalette(name, n)
 
         const pivot = layer.pointOfDivergence_ ?? 0
-        if (pivot <= extent[0]) return divergingClassColors(name, 0, false, n) // every class is above it
-        if (pivot >= extent[1]) return divergingClassColors(name, n, false, 0) // every class is below it
+        if (!fixed && pivot <= extent[0]) return divergingClassColors(name, 0, false, n) // every class is above it
+        if (!fixed && pivot >= extent[1]) return divergingClassColors(name, n, false, 0) // every class is below it
 
         // upper limit of every class but the last
         const limits = Array.from({ length: n - 1 }, (_, i) => classifier.invertExtent(i)[1])

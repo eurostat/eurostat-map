@@ -118,6 +118,9 @@ ${stringifyPaths(paths)}
         'proportional-symbols/prop-circles.html': 'Cartogram',
     }
 
+    // many small maps side by side, one per time, place or category
+    const smallMultiplePaths = ['choropleth/small_multiple.html', 'flow/flights/capital-airports.html']
+
     const typesForPath = (examplePath) => {
         const types = [primaryTypeForPath(examplePath)]
         const additionalType = additionalTypesByPath[examplePath]
@@ -126,6 +129,7 @@ ${stringifyPaths(paths)}
             if (pattern.test(examplePath) && !types.includes(type)) types.push(type)
         })
         if (types.includes('Trivariate') && !types.includes('Choropleth')) types.push('Choropleth')
+        if (smallMultiplePaths.includes(examplePath)) types.push('Small Multiples')
         return types
     }
 

@@ -3,69 +3,121 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Small Multiples</title>
+        <title>Small multiples: 20 years of GDP growth</title>
         <style>
-            .em-map .em-title {
-                font-size: 18px;
-                fill: #333333;
+            body {
+                margin: 0;
+                padding: 12px;
+                font:
+                    14px/1.4 Arial,
+                    sans-serif;
+                color: #383838;
+            }
+
+            h1 {
+                margin: 0 0 4px;
+                font-size: 20px;
+            }
+
+            p {
+                margin: 0 0 8px;
+                color: #666;
+            }
+
+            #legend {
+                display: block;
+                max-width: 100%;
+            }
+
+            /* one small map per year, in rows */
+            #grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 12px 8px;
+            }
+
+            #grid figure {
+                margin: 0;
+                min-width: 0;
+            }
+
+            #grid figcaption {
+                font-weight: bold;
+                border-bottom: 1px solid #ddd;
+            }
+
+            #grid svg {
+                display: block;
+                width: 100%;
+                height: auto;
             }
         </style>
     </head>
 
-    <body>
-        <h1 style="font-family: sans-serif">20 years of GDP change in Europe</h1>
-        <p style="font-family: sans-serif">
-            Source:
-            <a href="https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/">Eurostat</a>
-        </p>
+    <body data-preview="page">
+        <h1>20 years of GDP growth in Europe</h1>
+        <p>Change in the volume of GDP on the previous year, %. Source: Eurostat (nama_10_gdp).</p>
+        <svg id="legend" width="520" height="135"></svg>
+        <div id="grid"></div>
 
-        <!-- <script src="../../build/eurostatmap.js"></script> -->
         <script src="../../build/eurostatmap.js"></script>
-
-        <!-- for eurostatmap.colorFunction() -->
-        <script src="https://d3js.org/d3-color.v2.min.js"></script>
-        <script src="https://d3js.org/d3-interpolate.v2.min.js"></script>
-        <script src="https://d3js.org/d3-scale-chromatic.v2.min.js"></script>
-
         <script>
-            //Gross domestic product at market prices
-            //Chain linked volumes, percentage change compared to same period in previous year
-            //Seasonally and calendar adjusted data
+            // Small multiples: the same map once per year, with one view and one colour scale, so that the maps can be
+            // compared at a glance (2009 and 2020 stand out). The first map draws the legend for all of them.
+            const years = Array.from({ length: 20 }, (_, i) => 2006 + i)
+            const grid = document.getElementById('grid')
 
-            for (let year = 2021; year >= 2000; year--) {
-                for (let q = 1; q <= 4; q++) {
-                    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-                    svg.id = 'map_' + year + '_Q' + q
-                    document.body.appendChild(svg)
-
-                    eurostatmap
-                        .map('choropleth')
-                        .svgId(svg.id)
-                        .title(year + ' ' + 'Q' + q)
-                        .scale('60M')
-                        .width(250)
-                        .nutsLevel(0)
-                        .stat('value', {
-                            eurostatDatasetCode: 'namq_10_gdp',
-                            filters: { freq: 'Q', unit: 'CLV_PCH_SM', s_adj: 'SCA', na_item: 'B1GQ', time: year + '-Q' + q },
-                            unitText: '%',
-                        })
-                        .encoding('fill', { stat: 'value' })
-
-                        .colorFunction(d3.interpolateRdYlBu)
-                        .classificationMethod('threshold')
-                        .thresholds([-15, -10, -8, -6, -4, -2, -1, -0.5, 0, 0.5, 1, 2, 4, 6, 7, 10, 15])
-
-                        .footnote(false)
-                        .showSourceLink(false)
-                        .transitionDuration(0)
-                        .zoomButtons(false)
-
-                        .build()
-                }
-                //add br
-                document.getElementsByTagName('body')[0].appendChild(document.createElement('br'))
+            const figureFor = (year) => {
+                const figure = document.createElement('figure')
+                figure.innerHTML = `<figcaption>${year}</figcaption><svg id="map-${year}"></svg>`
+                grid.appendChild(figure)
+                return figure
             }
+            const figures = years.map(figureFor)
+            const width = Math.floor(figures[0].clientWidth) || 220
+
+            years.forEach((year, i) => {
+                const map = eurostatmap
+                    .map('choropleth')
+                    .svgId('map-' + year)
+                    .width(width)
+                    .height(width)
+                    .position({ x: 4300000, y: 3400000, z: Math.round(5200000 / width) }) // the same view in every map
+                    .scale('60M')
+                    .nutsLevel(0)
+                    .stat('growth', {
+                        eurostatDatasetCode: 'nama_10_gdp',
+                        filters: { unit: 'CLV_PCH_PRE', na_item: 'B1GQ', time: year },
+                        unitText: '%',
+                    })
+                    // a diverging scale: one hue for decline, another for growth
+                    .encoding('fill', { stat: 'growth', thresholds: [-6, -3, 0, 2, 4, 6], range: 'sienna-teal' })
+                    .pointOfDivergence(0)
+                    .drawCoastalMargin(false)
+                    .insets(false)
+                    .footnote(false)
+                    .showSourceLink(false)
+                    .zoomButtons(false)
+                    .zoomExtent(null)
+                    .transitionDuration(0)
+
+                if (i === 0) {
+                    map.legend({
+                        svgId: 'legend',
+                        x: 0,
+                        y: 0,
+                        boxOpacity: 0,
+                        title: 'GDP growth, %',
+                        orientation: 'horizontal',
+                        width: 420,
+                        decimals: 0,
+                        maxMin: false, // the ends of one year's data would not hold for the others
+                    })
+                } else {
+                    map.legend(false)
+                }
+                map.build()
+            })
         </script>
     </body>
 </html>

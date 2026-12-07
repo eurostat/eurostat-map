@@ -304,6 +304,7 @@
                     >
                         See documentation
                     </a>
+                    <a class="btn" href="https://eurostat.github.io/eurostat-map/docs/tutorial.html" target="_blank" rel="noopener noreferrer">Tutorial</a>
                     <a class="btn" href="https://eurostat.github.io/eurostat-map/" target="_blank" rel="noopener noreferrer">Project README</a>
                 </div>
             </section>
@@ -400,7 +401,7 @@
                 const topic = featuresByPath.get(path)
                 return topic ? [...types, topic] : types
             }
-            const standaloneTypes = ['Multiple Layers', 'Cartogram']
+            const standaloneTypes = ['Multiple Layers', 'Cartogram', 'Small Multiples']
             const layerTypes = [...new Set(showcasePaths.flatMap(typesForPath))]
                 .filter((type) => type !== 'Other' && !standaloneTypes.includes(type))
                 .sort()
