@@ -26,50 +26,79 @@
   <a href="https://eurostat.github.io/eurostat-map/examples/index.html" target="_blank"><strong>Live examples</strong></a> ·
   <a href="https://eurostat.github.io/eurostat-map/docs/tutorial.html" target="_blank"><strong>Tutorial</strong></a>
 </div>
-<hr>
-
-- **Interactive SVG maps** rendered using **D3.js**.
-- **TypeScript support** with built-in definition typings.
-- **NUTS geometries** fetched dynamically via the **Nuts2json API** (TopoJSON format).
-- **Eurostat API integration** using the **JSON-stat** standard.
-
-<hr>
 <br>
 <div align="center">
-
-  <table>
-    <tr>
-      <td><a href="https://eurostat.github.io/eurostat-map/examples/choropleth/population-density.html" target="_blank"><img src="examples/img/previews/choropleth/population-density.png" alt="Population density example"  /></a></td>
-      <td><a href="https://eurostat.github.io/eurostat-map/examples/proportional-symbols/prop-circles.html" target="_blank"><img src="examples/img/previews/proportional/prop-circles.png" alt="Proportional circles example"  /></a></td>
-      <td><a href="https://eurostat.github.io/eurostat-map/examples/flow/flowmap.html" target="_blank"><img src="examples/img/previews/flow/flowmap.png" alt="Flow map example"  /></a></td>
-      <td><a href="https://eurostat.github.io/eurostat-map/examples/mushroom/mushroom.html" target="_blank"><img src="examples/img/previews/mushroom/mushroom.png" alt="Mushroom map example"  /></a></td>
-    </tr>
-    <tr>
-      <td><a href="https://eurostat.github.io/eurostat-map/examples/sparklines/sparklines-grid-cartogram.html" target="_blank"><img src="examples/img/previews/sparklines/sparklines-grid-cartogram.png" alt="Sparklines map example"  /></a></td>
-      <td><a href="https://eurostat.github.io/eurostat-map/examples/bivariate/pop-unemploy-bivariate.html" target="_blank"><img src="examples/img/previews/bivariate/pop-unemploy-bivariate.png" alt="Bivariate map example"  /></a></td>
-      <td><a href="https://eurostat.github.io/eurostat-map/examples/trivariate/trivariate.html" target="_blank"><img src="examples/img/previews/trivariate/trivariate.png" alt="Trivariate map example"  /></a></td>
-        <td><a href="https://eurostat.github.io/eurostat-map/examples/stripe/livestock_composition.html" target="_blank"><img src="examples/img/previews/stripe/livestock_composition.png" alt="Trivariate map example"  /></a></td>
-    </tr>
-  </table>
+  <a href="https://eurostat.github.io/eurostat-map/examples/view.html?example=proportional-symbols/population-change.html">
+    <img src="docs/img/readme/hero.gif" alt="A map of population and population change in European regions, hovered and zoomed" width="700">
+  </a>
 </div>
 
----
-
-## Resources
-
-- [Quick Start](#quick-start)
-- [Tutorial](docs/tutorial.md)
-- [Examples](https://eurostat.github.io/eurostat-map/examples/index.html)
-- [Documentation](#documentation)
-- [Made with eurostat-map](#made-with-eurostat-map)
-- [About](#about)
-- [Contribute](#contribute)
-- [Copyright](#copyright)
-- [Disclaimer](#disclaimer)
-
----
-
 ## Quick Start
+
+A map of live Eurostat data, in one HTML file. Save this as `map.html` and open it:
+
+```html
+<meta charset="utf-8">
+<svg id="map"></svg>
+<script src="https://unpkg.com/eurostat-map"></script>
+<script>
+    eurostatmap
+        .map('choropleth')
+        .stat('density', { eurostatDatasetCode: 'demo_r_d3dens' })
+        .encoding('fill', { stat: 'density', scale: 'quantile', classes: 7 })
+        .legend({ position: 'top right', title: 'People per km²' })
+        .build()
+</script>
+```
+
+<div align="center">
+  <img src="docs/img/readme/quick-start.png" alt="The map this code draws: population density by European region" width="600">
+</div>
+
+Next: the [tutorial](https://eurostat.github.io/eurostat-map/docs/tutorial.html), or [more than 80 live examples](https://eurostat.github.io/eurostat-map/examples/index.html) with their code.
+
+## What you get
+
+- **Eurostat data by dataset code**, or your own figures from a CSV file or an object.
+- **Boundaries included**: NUTS regions and countries, with insets for the outermost regions. World maps and your own shapes too.
+- **14 kinds of thematic layer**, which can be stacked: choropleth, proportional symbols, flows, cartograms, pie and waffle
+  charts, sparklines and more.
+- **Publication-ready**: legends, tooltips, zoom, annotations, layouts which adapt to phones, and PNG or SVG export.
+- **Accessible**: keyboard navigation and screen reader descriptions.
+- **Plain SVG drawn with D3**, with TypeScript typings.
+
+## Examples
+
+<table>
+  <tr>
+    <td align="center" width="25%"><a href="https://eurostat.github.io/eurostat-map/examples/view.html?example=choropleth/population-density.html"><img src="examples/img/previews/choropleth/population-density.png" alt="Choropleth map" /></a><br>Choropleth</td>
+    <td align="center" width="25%"><a href="https://eurostat.github.io/eurostat-map/examples/view.html?example=proportional-symbols/prop-circles.html"><img src="examples/img/previews/proportional-symbols/prop-circles.png" alt="Proportional symbols map" /></a><br>Proportional symbols</td>
+    <td align="center" width="25%"><a href="https://eurostat.github.io/eurostat-map/examples/view.html?example=flow/flowmap.html"><img src="examples/img/previews/flow/flowmap.png" alt="Flows map" /></a><br>Flows</td>
+    <td align="center" width="25%"><a href="https://eurostat.github.io/eurostat-map/examples/view.html?example=mushroom/mushroom.html"><img src="examples/img/previews/mushroom/mushroom.png" alt="Mushrooms map" /></a><br>Mushrooms</td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><a href="https://eurostat.github.io/eurostat-map/examples/view.html?example=sparklines/sparklines-grid-cartogram.html"><img src="examples/img/previews/sparklines/sparklines-grid-cartogram.png" alt="Sparklines map" /></a><br>Sparklines</td>
+    <td align="center" width="25%"><a href="https://eurostat.github.io/eurostat-map/examples/view.html?example=bivariate/pop-unemploy-bivariate.html"><img src="examples/img/previews/bivariate/pop-unemploy-bivariate.png" alt="Bivariate map" /></a><br>Bivariate</td>
+    <td align="center" width="25%"><a href="https://eurostat.github.io/eurostat-map/examples/view.html?example=trivariate/trivariate.html"><img src="examples/img/previews/trivariate/trivariate.png" alt="Trivariate map" /></a><br>Trivariate</td>
+    <td align="center" width="25%"><a href="https://eurostat.github.io/eurostat-map/examples/view.html?example=stripe/livestock_composition.html"><img src="examples/img/previews/stripe/livestock_composition.png" alt="Stripes map" /></a><br>Stripes</td>
+  </tr>
+</table>
+
+## Made with eurostat-map
+
+Here are some public projects and publications built with eurostat-map:
+
+- [IMAGE](https://gisco-services.ec.europa.eu/image/) - Eurostat's interactive map generator.
+- [Regions in Europe 2025](https://ec.europa.eu/eurostat/web/interactive-publications/regions-2025) - interactive publication.
+- [Eurostat Regional Yearbook](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Eurostat_regional_yearbook) - interactive publication.
+- [Women make up 53% of science & technology ranks](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260529-2)
+- [Average work week nearly 36 hours in the EU in 2025](https://ec.europa.eu/eurostat/en/web/products-eurostat-news/w/ddn-20260527-1)
+- [Tourism nights booked via platforms hit nearly 1 billion](https://ec.europa.eu/eurostat/en/web/products-eurostat-news/w/ddn-20260401-1)
+- [EU rail passengers made 8.7 billion trips in 2024](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260514-1)
+- [EU life expectancy increases again and hits 81.5 years](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260313-3)
+- [Statistics Explained - Businesses in Manufacturing](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Businesses_in_the_manufacturing_sector#Regional_data:_Manufacturing)
+
+## Install
 
 ```bash
 npm install eurostat-map
@@ -77,40 +106,12 @@ npm install eurostat-map
 
 ```javascript
 import eurostatmap from 'eurostat-map'
-```
-
-or
-
-```javascript
-const eurostatmap = require('eurostat-map')
+// or: const eurostatmap = require('eurostat-map')
 ```
 
 Bundlers (webpack, Vite, Angular, Rollup) get an ES module build that imports D3 and most other dependencies instead of
 containing them, so an application that already uses D3 includes it once. `require()` and the script tag get a
 self-contained bundle.
-
-or
-
-```html
-<script src="https://unpkg.com/eurostat-map"></script>
-```
-
-then
-
-```javascript
-const map = eurostatmap
-    .map('choropleth')
-    .title('Population density in Europe')
-    // define statistical dataset
-    .stat('population-density', {
-        eurostatDatasetCode: 'demo_r_d3dens',
-        unitText: 'people/km²',
-    })
-    // encode dataset into visual variable(s)
-    .encoding('fill', { stat: 'population-density', scale: 'quantile', classes: 7 })
-    .legend({ position: 'top right', title: 'Density, people/km²' })
-    .build()
-```
 
 For multivariate maps, you can use data-driven visual variables like so:
 
@@ -133,10 +134,6 @@ const map = eurostatmap
     .build()
 ```
 
-Legacy patterns such as `stat({...})` for single-dataset maps or channel-named datasets (`stat('size', ...)`, `stat('color', ...)`) remain supported for backward compatibility.
-
-Want a guided setup? Follow the [tutorial](https://eurostat.github.io/eurostat-map/docs/tutorial.html).
-
 ## Documentation
 
 For detailed documentation on what eurostat-map can do, see the **[documentation page](docs/reference.md)**.
@@ -145,23 +142,9 @@ For generated, signature-accurate API docs from TypeScript/JSDoc, see [the API d
 
 Anything unclear or missing? Feel free to [ask](https://github.com/eurostat/eurostat-map/issues/new)!
 
-## Made with eurostat-map
-
-Here are some public projects and publications built with eurostat-map:
-
-- [IMAGE](https://gisco-services.ec.europa.eu/image/) - Eurostat's interactive map generator.
-- [Regions in Europe 2025](https://ec.europa.eu/eurostat/web/interactive-publications/regions-2025) - interactive publication.
-- [Eurostat Regional Yearbook](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Eurostat_regional_yearbook) - interactive publication.
-- [Women make up 53% of science & technology ranks](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260529-2)
-- [Average work week nearly 36 hours in the EU in 2025](https://ec.europa.eu/eurostat/en/web/products-eurostat-news/w/ddn-20260527-1)
-- [Tourism nights booked via platforms hit nearly 1 billion](https://ec.europa.eu/eurostat/en/web/products-eurostat-news/w/ddn-20260401-1)
-- [EU rail passengers made 8.7 billion trips in 2024](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260514-1)
-- [EU life expectancy increases again and hits 81.5 years](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260313-3)
-- [Statistics Explained - Businesses in Manufacturing](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Businesses_in_the_manufacturing_sector#Regional_data:_Manufacturing)
-
 ## About
 
-eurostat-map is an open-source JavaScript library for building interactive, publication-ready statistical maps focused on Europe. It combines D3-based SVG rendering with direct support for Eurostat datasets (JSON-stat), NUTS geographies from Nuts2json, and custom data workflows, and includes map types such as choropleth, proportional symbols, cartograms, flow maps, and composition charts. The project is designed for analysts, journalists, and institutions that need reproducible, configurable map visualizations for both exploratory analysis and official communication.
+eurostat-map is an open-source JavaScript library for building interactive, publication-ready statistical maps focused on Europe. It combines D3-based SVG rendering with direct support for Eurostat datasets (JSON-stat), NUTS geographies from Nuts2json, and custom data workflows, and includes layers such as choropleth, proportional symbols, cartograms, flow maps, and composition charts. The project is designed for analysts, journalists, and institutions that need reproducible, configurable map visualizations for both exploratory analysis and official communication.
 
 |                |                                                                                                                                                                                       |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -170,10 +153,6 @@ eurostat-map is an open-source JavaScript library for building interactive, publ
 | _status_       | Since 2018                                                                                                                                                                            |
 | _license_      | [EUPL 1.2](LICENSE)                                                                                                                 |
 
-## Contribute
-
-Feel free to [ask for assistance](https://github.com/eurostat/eurostat-map/issues/new), fork the project or simply star it (it's always a pleasure).
-
 ## Copyright
 
 The [Eurostat NUTS dataset](http://ec.europa.eu/eurostat/web/nuts/overview) is copyrighted. There are [specific provisions](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units) for the usage of this dataset which must be respected. The usage of these data is subject to their acceptance. See the [Eurostat-GISCO website](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units) for more information.
@@ -181,3 +160,9 @@ The [Eurostat NUTS dataset](http://ec.europa.eu/eurostat/web/nuts/overview) is c
 ## Disclaimer
 
 The designations employed and the presentation of material on these maps do not imply the expression of any opinion whatsoever on the part of the European Union concerning the legal status of any country, territory, city or area or of its authorities, or concerning the delimitation of its frontiers or boundaries. Kosovo*: This designation is without prejudice to positions on status, and is in line with UNSCR 1244/1999 and the ICJ Opinion on the Kosovo declaration of independence. Palestine*: This designation shall not be construed as recognition of a State of Palestine and is without prejudice to the individual positions of the Member States on this issue.
+
+## Contribute
+
+[Ask a question or report a problem](https://github.com/eurostat/eurostat-map/issues/new), or send a pull request.
+
+**If eurostat-map saves you time, please [give it a star](https://github.com/eurostat/eurostat-map): it helps others find it.** ⭐
