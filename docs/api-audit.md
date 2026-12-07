@@ -24,16 +24,23 @@ version (renaming is breaking: IMAGE, exported HTML and most users still call th
   `stat` optional in `overrides`.
 - **Flow width legend** repeated its minimum and maximum under the line.
 
+## Added alongside the old names
+
+Nothing below is removed, and the old names give no console warning.
+
+- `resolution()` for `scale()`; `showGraticule`/`showCoastalMargin` for `draw*`; `insetsBoxPosition`, `insetsBoxPadding`,
+  `insetsBoxWidth`, `insetsScale`, `insetsZoomExtent` for `inset*`; `noDataFill` and `classFills` for the `...Style` names.
+- `await map.ready()` beside `onBuild`/`onError`.
+- The single `ps*`, `flow*` and `spark*` setters are marked deprecated in the types: use the settings objects.
+- Misspelt `encoding()` and `*Settings` options are reported in the console.
+
 ## Left for a major version
 
 | What | Why it is inconsistent | Suggested |
 | --- | --- | --- |
-| `showEstatLogo`, `showEstatRibbon`, `showScalebar`, `showSourceLink` vs `drawGraticule`, `drawCoastalMargin` | two verbs for "turn a decoration on" | `show*` everywhere |
-| `insetBoxPadding/Position/Width`, `insetScale`, `insetZoomExtent` vs `insets`, `insetsButton`, `insetsVisibilityBreakpoint` | `inset` and `insets` prefixes | `insets*` |
+| the older names listed above | two names for one thing | remove them |
 | `resetViewButton` vs `zoomButtonsReset` | two ways to add a reset button | keep one |
-| `noDataFillStyle`, `classToFillStyle`, `categoryFillStyle` | "Style" suffix where SVG says `fill` | `noDataFill`, `classFills`... |
-| `scale()` | the geometry resolution (`'60M'`), while `scale` also means a value scale in encodings and `scalebar` is the scale bar | `resolution()` |
-| `psX`, `flowX`, `sparkLineX` setters next to `psSettings`, `flowSettings`, `sparkSettings` | the same option in two forms (about 35 `flow*` methods) | settings objects only |
+| `categoryFillStyle` | "Style" suffix where SVG says `fill` | goes with the `category*` family below |
 | `getEncodingStat/Stats/StatKey/StatData/Value/UnitText` on `MapInstance` | helpers for layer authors, typed as public | mark `@internal` |
 | `v1`/`v2`/`v3`, `color`, `size` as dataset names read by convention | replaced by named datasets and encodings; warns now | remove the convention |
 | `categoryStat`, `categoryFillStyle`, `categoryText`, `categoryOnSymbols`, `psArrowSettings` | replaced by `fill` categories and `rotation`/`width` encodings | remove once IMAGE has moved |
