@@ -191,6 +191,19 @@
                 border-color: var(--accent-dark);
             }
 
+            .section-title {
+                margin: 0 0 10px;
+                font-size: 18px;
+            }
+
+            #start {
+                margin-bottom: 26px;
+            }
+
+            .found-in-code {
+                font-style: italic;
+            }
+
             /* ── Layout ── */
             .layout {
                 display: flex;
@@ -221,6 +234,18 @@
                 letter-spacing: 0.07em;
                 text-transform: uppercase;
                 color: var(--muted);
+            }
+
+            summary.sidebar-heading {
+                cursor: pointer;
+            }
+
+            /* on a wide screen the contents are always shown */
+            @media (min-width: 769px) {
+                summary.sidebar-heading {
+                    pointer-events: none;
+                    list-style: none;
+                }
             }
 
             .sidebar-nav,
@@ -304,7 +329,9 @@
                     >
                         See documentation
                     </a>
-                    <a class="btn" href="https://eurostat.github.io/eurostat-map/docs/tutorial.html" target="_blank" rel="noopener noreferrer">Tutorial</a>
+                    <a class="btn" href="https://eurostat.github.io/eurostat-map/docs/tutorial.html" target="_blank" rel="noopener noreferrer">
+                        Tutorial
+                    </a>
                     <a class="btn" href="https://eurostat.github.io/eurostat-map/" target="_blank" rel="noopener noreferrer">Project README</a>
                 </div>
             </section>
@@ -313,17 +340,30 @@
                 <aside class="sidebar">
                     <div class="sidebar-panel">
                         <nav aria-labelledby="sidebar-heading">
-                            <p class="sidebar-heading" id="sidebar-heading">Contents</p>
-                            <ul class="sidebar-nav" id="sidebar-nav"></ul>
+                            <details id="contents" open>
+                                <summary class="sidebar-heading" id="sidebar-heading">Contents</summary>
+                                <ul class="sidebar-nav" id="sidebar-nav"></ul>
+                            </details>
                         </nav>
                     </div>
                 </aside>
 
                 <div class="main">
                     <div class="controls">
-                        <input class="search" id="search" type="search" placeholder="Search examples by name or topic" aria-label="Search examples" />
+                        <input
+                            class="search"
+                            id="search"
+                            type="search"
+                            placeholder="Search names, topics or code, e.g. csvURL"
+                            aria-label="Search examples"
+                        />
                     </div>
                     <p class="stats" id="stats"></p>
+                    <section id="start" aria-labelledby="start-title" hidden>
+                        <h2 class="section-title" id="start-title">Start here</h2>
+                        <div class="grid" id="start-grid"></div>
+                    </section>
+                    <h2 class="section-title" id="all-title" hidden>All examples</h2>
                     <section class="grid" id="grid"></section>
                 </div>
             </div>
@@ -352,34 +392,24 @@
                 return 'Interactive map example'
             }
 
-            const titleCache = new Map()
-
-            const readHeadTitle = (html) => {
-                try {
-                    const doc = new DOMParser().parseFromString(html, 'text/html')
-                    const title = doc.querySelector('head title')?.textContent?.trim()
-                    return title || ''
-                } catch {
-                    return ''
-                }
-            }
-
-            const resolveTitle = async (path) => {
-                if (titleCache.has(path)) return titleCache.get(path)
-
-                let title = ''
+            // Each page says what it is: its <title> and its <meta name="description">. Its source is kept for the search.
+            const readExample = async (path) => {
+                let html = ''
                 try {
                     const response = await fetch('./' + path)
-                    if (response.ok) {
-                        title = readHeadTitle(await response.text())
-                    }
+                    if (response.ok) html = await response.text()
                 } catch {
-                    title = ''
+                    // the card is then made from the name of the file
                 }
-
-                if (!title) title = toTitle(path)
-                titleCache.set(path, title)
-                return title
+                const doc = new DOMParser().parseFromString(html, 'text/html')
+                return {
+                    path,
+                    title: doc.querySelector('head title')?.textContent?.trim() || toTitle(path),
+                    desc: doc.querySelector('meta[name="description"]')?.content?.trim() || detectDesc(path),
+                    code: html.toLowerCase(),
+                    preview: previewPathFor(path),
+                    types: getTypes(path),
+                }
             }
 
             const showcasePaths = paths.filter(isShowcasePath)
@@ -402,15 +432,23 @@
                 return topic ? [...types, topic] : types
             }
             const standaloneTypes = ['Multiple Layers', 'Cartogram', 'Small Multiples']
-            const layerTypes = [...new Set(showcasePaths.flatMap(typesForPath))]
-                .filter((type) => type !== 'Other' && !standaloneTypes.includes(type))
-                .sort()
+            // the layers, grouped by what the reader wants to show
+            const purposes = {
+                'Compare places': ['Choropleth', 'Categorical', 'Proportional', 'Bivariate', 'Trivariate', 'Dot Density'],
+                'Show composition': ['Pie Charts', 'Bar Chart', 'Waffle', 'Stripe', 'Coxcomb', 'Mushroom'],
+                'Show movement': ['Flow Map'],
+                'Show change': ['Spark charts', 'Small Multiples'],
+            }
+            const grouped = Object.values(purposes).flat()
+            // a type which belongs to no group still gets its own entry
+            const ungrouped = [...new Set(showcasePaths.flatMap(typesForPath))].filter(
+                (type) => type !== 'Other' && !grouped.includes(type) && !standaloneTypes.includes(type)
+            )
+            const looseTypes = [...ungrouped, ...standaloneTypes.filter((type) => !grouped.includes(type))]
             const typeLabels = { Proportional: 'Proportional Symbols', Cartogram: 'Cartograms' }
-            const allTypes = ['All', 'Layer Types', ...layerTypes, ...standaloneTypes, 'Other', ...Object.keys(featureTopics)]
+            const allTypes = ['All', ...Object.keys(purposes), ...grouped, ...looseTypes, 'Other', ...Object.keys(featureTopics)]
             const chapterSlugs = new Map(
-                allTypes
-                    .filter((type) => type !== 'All')
-                    .map((type) => [type, (typeLabels[type] || type).toLowerCase().replace(/[^a-z0-9]+/g, '-')])
+                allTypes.filter((type) => type !== 'All').map((type) => [type, (typeLabels[type] || type).toLowerCase().replace(/[^a-z0-9]+/g, '-')])
             )
             const typeFromUrl = () => {
                 const slug = new URLSearchParams(window.location.search).get('chapter')
@@ -425,6 +463,10 @@
             let activeType = 'All'
 
             const sidebarNav = document.getElementById('sidebar-nav')
+            const narrow = window.matchMedia('(max-width: 768px)')
+            const contents = document.getElementById('contents')
+            contents.open = !narrow.matches
+            narrow.addEventListener('change', () => (contents.open = !narrow.matches))
             const setActiveType = (type) => {
                 activeType = type
                 sidebarNav.querySelectorAll('a').forEach((el) => {
@@ -449,6 +491,7 @@
                     history.pushState(null, '', url)
                     setActiveType(type)
                     renderExamples(search.value)
+                    if (narrow.matches) contents.open = false
                 })
                 li.appendChild(a)
                 list.appendChild(li)
@@ -462,14 +505,17 @@
             }
 
             addFilter(sidebarNav, 'All')
-            addSubchapters(addFilter(sidebarNav, 'Layer Types', 'sidebar-chapter'), layerTypes)
-            standaloneTypes.forEach((type) => addFilter(sidebarNav, type))
-            addSubchapters(addFilter(sidebarNav, 'Other'), Object.keys(featureTopics))
+            Object.entries(purposes).forEach(([purpose, types]) => addSubchapters(addFilter(sidebarNav, purpose, 'sidebar-chapter'), types))
+            looseTypes.forEach((type) => addFilter(sidebarNav, type, 'sidebar-chapter'))
+            addSubchapters(addFilter(sidebarNav, 'Other', 'sidebar-chapter'), Object.keys(featureTopics))
             setActiveType(typeFromUrl())
 
             const grid = document.getElementById('grid')
             const stats = document.getElementById('stats')
             const search = document.getElementById('search')
+            const start = document.getElementById('start')
+            const startGrid = document.getElementById('start-grid')
+            const allTitle = document.getElementById('all-title')
             window.addEventListener('popstate', () => {
                 setActiveType(typeFromUrl())
                 renderExamples(search.value)
@@ -521,87 +567,116 @@
             }
 
             const loadExamples = async () => {
-                const loaded = await Promise.all(
-                    showcasePaths.map(async (path) => [path, await resolveTitle(path), detectDesc(path), previewPathFor(path), getTypes(path)])
-                )
-                examples = loaded
+                examples = await Promise.all(showcasePaths.map(readExample))
                 renderExamples(search.value)
                 // the thumbnails have a fixed ratio, so the page has its final height as soon as the cards are there
                 if (scrollToRestore !== null) window.scrollTo(0, scrollToRestore)
                 scrollToRestore = null
             }
 
+            // a few good ones to begin with, shown above the full list
+            const startHere = [
+                'choropleth/basic.html',
+                'multi-layer/renewable-electricity.html',
+                'bivariate/pop-unemploy-bivariate.html',
+                'proportional-symbols/population-change.html',
+                'flow/flights/flights.html',
+                'composition/composition.html',
+                'choropleth/small_multiple.html',
+                'misc/story-map/index.html',
+            ]
+
             const renderExamples = (query) => {
                 const q = (query || '').trim().toLowerCase()
-                const filtered = examples.filter(([file, title, desc, , types]) => {
-                    const matchesType =
-                        activeType === 'All' || (activeType === 'Layer Types' ? types.some((type) => layerTypes.includes(type)) : types.includes(activeType))
-                    if (!matchesType) return false
-                    if (!q) return true
-                    return file.toLowerCase().includes(q) || title.toLowerCase().includes(q) || desc.toLowerCase().includes(q)
-                })
+                const inChapter = examples.filter(
+                    ({ types }) => activeType === 'All' || types.some((type) => type === activeType || purposes[activeType]?.includes(type))
+                )
+                const isNamed = ({ path, title, desc }) => [path, title, desc].some((text) => text.toLowerCase().includes(q))
+                const named = q ? inChapter.filter(isNamed) : inChapter
+                // then the examples which only mention it in their code (not for one or two letters, which are everywhere)
+                const inCode = q.length > 2 ? inChapter.filter((example) => !isNamed(example) && example.code.includes(q)) : []
+                const filtered = [...named, ...inCode]
+
+                const showStart = activeType === 'All' && !q
+                start.hidden = allTitle.hidden = !showStart
+                startGrid.textContent = ''
+                if (showStart) {
+                    for (const path of startHere) {
+                        const example = examples.find((e) => e.path === path)
+                        if (example) startGrid.appendChild(createCard(example))
+                    }
+                }
 
                 stats.textContent = filtered.length + ' of ' + examples.length + ' examples'
                 grid.textContent = ''
+                named.forEach((example) => grid.appendChild(createCard(example)))
+                inCode.forEach((example) => grid.appendChild(createCard(example, true)))
+            }
 
-                for (const [file, title, desc, previewPath] of filtered) {
-                    const card = document.createElement('article')
-                    card.className = 'card'
+            const createCard = ({ path: file, title, desc, preview: previewPath }, foundInCode) => {
+                const card = document.createElement('article')
+                card.className = 'card'
 
-                    const thumbLink = document.createElement('a')
-                    thumbLink.className = 'thumb-link'
-                    thumbLink.href = viewerPath(file)
+                const thumbLink = document.createElement('a')
+                thumbLink.className = 'thumb-link'
+                thumbLink.href = viewerPath(file)
 
-                    const img = document.createElement('img')
-                    img.className = 'thumb'
-                    img.loading = 'lazy'
-                    img.src = previewPath
-                    img.onerror = () => {
-                        if (img.src.endsWith(legacyPreviewPathFor(file).replace(/^\.\//, ''))) {
-                            img.onerror = null
-                            img.src = fallbackPreview
-                            return
-                        }
-
-                        img.src = legacyPreviewPathFor(file)
+                const img = document.createElement('img')
+                img.className = 'thumb'
+                img.loading = 'lazy'
+                img.src = previewPath
+                img.onerror = () => {
+                    if (img.src.endsWith(legacyPreviewPathFor(file).replace(/^\.\//, ''))) {
+                        img.onerror = null
+                        img.src = fallbackPreview
+                        return
                     }
-                    img.alt = title + ' preview'
-                    thumbLink.appendChild(img)
-                    card.appendChild(thumbLink)
 
-                    const content = document.createElement('div')
-                    content.className = 'content'
-
-                    const h = document.createElement('h2')
-                    h.className = 'title'
-                    h.textContent = title
-                    content.appendChild(h)
-
-                    const p = document.createElement('p')
-                    p.className = 'meta'
-                    p.textContent = desc
-                    content.appendChild(p)
-
-                    const row = document.createElement('div')
-                    row.className = 'row'
-
-                    const live = document.createElement('a')
-                    live.className = 'live'
-                    live.href = viewerPath(file)
-                    live.textContent = 'Live'
-                    row.appendChild(live)
-
-                    const src = document.createElement('a')
-                    src.href = 'https://github.com/eurostat/eurostat-map/blob/master/examples/' + file
-                    src.target = '_blank'
-                    src.rel = 'noopener noreferrer'
-                    src.textContent = 'Source'
-                    row.appendChild(src)
-
-                    content.appendChild(row)
-                    card.appendChild(content)
-                    grid.appendChild(card)
+                    img.src = legacyPreviewPathFor(file)
                 }
+                img.alt = title + ' preview'
+                thumbLink.appendChild(img)
+                card.appendChild(thumbLink)
+
+                const content = document.createElement('div')
+                content.className = 'content'
+
+                const h = document.createElement('h2')
+                h.className = 'title'
+                h.textContent = title
+                content.appendChild(h)
+
+                const p = document.createElement('p')
+                p.className = 'meta'
+                p.textContent = desc
+                content.appendChild(p)
+
+                if (foundInCode) {
+                    const note = document.createElement('p')
+                    note.className = 'meta found-in-code'
+                    note.textContent = 'Found in the code'
+                    content.appendChild(note)
+                }
+
+                const row = document.createElement('div')
+                row.className = 'row'
+
+                const live = document.createElement('a')
+                live.className = 'live'
+                live.href = viewerPath(file)
+                live.textContent = 'Live'
+                row.appendChild(live)
+
+                const src = document.createElement('a')
+                src.href = 'https://github.com/eurostat/eurostat-map/blob/master/examples/' + file
+                src.target = '_blank'
+                src.rel = 'noopener noreferrer'
+                src.textContent = 'Source'
+                row.appendChild(src)
+
+                content.appendChild(row)
+                card.appendChild(content)
+                return card
             }
 
             stats.textContent = 'Loading examples...'

@@ -418,6 +418,10 @@ sign colours from claiming a second meaning. Label the dial with what it is comp
 
 ## Example gallery categories
 
+- Each card is read from the page itself: give every new example a `<title>` and a one-line
+  `<meta name="description" content="...">` saying what it shows (a unit test checks). A new layer type also goes in one of
+  the purpose groups (`purposes`) of `examples/index.html`.
+
 - Gallery examples can belong to multiple map-type filters. Keep `typesForPath()` in
   `examples/scripts/update-examples-manifest.js` and its generated
   `examples/scripts/example-manifest.js` output synchronized; `typeForPath()` is only the

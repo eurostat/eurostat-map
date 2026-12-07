@@ -264,6 +264,7 @@
             }
 
             @media (max-width: 560px) {
+                #codepen,
                 #open,
                 #github {
                     display: none;
@@ -275,6 +276,7 @@
         <header class="bar">
             <a href="./" id="back" title="All the examples">&larr; Examples</a>
             <div class="title" id="title"></div>
+            <button id="codepen" type="button" title="Open an editable copy of the example on CodePen" disabled>Edit in CodePen</button>
             <a id="open" href="#" title="Open the example alone, without the code" target="_blank" rel="noopener">Open alone &#8599;</a>
             <a id="github" href="#" title="The source of the example on GitHub" target="_blank" rel="noopener">GitHub</a>
             <button id="toggle" type="button" aria-pressed="true" title="Show or hide the code">&lt;/&gt; Code</button>
@@ -353,10 +355,16 @@
                     // and the scripts of the example itself, which are files beside the page (not the library or its dependencies)
                     const files = [...doc.querySelectorAll('script[src]')]
                         .map((s) => s.getAttribute('src'))
-                        .filter((src) => !/^(https?:)?\/\//.test(src) && !/(^|\/)(build|lib)\//.test(src) && !/\.min\.js$|eurostatmap|(^|\/)(d3|proj4)/i.test(src))
+                        .filter(
+                            (src) =>
+                                !/^(https?:)?\/\//.test(src) &&
+                                !/(^|\/)(build|lib)\//.test(src) &&
+                                !/\.min\.js$|eurostatmap|(^|\/)(d3|proj4)/i.test(src)
+                        )
                     for (const src of files) {
                         const res = await fetch(new URL(src, new URL(example, location.href))).catch(() => null)
-                        if (res && res.ok) parts.push('// ' + src.replace(/^\.\//, '') + '\n' + (await res.text()).replace(/\r\n/g, '\n').replace(/\s+$/, ''))
+                        if (res && res.ok)
+                            parts.push('// ' + src.replace(/^\.\//, '') + '\n' + (await res.text()).replace(/\r\n/g, '\n').replace(/\s+$/, ''))
                     }
                     script = parts.filter((p) => p.trim()).join('\n\n')
                     // the title of the example is the one of its page
@@ -369,11 +377,48 @@
                         view = 'page'
                     }
                     show()
+                    $('codepen').disabled = false
                 } catch (e) {
                     $('source').className = 'error'
                     $('source').textContent = 'The source could not be loaded: ' + e.message
                 }
             }
+
+            // CodePen takes a page by a form post. The copy keeps loading the library, the data and the example's own files
+            // from the public site, through <base>.
+            const SITE = 'https://eurostat.github.io/eurostat-map/examples/'
+            function codepenData() {
+                const doc = new DOMParser().parseFromString(page, 'text/html')
+                const title = doc.title.trim() || example
+                doc.querySelector('title')?.remove()
+                const base = new URL('.', new URL(example, SITE)).href
+                // CodePen makes its own <body>: its classes and styles are set again by a script
+                const body = [...doc.body.attributes].map(
+                    (a) => 'document.body.setAttribute(' + JSON.stringify(a.name) + ', ' + JSON.stringify(a.value) + ')'
+                )
+                const setBody = body.length ? '<script>' + body.join(';') + '</scr' + 'ipt>\n' : ''
+                return {
+                    title: title + ' - eurostat-map',
+                    head: '<base href="' + base + '">\n' + dedent(doc.head.innerHTML.replace(/^\n+|\s+$/g, '')),
+                    html: setBody + dedent(doc.body.innerHTML.replace(/^\n+|\s+$/g, '')),
+                    editors: '100',
+                }
+            }
+
+            $('codepen').addEventListener('click', () => {
+                const form = document.createElement('form')
+                form.method = 'POST'
+                form.action = 'https://codepen.io/pen/define'
+                form.target = '_blank'
+                const input = document.createElement('input')
+                input.type = 'hidden'
+                input.name = 'data'
+                input.value = JSON.stringify(codepenData())
+                form.appendChild(input)
+                document.body.appendChild(form)
+                form.submit()
+                form.remove()
+            })
 
             // removes the indentation common to all the lines
             function dedent(text) {
