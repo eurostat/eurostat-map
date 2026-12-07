@@ -1127,7 +1127,7 @@ eurostatmap
 
 Here is [an example](https://eurostat.github.io/eurostat-map/examples/flow/flowmap.html) of such map (see [the code](https://github.com/eurostat/eurostat-map/blob/master/examples/flow/flowmap.html))
 
-Like the other maps, a flow map defines a dataset and links it to visual variables: a **network dataset** (`stat(name, { nodes, links })`, the graph below), whose link values set the line `width` (`encoding('width', { stat, min, max })`), and a colour for the lines with `encoding('stroke', { color })`. Define the dataset before its encoding. Calling `stat(name, newGraph)` again on a built map swaps the network; call `updateStyle()` (or `legend(cfg)`) to redraw the flows. `flowGraph()` and `flowSettings({ color, minWidth, maxWidth })` still work.
+Like the other maps, a flow map defines a dataset and links it to visual variables: a **network dataset** (`stat(name, { nodes, links })`, the graph below, with an optional `unitText` for the tooltips), whose link values set the line `width` (`encoding('width', { stat, min, max })`), and a colour for the lines with `encoding('stroke', { color })`. Define the dataset before its encoding. Calling `stat(name, newGraph)` again on a built map swaps the network; call `updateStyle()` (or `legend(cfg)`) to redraw the flows. `flowGraph()` and `flowSettings({ color, minWidth, maxWidth })` still work.
 
 ```javascript
 eurostatmap

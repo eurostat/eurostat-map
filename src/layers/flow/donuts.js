@@ -4,6 +4,7 @@ import { arc, pie } from 'd3-shape'
 import { spaceAsThousandSeparator } from '../../core/utils'
 import { select, selectAll } from 'd3-selection'
 import { format } from 'd3-format'
+import { flowUnit } from './node-totals'
 import { getResponsiveSymbolSize } from '../../core/responsive'
 
 export function drawNodeDonuts(out, container) {
@@ -135,8 +136,7 @@ function donutMouseoverFunction(d, out) {
     const percentFormat = format('.0%')
     const node = d.data.parent
     const total = sum(node.donutValues, (v) => v.value)
-    const statData = out.statData?.()
-    const unit = statData?.unitText?.() || ''
+    const unit = flowUnit(out)
 
     const buf = []
 

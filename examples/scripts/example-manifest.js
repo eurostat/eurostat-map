@@ -54,6 +54,7 @@
         'misc/annotations.html',
         'misc/custom-geometries.html',
         'misc/custom-stats.html',
+        'misc/dark-mode.html',
         'misc/export.html',
         'misc/hatching.html',
         'misc/locations.html',
@@ -145,6 +146,7 @@
         'URE/2026/severe-material-social-deprivation-rate.html',
         'URE/2026/unemployment.html',
         'URE/2026/very-low-work-intensity.html',
+        'value-by-alpha/unemployment.html',
         'waffle/livestock.html',
         'waffle/waffle.html',
     ]
@@ -185,6 +187,7 @@
         if (examplePath.startsWith('statistics-explained/')) return 'Statistics Explained'
         if (examplePath.startsWith('stripe/')) return 'Stripe'
         if (examplePath.startsWith('trivariate/')) return 'Trivariate'
+        if (examplePath.startsWith('value-by-alpha/')) return 'Value-by-alpha'
         if (examplePath.startsWith('ur/')) return 'Urban-Rural'
         if (examplePath.startsWith('waffle/')) return 'Waffle'
         return 'Other'

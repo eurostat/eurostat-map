@@ -25,5 +25,12 @@
         <script src="commuting-census-data.js"></script>
         <script src="commuting-corridors.js"></script>
         <script src="commuting-corridors-insee.js"></script>
+        <script type="module">
+            import { createPanel } from '../vendor/example-panel.js'
+
+            createPanel({ map: '#map', fluid: true }).adopt('#area', '#dataset')
+            // choosing in the panel shows the data at once: the form and its button are not needed
+            document.querySelector('#dataset-form').style.display = 'none'
+        </script>
     </body>
 </html>

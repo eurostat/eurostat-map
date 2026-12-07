@@ -147,6 +147,27 @@ test('the newer method and config names do what the old ones do', async () => {
     await page.close()
 })
 
+test('the unit of a network dataset is shown in the tooltips of a flow map', async () => {
+    const { page } = await openPage()
+    await page.addScriptTag({
+        content: `const nodes = [{ id: 'FR', x: 3700000, y: 2700000 }, { id: 'DE', x: 4300000, y: 3100000 }]
+            eurostatmap.map('flow').nutsLevel(0).stat('trade', { nodes, links: [{ source: 'FR', target: 'DE', value: 7 }], unitText: 'lorries' })
+                .encoding('width', { stat: 'trade' }).encoding('size', { stat: 'trade' }).build()`,
+    })
+    await page.waitForSelector('#map .em-node-circle')
+    const tooltips = await page.evaluate(() =>
+        ['#map .em-flow-link', '#map .em-node-circle'].map((selector) => {
+            const element = document.querySelector(selector)
+            element.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+            const text = document.querySelector('.em-tooltip').textContent
+            element.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }))
+            return text
+        })
+    )
+    tooltips.forEach((text) => assert.match(text, /lorries/))
+    await page.close()
+})
+
 test("overrides on: 'regions' colours the regions of a category on a proportional symbol map, not the symbols", async () => {
     const fills = []
     for (const on of ['regions', 'symbols']) {

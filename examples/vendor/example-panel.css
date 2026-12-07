@@ -51,6 +51,20 @@
     display: none;
 }
 
+.ex-heading {
+    margin: 0 0 10px;
+    padding-top: 12px;
+    border-top: 1px solid #e3e3e3;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #0e47cb;
+}
+
+.ex-control.ex-disabled {
+    opacity: 0.45;
+}
+
 .ex-fieldset {
     border: 0;
     padding: 0;
@@ -75,7 +89,8 @@
 
 /* narrow screens: the map fills the screen and the panel is a sheet at the bottom, closed to its title bar */
 @media (max-width: 900px) {
-    .ex-layout {
+    .ex-layout,
+    .ex-layout.ex-fluid {
         grid-template-columns: minmax(0, 1fr);
         gap: 0;
         padding-bottom: 52px; /* the closed sheet must not cover the end of the map */

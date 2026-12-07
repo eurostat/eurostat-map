@@ -1,3 +1,6 @@
+/** The unit of a flow map's values: that of its network dataset (`stat(name, { nodes, links, unitText })`), else the default one. */
+export const flowUnit = (layer) => layer.flowGraph_?.unitText ?? layer.statData?.()?.unitText?.() ?? ''
+
 /**
  * Sets `node.value` to the sum of the values of the links which start or end at the node.
  *

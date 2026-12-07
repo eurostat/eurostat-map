@@ -85,6 +85,7 @@ ${stringifyPaths(paths)}
         if (examplePath.startsWith('statistics-explained/')) return 'Statistics Explained'
         if (examplePath.startsWith('stripe/')) return 'Stripe'
         if (examplePath.startsWith('trivariate/')) return 'Trivariate'
+        if (examplePath.startsWith('value-by-alpha/')) return 'Value-by-alpha'
         if (examplePath.startsWith('ur/')) return 'Urban-Rural'
         if (examplePath.startsWith('waffle/')) return 'Waffle'
         return 'Other'

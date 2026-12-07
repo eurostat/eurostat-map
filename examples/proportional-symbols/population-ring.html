@@ -6,21 +6,6 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Population and Share Aged 65+</title>
         <style>
-            .indicator-control {
-                display: flex;
-                flex-wrap: wrap;
-                align-items: center;
-                gap: 8px;
-                margin: 12px 0;
-                font: 14px Arial, sans-serif;
-            }
-
-            #color-indicator {
-                max-width: 100%;
-                padding: 5px;
-                font: inherit;
-            }
-
             #map {
                 display: block;
                 max-width: 100%;
@@ -29,32 +14,29 @@
         </style>
     </head>
     <body>
-        <div class="indicator-control">
-            <label for="color-indicator">Circle colour</label>
-            <select id="color-indicator" disabled>
-                <option value="lifeExpectancy">Life expectancy at age 65</option>
-                <option value="healthyLifeYears">Healthy life years at age 65</option>
-                <option value="naturalChange">Natural population change</option>
-            </select>
-        </div>
         <svg id="map" aria-label="Population, share aged 65 and over, and life expectancy at age 65 by country"></svg>
         <script src="../../build/eurostatmap.js"></script>
-        <script>
+        <script type="module">
+            import { createPanel } from '../vendor/example-panel.js'
+
             const blues = ['#e1edf8', '#bed8ef', '#81b6db', '#4289bb', '#175583']
             const indicators = {
                 lifeExpectancy: {
+                    name: 'Life expectancy at age 65',
                     stat: { eurostatDatasetCode: 'demo_mlexpec', unitText: 'years', filters: { age: 'Y65', sex: 'T', unit: 'YR' } },
                     legendTitle: 'Life expectancy at 65 (years)',
                     thresholds: [18, 20, 21, 22],
                     colors: blues,
                 },
                 healthyLifeYears: {
+                    name: 'Healthy life years at age 65',
                     stat: { eurostatDatasetCode: 'hlth_hlye', unitText: 'years', filters: { hlth_hle: 'HLY_Y65', sex: 'T', unit: 'YR' } },
                     legendTitle: 'Healthy life years at 65',
                     thresholds: [7, 9, 11, 13],
                     colors: blues,
                 },
                 naturalChange: {
+                    name: 'Natural population change',
                     stat: { eurostatDatasetCode: 'demo_gind', unitText: 'per 1,000 residents', filters: { indic_de: 'NATGROWRT' } },
                     legendTitle: 'Natural change per 1,000',
                     thresholds: [-6, -2, 0, 2, 6],
@@ -62,7 +44,14 @@
                 },
             }
 
-            const selector = document.getElementById('color-indicator')
+            const panel = createPanel({ map: '#map' })
+            const control = panel.select({
+                id: 'indicator',
+                label: 'Circle colour',
+                options: Object.entries(indicators).map(([value, { name }]) => ({ value, label: name })),
+                onChange: (key) => selectIndicator(key),
+            })
+            control.disable() // until the map is built
             const map = eurostatmap
                 .map('proportionalSymbol')
                 .nutsLevel(0)
@@ -93,7 +82,7 @@
                 .onBuild((map) => {
                     const svg = map.svg()
                     svg.attr('viewBox', `0 0 ${svg.attr('width')} ${svg.attr('height')}`)
-                    selector.disabled = false
+                    control.disable(false)
                 })
 
             for (const [key, { stat }] of Object.entries(indicators)) {
@@ -101,7 +90,7 @@
             }
 
             function selectIndicator(key) {
-                const { legendTitle, thresholds, colors } = indicators[key]
+                const { name, legendTitle, thresholds, colors } = indicators[key]
                 const ranges = [
                     `< ${thresholds[0]}`,
                     ...thresholds.slice(1).map((upper, index) => `${thresholds[index]} – < ${upper}`),
@@ -128,12 +117,11 @@
                     })
                 document.getElementById('map').setAttribute(
                     'aria-label',
-                    `Population, share aged 65 and over, and ${selector.selectedOptions[0].textContent.toLowerCase()} by country`
+                    `Population, share aged 65 and over, and ${name.toLowerCase()} by country`
                 )
             }
 
-            selector.addEventListener('change', () => selectIndicator(selector.value))
-            selectIndicator(selector.value)
+            selectIndicator(control.get())
             map.build()
         </script>
     </body>

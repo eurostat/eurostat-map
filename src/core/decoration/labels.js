@@ -54,7 +54,8 @@ export const addLabelsToMap = function (map, zg) {
 
     if (map.labels_?.values && map._mapType !== 'ps') appendStatLabelCentroidsToMap(map, labelsContainer)
 
-    let labelsArray = map.labels_?.labels || DEFAULTLABELS[`${map.geo}_${map.proj_}.cc`]
+    // geographic labels are drawn only when asked for (eurostatmap.getDefaultLabels() has ready-made ones)
+    let labelsArray = map.labels_?.labels
 
     if (labelsArray) {
         const halog = ensureGroup(labelsContainer, 'em-label-halos')

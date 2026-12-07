@@ -37,7 +37,8 @@ function renderCommutingMap({ towns, links, view, title, subtitle, overview = fa
         .subtitle(subtitle)
         .position({ x, y, z })
         .drawCoastalMargin(false)
-        .flowGraph({ nodes, links })
+        .stat('commuting', { nodes, links, unitText: 'commuters' })
+        .encoding('width', { stat: 'commuting' })
         .flowSettings({
             lineType: 'straight',
             bidirectionalLayout: 'parallel',
@@ -75,6 +76,5 @@ function renderCommutingMap({ towns, links, view, title, subtitle, overview = fa
             },
         })
 
-    map.statData().unitText('commuters')
     map.build()
 }

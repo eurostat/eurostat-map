@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="description" content="A dark sea and land, with light borders as an option." />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Dark mode</title>
+    </head>
+    <body>
+        <svg id="map"></svg>
+        <script src="../../build/eurostatmap.js"></script>
+        <script type="module">
+            import { createPanel } from '../vendor/example-panel.js'
+
+            const panel = createPanel({ map: '#map' })
+
+            // darkMode() restyles the sea, land and borders. Titles, legends and labels keep their light style.
+            const map = eurostatmap
+                .map('choropleth')
+                .title('Population density')
+                .subtitle('Inhabitants per km², 2024')
+                .header(true) // the title above the map, where it stays readable
+                .nutsLevel(2)
+                .darkMode(true)
+                .stat('density', { eurostatDatasetCode: 'demo_r_d3dens', filters: { time: 2024 }, unitText: 'inhabitants per km²' })
+                .encoding('fill', { stat: 'density' })
+                .classificationMethod('threshold')
+                .thresholds([30, 75, 150, 300, 600])
+                .colors(['#1d3b4f', '#1f6173', '#25908a', '#5fbf8f', '#b5e48c', '#f9f871'])
+                .legend({ position: 'top right', title: 'Inhabitants per km²' })
+                .build()
+
+            // both can be switched on a built map
+            panel.checkbox({ id: 'dark', label: 'Dark mode', checked: true, onChange: (on) => map.darkMode(on) })
+            panel.checkbox({ id: 'light', label: 'Light borders', checked: false, onChange: (on) => map.lightBorders(on) })
+        </script>
+    </body>
+</html>

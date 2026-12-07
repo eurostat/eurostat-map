@@ -6,37 +6,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Passenger Flights</title>
         <style>
-            html,
             body {
-                height: 100%;
                 margin: 0;
-            }
-
-            :root {
-                --eu-blue: #0e47cb;
-                --eu-blue-light: #e8eefb;
-                --eu-text: #383838;
-                --eu-muted: #666;
-                --eu-border: #ccc;
-                --eu-surface: #f5f5f5;
-            }
-
-            body {
-                font: 14px/1.4 Arial, sans-serif;
-                color: var(--eu-text);
-            }
-
-            /* ---- layout: controls panel beside the map, stacked on narrow screens ---- */
-            .flight-layout {
-                display: grid;
-                grid-template-columns: 270px minmax(0, 795px);
-                align-items: start;
-                gap: 16px;
                 padding: 8px;
+                font: 14px/1.4 Arial, sans-serif;
             }
 
-            #flight-map {
-                min-width: 0;
+            .ex-layout {
+                max-width: 1091px; /* the map at its widest, and the panel */
             }
 
             #map {
@@ -45,245 +22,17 @@
                 height: auto;
             }
 
-            /* ---- controls panel ---- */
-            .flight-controls {
-                border: 1px solid var(--eu-border);
-                border-top: 4px solid var(--eu-blue);
-                background: #fff;
-            }
-
-            .flight-controls summary {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 10px 14px;
-                font-size: 16px;
-                font-weight: bold;
-                cursor: pointer;
-                list-style: none;
-            }
-
-            .flight-controls summary::-webkit-details-marker {
-                display: none;
-            }
-
-            .flight-controls summary::after {
-                content: '';
-                width: 8px;
-                height: 8px;
-                border-right: 2px solid var(--eu-blue);
-                border-bottom: 2px solid var(--eu-blue);
-                transform: rotate(45deg);
-                transition: transform 0.15s ease;
-            }
-
-            .flight-controls[open] summary::after {
-                transform: rotate(-135deg);
-            }
-
-            .flight-controls form {
-                padding: 0 14px 14px;
-            }
-
-            .flight-controls fieldset {
-                margin: 0;
-                padding: 12px 0;
-                border: 0;
-                border-top: 1px solid #e3e3e3;
-                display: grid;
-                gap: 12px;
-            }
-
-            .flight-controls legend {
-                padding: 0;
-                margin-bottom: 2px;
-                font-size: 12px;
-                font-weight: bold;
-                letter-spacing: 0.04em;
-                text-transform: uppercase;
-                color: var(--eu-blue);
-            }
-
-            .field {
-                display: flex;
-                flex-direction: column;
-                gap: 4px;
-                font-weight: bold;
-            }
-
-            .field-head {
-                display: flex;
-                justify-content: space-between;
-                align-items: baseline;
-            }
-
-            .field output {
-                font-weight: normal;
-                color: var(--eu-muted);
-                font-variant-numeric: tabular-nums;
-            }
-
-            select {
-                width: 100%;
-                box-sizing: border-box;
-                padding: 7px 10px;
-                font: inherit;
-                font-weight: normal;
-                color: var(--eu-text);
-                background: #fff;
-                border: 1px solid var(--eu-border);
-                border-radius: 4px;
-            }
-
-            select:hover {
-                border-color: var(--eu-blue);
-            }
-
-            input[type='range'] {
-                width: 100%;
-                margin: 4px 0;
-                accent-color: var(--eu-blue);
-            }
-
-            :is(select, input, button, summary):focus-visible {
-                outline: 2px solid var(--eu-blue);
-                outline-offset: 2px;
-            }
-
-            /* segmented control: mutually exclusive options as adjoining buttons */
-            .segmented {
-                display: flex;
-                border: 1px solid var(--eu-border);
-                border-radius: 6px;
-                overflow: hidden;
-            }
-
-            .segmented input {
-                position: absolute;
-                opacity: 0;
-                width: 0;
-                height: 0;
-            }
-
-            .segmented label {
-                flex: 1;
-                padding: 8px 6px;
-                text-align: center;
-                font-weight: normal;
-                cursor: pointer;
-                user-select: none;
-                background: #fff;
-                transition:
-                    background-color 0.15s ease,
-                    color 0.15s ease;
-            }
-
-            .segmented label:not(:last-of-type) {
-                border-right: 1px solid var(--eu-border);
-            }
-
-            .segmented label:hover {
-                background: var(--eu-blue-light);
-            }
-
-            .segmented input:checked + label {
-                background: var(--eu-blue);
-                color: #fff;
-                font-weight: bold;
-            }
-
-            .segmented input:focus-visible + label {
-                outline: 2px solid var(--eu-blue);
-                outline-offset: -2px;
-            }
-
-            /* on/off switches */
-            .switch {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 12px;
-                cursor: pointer;
-            }
-
-            .switch input {
-                appearance: none;
-                flex: none;
-                position: relative;
-                width: 38px;
-                height: 22px;
-                margin: 0;
-                border-radius: 11px;
-                background: #b5b5b5;
-                cursor: pointer;
-                transition: background-color 0.15s ease;
-            }
-
-            .switch input::after {
-                content: '';
-                position: absolute;
-                top: 3px;
-                left: 3px;
-                width: 16px;
-                height: 16px;
-                border-radius: 50%;
-                background: #fff;
-                transition: transform 0.15s ease;
-            }
-
-            .switch input:checked {
-                background: var(--eu-blue);
-            }
-
-            .switch input:checked::after {
-                transform: translateX(16px);
-            }
-
-            .controls-footer {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 12px;
-                padding-top: 12px;
-                border-top: 1px solid #e3e3e3;
-            }
-
             .hint {
-                margin: -4px 0 0;
-                font-size: 0.85em;
-                color: var(--eu-muted);
-            }
-
-            #summary {
-                margin: 0;
-                color: var(--eu-muted);
-            }
-
-            #reset-controls {
-                padding: 7px 14px;
-                font: inherit;
-                font-weight: bold;
-                color: var(--eu-blue);
-                background: #fff;
-                border: 1px solid var(--eu-blue);
-                border-radius: 4px;
-                cursor: pointer;
-            }
-
-            #reset-controls:hover {
-                background: var(--eu-blue);
-                color: #fff;
+                margin: -10px 0 16px;
+                font-size: 12px;
+                color: #666;
             }
 
             #empty-legend {
                 padding: 8px 10px;
                 border-radius: 4px;
-                background: var(--eu-surface);
+                background: #f5f5f5;
                 font-size: 13px;
-            }
-
-            #empty-legend[hidden] {
-                display: none;
             }
 
             #empty-legend .ramp {
@@ -296,13 +45,7 @@
             #empty-legend .ramp-labels {
                 display: flex;
                 justify-content: space-between;
-                color: var(--eu-muted);
-            }
-
-            @media (max-width: 900px) {
-                .flight-layout {
-                    grid-template-columns: minmax(0, 1fr);
-                }
+                color: #666;
             }
 
             .em-cntbn {
@@ -327,74 +70,7 @@
     </head>
 
     <body>
-        <div class="flight-layout">
-            <details class="flight-controls" open>
-                <summary>Map controls</summary>
-                <form id="controls" onsubmit="return false">
-                    <fieldset>
-                        <legend>Data</legend>
-                        <label class="field">Airport <select id="airport"></select></label>
-                        <div class="field" role="radiogroup" aria-labelledby="theme-label">
-                            <span id="theme-label">Line width means</span>
-                            <div class="segmented">
-                                <input type="radio" name="theme" id="theme-pax" value="Passengers carried" checked />
-                                <label for="theme-pax">Passengers</label>
-                                <input type="radio" name="theme" id="theme-empty" value="Empty seats" />
-                                <label for="theme-empty">Empty seats</label>
-                            </div>
-                        </div>
-                        <label class="field">
-                            <span class="field-head">Show top flights <output id="topN-out" for="topN"></output></span>
-                            <input id="topN" type="range" min="1" max="1600" step="1" value="800" />
-                        </label>
-                    </fieldset>
-                    <fieldset>
-                        <legend>Lines</legend>
-                        <label class="field">
-                            <span class="field-head">Max line width <output id="maxWidth-out" for="maxWidth"></output></span>
-                            <input id="maxWidth" type="range" min="0.5" max="20" step="0.5" value="10" />
-                        </label>
-                        <label class="field">
-                            <span class="field-head">Line opacity <output id="opacity-out" for="opacity"></output></span>
-                            <input id="opacity" type="range" min="0.1" max="1" step="0.1" value="0.2" />
-                        </label>
-                        <div class="field" role="radiogroup" aria-labelledby="colour-label">
-                            <span id="colour-label">Line colour means</span>
-                            <div class="segmented">
-                                <input type="radio" name="colourBy" id="colour-none" value="none" checked />
-                                <label for="colour-none">Nothing</label>
-                                <input type="radio" name="colourBy" id="colour-empty" value="empty" />
-                                <label for="colour-empty">Empty seats</label>
-                                <input type="radio" name="colourBy" id="colour-scope" value="scope" />
-                                <label for="colour-scope">Domestic / international</label>
-                            </div>
-                        </div>
-                        <div id="empty-legend" hidden>
-                            Share of seats that are empty (%)
-                            <div class="ramp"></div>
-                            <div class="ramp-labels"><span id="empty-min"></span><span id="empty-max"></span></div>
-                        </div>
-                    </fieldset>
-                    <fieldset>
-                        <legend>Display</legend>
-                        <label class="switch"><span>Edge bundling</span><input id="bundling" type="checkbox" role="switch" checked /></label>
-                        <label class="field">
-                            <span class="field-head">Bundling strength <output id="strength-out" for="strength"></output></span>
-                            <input id="strength" type="range" min="-40" max="30" step="5" value="10" />
-                        </label>
-                        <p class="hint">Positive values pull routes together, negative values push them apart.</p>
-                        <label class="switch"><span>Merge directions (to and from)</span><input id="merge" type="checkbox" role="switch" checked /></label>
-                        <label class="switch"><span>Voronoi cells</span><input id="voronoi" type="checkbox" role="switch" /></label>
-                        <label class="switch"><span>Animate</span><input id="animate" type="checkbox" role="switch" /></label>
-                    </fieldset>
-                    <div class="controls-footer">
-                        <p id="summary" aria-live="polite"></p>
-                        <button type="button" id="reset-controls">Reset</button>
-                    </div>
-                </form>
-            </details>
-            <div id="flight-map"><svg id="map"></svg></div>
-        </div>
+        <div id="flight-map"><svg id="map"></svg></div>
 
         <script src="../../../build/eurostatmap.js"></script>
         <script src="https://unpkg.com/proj4@2.19.10/dist/proj4.js"></script>
@@ -403,6 +79,9 @@
         <!-- use a module so `await` works at top level -->
         <script type="module">
             import { toFlowGraph } from './parse.js'
+            import { createPanel } from '../../vendor/example-panel.js'
+
+            const panel = createPanel({ map: '#flight-map', title: 'Map controls', fluid: true })
 
             // load JSON (parse the response). Each flight has `count` (passengers carried) and
             // `availableCount` (seats offered); see fetch-seats.mjs.
@@ -413,24 +92,82 @@
             const nameOf = (code) => airportByCode.get(code)?.name || code
 
             // ---- controls (same settings as the Observable notebook "EU flights map") ----
-            const airportSelect = $('airport')
-            airportSelect.add(new Option('All airports', ''))
-            data.airports.forEach((a) => airportSelect.add(new Option(`${a.iata || a.code} — ${a.name}`, a.code)))
+            const defaults = {
+                airport: 'all',
+                theme: 'Passengers carried', // or 'Empty seats'
+                topN: 800,
+                maxWidth: 10,
+                opacity: 0.2,
+                colourBy: 'none', // or 'empty' (share of empty seats), 'scope' (domestic vs international)
+                bundling: true,
+                strength: 10, // > 0 bundles routes, < 0 pushes them apart
+                merge: true, // merge both directions of a route
+                voronoi: false,
+                animate: false,
+            }
+            let topNMax = 1600
+
+            // a setting changed: line opacity and (bundled) width are cheap enough to follow the slider as it moves
+            let timer
+            const changed = (id) => {
+                clearTimeout(timer)
+                if (id === 'opacity' || (id === 'maxWidth' && readSettings().bundling)) render()
+                else timer = setTimeout(render, 150)
+            }
+            const settings = (id) => ({ id, value: defaults[id], onChange: () => changed(id) })
+            const slider = (id) => ({ id, value: defaults[id], onInput: () => changed(id) })
+            const toggle = (id) => ({ id, checked: defaults[id], onChange: () => changed(id) })
+
+            panel.heading('Data')
+            panel.select({
+                ...settings('airport'),
+                label: 'Airport',
+                options: [{ value: 'all', label: 'All airports' }, ...data.airports.map((a) => ({ value: a.code, label: `${a.iata || a.code} — ${a.name.replace(/( International)? Airport$/, '')}` }))],
+            })
+            panel.radio({
+                ...settings('theme'),
+                label: 'Line width means',
+                options: [
+                    { value: 'Passengers carried', label: 'Passengers' },
+                    { value: 'Empty seats', label: 'Empty seats' },
+                ],
+            })
+            panel.range({ ...slider('topN'), label: 'Show top flights', min: 1, max: topNMax })
+
+            panel.heading('Lines')
+            panel.range({ ...slider('maxWidth'), label: 'Max line width', min: 0.5, max: 20, step: 0.5 })
+            panel.range({ ...slider('opacity'), label: 'Line opacity', min: 0.1, max: 1, step: 0.1 })
+            panel.radio({
+                ...settings('colourBy'),
+                label: 'Line colour means',
+                options: [
+                    { value: 'none', label: 'Nothing' },
+                    { value: 'empty', label: 'Empty seats' },
+                    { value: 'scope', label: 'Domestic / international' },
+                ],
+            })
+            const emptyLegend = panel.add(`<div id="empty-legend">
+                Share of seats that are empty (%)
+                <div class="ramp"></div>
+                <div class="ramp-labels"><span id="empty-min"></span><span id="empty-max"></span></div>
+            </div>`)
+            emptyLegend.hide()
+
+            panel.heading('Display')
+            panel.checkbox({ ...toggle('bundling'), label: 'Edge bundling' })
+            panel.range({ ...slider('strength'), label: 'Bundling strength', min: -40, max: 30, step: 5 })
+            panel.add('<p class="hint">Positive values pull routes together, negative values push them apart.</p>')
+            panel.checkbox({ ...toggle('merge'), label: 'Merge directions (to and from)' })
+            panel.checkbox({ ...toggle('voronoi'), label: 'Voronoi cells' })
+            panel.checkbox({ ...toggle('animate'), label: 'Animate' })
+            panel.add(`<p id="summary" aria-live="polite"></p>
+                <button type="button" id="reset-controls" class="ecl-button ecl-button--secondary">Reset</button>`)
 
             function readSettings() {
-                return {
-                    airport: $('airport').value,
-                    theme: document.querySelector('input[name=theme]:checked').value, // 'Passengers carried' | 'Empty seats'
-                    topN: +$('topN').value,
-                    maxWidth: +$('maxWidth').value,
-                    opacity: +$('opacity').value,
-                    colourBy: document.querySelector('input[name=colourBy]:checked').value, // 'none' | 'empty' (share of empty seats) | 'scope' (domestic vs international)
-                    bundling: $('bundling').checked && $('merge').checked, // bundling has no side-by-side layout, so it is off for separate directions
-                    strength: +$('strength').value, // > 0 bundles routes, < 0 pushes them apart
-                    merge: $('merge').checked, // merge both directions of a route
-                    voronoi: $('voronoi').checked,
-                    animate: $('animate').checked,
-                }
+                const s = Object.fromEntries(Object.keys(defaults).map((id) => [id, panel.get(id)]))
+                if (s.airport === 'all') s.airport = ''
+                s.bundling = s.bundling && s.merge // bundling has no side-by-side layout, so it is off for separate directions
+                return s
             }
 
             /** The flights to draw: filter by airport, optionally merge both directions, sort, keep the top N. */
@@ -473,12 +210,12 @@
 
             /** Limit the "top flights" slider to the number of routes the selected airport has (all routes for "All airports"). */
             function updateTopNRange() {
-                const slider = $('topN')
                 const max = selectFlights({ ...readSettings(), topN: 0, merge: true }).length
-                if (max === +slider.max) return
-                const showingAll = slider.value === slider.max // if so, keep showing all under the new maximum
-                slider.max = max // lowering the maximum also clamps the value
-                if (showingAll) slider.value = max
+                if (max === topNMax) return
+                const value = panel.get('topN')
+                // if all routes were shown, keep showing all under the new maximum
+                panel.control('topN').configure({ max, value: value === topNMax ? max : Math.min(value, max) })
+                topNMax = max
             }
 
             // ---- tooltip ----
@@ -595,12 +332,8 @@
             function render() {
                 updateTopNRange()
                 const s = readSettings()
-                $('bundling').disabled = !$('merge').checked
-                $('strength').disabled = !s.bundling
-                $('strength-out').textContent = s.strength
-                $('topN-out').textContent = s.topN
-                $('maxWidth-out').textContent = s.maxWidth
-                $('opacity-out').textContent = s.opacity
+                panel.disable('bundling', !s.merge)
+                panel.disable('strength', !s.bundling)
 
                 if (map && !ready) return // onBuild renders again once the map is there
                 const width = $('flight-map').clientWidth
@@ -624,8 +357,9 @@
                 const [lo, hi] = [Math.min(...pcts), Math.max(...pcts)]
                 const reds = (pct) => d3.interpolateReds(hi > lo ? Math.min(1, Math.max(0, (pct - lo) / (hi - lo))) : 1)
                 const legend = $('empty-legend')
-                legend.hidden = s.colourBy !== 'empty' || !flights.length
-                if (!legend.hidden) {
+                const showRamp = s.colourBy === 'empty' && flights.length > 0
+                emptyLegend.show(showRamp)
+                if (showRamp) {
                     legend.querySelector('.ramp').style.setProperty('--ramp', d3.range(0, 1.01, 0.1).map(d3.interpolateReds).join(','))
                     $('empty-min').textContent = lo.toFixed() + '%'
                     $('empty-max').textContent = hi.toFixed() + '%'
@@ -750,20 +484,10 @@
                 map.build()
             }
 
-            // on narrow screens start with the controls folded away so the map is visible straight away
-            if (window.matchMedia('(max-width: 900px)').matches) document.querySelector('.flight-controls').open = false
-
-            let timer
-            $('controls').addEventListener('input', (e) => {
-                clearTimeout(timer)
-                // line opacity and (bundled) width are cheap enough to follow the slider as it moves
-                if (e.target.id === 'opacity' || (e.target.id === 'maxWidth' && readSettings().bundling)) render()
-                else timer = setTimeout(render, 150)
-            })
             $('reset-controls').addEventListener('click', () => {
-                $('controls').reset()
+                for (const [id, value] of Object.entries(defaults)) if (id !== 'topN') panel.set(id, value)
                 updateTopNRange()
-                $('topN').value = $('topN').defaultValue // reset() clamped it to the previous airport's maximum
+                panel.set('topN', defaults.topN) // after the airport, which sets the maximum
                 mapWidth = null // build from scratch, which also resets the zoom
                 render()
             })

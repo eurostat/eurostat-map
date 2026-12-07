@@ -1,6 +1,7 @@
 import { spaceAsThousandSeparator } from '../../core/utils'
 import { select } from 'd3-selection'
 import { createSqrtScale } from '../../core/scale'
+import { flowUnit } from './node-totals'
 import { getResponsiveSymbolSize } from '../../core/responsive'
 
 export function prepareCircleNodes(out) {
@@ -61,7 +62,7 @@ export function drawNodeCircles(out, container, stats) {
         const outgoing = s.outgoing
         const internal = s.internal
 
-        const unit = out.statData?.()?.unitText?.() || ''
+        const unit = flowUnit(out)
 
         return `
             <div class="em-tooltip-bar"><b>${out.nodeNameMap?.get(locKey) || locKey}</b></div>

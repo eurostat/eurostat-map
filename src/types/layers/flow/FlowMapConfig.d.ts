@@ -45,6 +45,8 @@ export interface FlowGraph {
     nodes: FlowNode[]
     /** Links. */
     links: FlowLink[]
+    /** Unit of the link values, shown in the tooltips. */
+    unitText?: string
 }
 
 /** A CSS color or a function that chooses a color for each direction. */

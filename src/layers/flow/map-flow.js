@@ -19,7 +19,7 @@ import { drawNodeCircles, prepareCircleNodes } from './circles'
 import { buildBidirectionalRouteMap } from './flow-bidirectional'
 import { scaleOrdinal } from 'd3-scale'
 import { addFlowValueLabels, addFlowNodeLabels } from '../../core/decoration/labels'
-import { calculateNodeTotals } from './node-totals.js'
+import { calculateNodeTotals, flowUnit } from './node-totals.js'
 import { getResponsiveSymbolSize } from '../../core/responsive'
 //types
 /** @typedef {import('../../types/core/MapInstance').MapInstance} MapInstance */
@@ -677,8 +677,7 @@ function addOverlayPolygons(out) {
 
 const flowMapTooltipFunction = function (link, map) {
     const buf = []
-    const statData = map.statData()
-    const unit = statData.unitText() || ''
+    const unit = flowUnit(map)
 
     // ---- FIX: determine true origin/destination for split flows ----
     const originId = link.originId ?? (link.source.isMidpoint ? null : link.source.id)

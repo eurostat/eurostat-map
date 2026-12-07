@@ -20,8 +20,9 @@
 // hides the native ones, and passes every change on to them (their value is set and a 'change' event is dispatched),
 // so the example's own listeners run as before. The native controls must exist when adopt() is called.
 //
-// Every control method returns { el, get(), set(value), show(), hide() } (a range also has configure()) and the panel keeps them by id:
-// panel.get('palette'), panel.show('width', false). panel.add(node) appends custom content (a legend, a note).
+// Every control method returns { el, get(), set(value), show(), hide(), disable() } (a range also has configure()) and the
+// panel keeps them by id: panel.get('palette'), panel.show('width', false), panel.disable('width'). panel.add(node)
+// appends custom content (a legend, a note) and panel.heading(text) starts a group of controls.
 import './ewc-singleselect.js'
 
 const ECL_CSS = 'https://cdn1.fpfis.tech.ec.europa.eu/ecl/v4.8.0/eu/styles/ecl-eu.css'
@@ -105,6 +106,11 @@ export function createPanel({ map = '#map', title = 'Settings', width = 280, flu
             hide: () => {
                 row.hidden = true
             },
+            // inert rather than `disabled`: it also reaches into the dropdown's shadow tree
+            disable: (off = true) => {
+                row.inert = off
+                row.classList.toggle('ex-disabled', off)
+            },
             ...api,
         }
         if (id) controls.set(id, control)
@@ -150,6 +156,7 @@ export function createPanel({ map = '#map', title = 'Settings', width = 280, flu
             select.setAttribute('dropdownHeight', height)
             select.setAttribute('selectedLabel', 'Select below')
             select.setAttribute('invertColors', 'false')
+            select.useParentWidth = true // a long option name must not stick out of the panel
             select.setAttribute('searchMode', groups.flat().length > 15 ? 'search' : '')
             row.appendChild(select)
             let current = initial
@@ -158,7 +165,13 @@ export function createPanel({ map = '#map', title = 'Settings', width = 280, flu
                 if (onChange) onChange(current)
             })
             const original = new Map(groups.flat().map((o) => [String(o.value), o.value]))
-            return register(id, row, { get: () => original.get(current) ?? current, set: (v) => select.setAttribute('activeOption', String(v)) })
+            return register(id, row, {
+                get: () => original.get(current) ?? current,
+                set: (v) => {
+                    current = String(v)
+                    select.setAttribute('activeOption', current)
+                },
+            })
         },
 
         /** Radio buttons. options: [{value,label}] */
@@ -261,6 +274,11 @@ export function createPanel({ map = '#map', title = 'Settings', width = 280, flu
             return register(id, row, { get: () => input.checked, set: (v) => (input.checked = !!v) })
         },
 
+        /** A heading above a group of controls. */
+        heading(text) {
+            aside.appendChild(el('h3', 'ex-heading', escapeHtml(text)))
+        },
+
         /** Appends custom content (an element or an HTML string), e.g. a legend or a note. */
         add(content, id) {
             const row = el('div', 'ex-control')
@@ -351,6 +369,7 @@ export function createPanel({ map = '#map', title = 'Settings', width = 280, flu
         get: (id) => controls.get(id)?.get(),
         set: (id, value) => controls.get(id)?.set(value),
         show: (id, visible = true) => controls.get(id)?.show(visible),
+        disable: (id, off = true) => controls.get(id)?.disable(off),
     }
     return panel
 }

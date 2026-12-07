@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="description" content="Colour for unemployment, faded where few people live (value-by-alpha)." />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Value-by-alpha: unemployment</title>
+    </head>
+    <body>
+        <svg id="map"></svg>
+        <script src="../../build/eurostatmap.js"></script>
+        <script>
+            // Value-by-alpha: colour shows one variable and opacity a second one, usually how many people it concerns.
+            // Large, empty regions then no longer dominate the picture.
+            eurostatmap
+                .map('valueByAlpha')
+                .title('Unemployment, faded where few people live')
+                .subtitle('% of people aged 20-64, 2024. The fainter the region, the lower its population density')
+                .header(true)
+                .nutsLevel(2)
+                .stat('unemployment', {
+                    eurostatDatasetCode: 'lfst_r_lfu3rt',
+                    filters: { age: 'Y20-64', sex: 'T', unit: 'PC', isced11: 'TOTAL', time: 2024 },
+                    unitText: '% unemployed',
+                })
+                .stat('density', {
+                    eurostatDatasetCode: 'demo_r_d3dens',
+                    filters: { time: 2024 },
+                    unitText: 'inhabitants per km²',
+                })
+                .encoding('fill', { stat: 'unemployment' })
+                .encoding('opacity', { stat: 'density' })
+                // a few very dense cities would leave everything else invisible: full opacity from 300 per km²
+                .opacityScale((density) => 0.15 + 0.85 * Math.sqrt(Math.min(density, 300) / 300))
+                .classificationMethod('threshold')
+                .thresholds([3, 5, 7, 10])
+                .colors(['#fee5d9', '#fcae91', '#fb6a4a', '#de2d26', '#a50f15'])
+                .legend({ position: 'top right', title: '% unemployed' })
+                .build()
+        </script>
+    </body>
+</html>
