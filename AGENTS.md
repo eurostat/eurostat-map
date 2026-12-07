@@ -20,6 +20,11 @@ sitting uncommitted in the working tree.
   `npm pack`/`publish` (through `prepack`) build it. After changing `src/`, rebuild before testing or opening examples.
 - Push after committing — don't leave commits local-only.
 
+## Keep to-do.md up to date
+
+When working through `to-do.md` (the user's gitignored list), tick each item and note the outcome **in the file** as soon as
+it is done, including plans or advice it asks for. Re-read it first: the user adds items while you work.
+
 ## Release process: version bumps need sign-off, only the user publishes to npm
 
 **Before running any release step (version bump, `npm publish`, git tag, or GitHub Release),
