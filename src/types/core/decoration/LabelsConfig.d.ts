@@ -1,3 +1,4 @@
+import type { RegionFeature } from '../Feature'
 /**
  * A single map label (country name, statistical value label, etc.)
  */
@@ -149,7 +150,7 @@ export interface LabelsConfig {
      * @param map - Map instance
      * @returns true to show label, false to hide
      */
-    statLabelsFilterFunction?: (region: any, map: any) => boolean
+    statLabelsFilterFunction?: (region: RegionFeature, map: any) => boolean
 
     /**
      * Override default centroid positions for statistical value labels. On the European map the regions you do not name
@@ -165,5 +166,5 @@ export interface LabelsConfig {
      * @returns Adjusted centroid [x, y]
      * @example (region, centroid) => [centroid[0] + 10, centroid[1] - 10]
      */
-    processValueLabelCentroids?: (region: any, centroid: [number, number]) => [number, number]
+    processValueLabelCentroids?: (region: RegionFeature, centroid: [number, number]) => [number, number]
 }

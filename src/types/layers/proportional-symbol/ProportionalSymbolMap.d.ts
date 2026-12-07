@@ -69,8 +69,8 @@ export interface ProportionalSymbolMap extends MapInstance {
     psShape(): string
     psShape(v: string): this
 
-    psCustomShape(): any
-    psCustomShape(v: any): this
+    psCustomShape(): { size(area: number): () => string | null } | undefined
+    psCustomShape(v: { size(area: number): () => string | null }): this
 
     psBarWidth(): number
     psBarWidth(v: number): this
@@ -95,8 +95,8 @@ export interface ProportionalSymbolMap extends MapInstance {
     psColors(): string[] | null
     psColors(v: string[] | null): this
 
-    psCustomSVG(): any
-    psCustomSVG(v: any): this
+    psCustomSVG(): string | undefined
+    psCustomSVG(v: string): this
 
     psOffset(): { x: number; y: number }
     psOffset(v: { x: number; y: number }): this

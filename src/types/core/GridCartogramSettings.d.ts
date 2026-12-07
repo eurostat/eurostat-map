@@ -1,3 +1,4 @@
+import type { RegionFeature } from './Feature'
 /**
  * Margins used to place and center grid cartograms.
  */
@@ -33,7 +34,7 @@ export interface GridCartogramSettings {
     /** Country-label rendering settings for grid cartograms. */
     countryLabelSettings?: {
         /** Show country labels as codes, names, or a custom string. */
-        countryLabels?: 'code' | 'name' | ((id: string, name: string | undefined, region?: any) => string)
+        countryLabels?: 'code' | 'name' | ((id: string, name: string | undefined, region?: RegionFeature) => string)
         /** Base font size for country labels in grid cartograms. */
         countryLabelFontSize?: number
         /** Minimum font size allowed when shrinking labels to avoid overlap. */
@@ -44,7 +45,7 @@ export interface GridCartogramSettings {
         countryLabelAvoidOverlap?: boolean
     }
     /** @deprecated Use countryLabelSettings.countryLabels instead. */
-    countryLabels?: 'code' | 'name' | ((id: string, name: string | undefined, region?: any) => string)
+    countryLabels?: 'code' | 'name' | ((id: string, name: string | undefined, region?: RegionFeature) => string)
     /** @deprecated Use countryLabelSettings.countryLabelFontSize instead. */
     countryLabelFontSize?: number
     /** @deprecated Use countryLabelSettings.countryLabelMinFontSize instead. */

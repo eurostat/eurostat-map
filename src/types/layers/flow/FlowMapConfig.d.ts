@@ -1,3 +1,4 @@
+import type { FlowLinkData } from '../../core/Feature'
 import type { MapConfig } from '../../core/MapConfig'
 
 /**
@@ -150,7 +151,7 @@ export interface FlowMapConfig extends MapConfig {
         topLocations?: number
         topLocationsType?: 'sum' | 'origin' | 'destination'
         curvatureSettings?: FlowCurvatureSettings
-        order?: (a: any, b: any) => number
+        order?: (a: FlowLinkData, b: FlowLinkData) => number
         widthGradient?: boolean
         opacityGradient?: boolean
         widthGradientSettings?: FlowWidthGradientSettings
@@ -227,7 +228,7 @@ export interface FlowMapConfig extends MapConfig {
     /** Flow curvature settings. */
     flowCurvatureSettings?: FlowCurvatureSettings
     /** @deprecated Use flowSettings.order */
-    flowOrder?: (a: any, b: any) => number
+    flowOrder?: (a: FlowLinkData, b: FlowLinkData) => number
     /** @deprecated Use flowSettings.widthGradient */
     /** Flow width gradient. */
     flowWidthGradient?: boolean

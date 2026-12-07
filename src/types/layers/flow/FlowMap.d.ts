@@ -1,3 +1,4 @@
+import type { FlowLinkData } from '../../core/Feature'
 import type { MapInstance } from '../../core/MapInstance'
 import type { FlowGraph, FlowColor, FlowCurvatureSettings, FlowWidthGradientSettings, FlowBundleSettings, FlowLineGeometry } from './FlowMapConfig'
 
@@ -43,7 +44,7 @@ export interface FlowMap extends MapInstance {
         topLocations: number
         topLocationsType: 'sum' | 'origin' | 'destination'
         curvatureSettings: FlowCurvatureSettings
-        order: (a: any, b: any) => number
+        order: (a: FlowLinkData, b: FlowLinkData) => number
         widthGradient: boolean
         opacityGradient: boolean
         widthGradientSettings: FlowWidthGradientSettings
@@ -80,7 +81,7 @@ export interface FlowMap extends MapInstance {
         topLocations?: number
         topLocationsType?: 'sum' | 'origin' | 'destination'
         curvatureSettings?: FlowCurvatureSettings
-        order?: (a: any, b: any) => number
+        order?: (a: FlowLinkData, b: FlowLinkData) => number
         widthGradient?: boolean
         opacityGradient?: boolean
         widthGradientSettings?: FlowWidthGradientSettings
@@ -201,9 +202,9 @@ export interface FlowMap extends MapInstance {
     flowCurvatureSettings(v: FlowCurvatureSettings): this
 
     /** @deprecated Use flowSettings({ order }) */
-    flowOrder(): (a: any, b: any) => number
+    flowOrder(): (a: FlowLinkData, b: FlowLinkData) => number
     /** @deprecated Use flowSettings({ order }) */
-    flowOrder(v: (a: any, b: any) => number): this
+    flowOrder(v: (a: FlowLinkData, b: FlowLinkData) => number): this
 
     /** @deprecated Use flowSettings({ widthGradient }) */
     flowWidthGradient(): boolean

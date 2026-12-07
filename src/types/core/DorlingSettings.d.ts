@@ -1,3 +1,4 @@
+import type { MapInstance } from './MapInstance'
 /**
  * Strength settings for Dorling force simulation.
  */
@@ -23,7 +24,7 @@ export interface DorlingSettings {
     /** Wording of the progress indicator shown while a worker computes the cartogram, given the percentage done. */
     progressText?: (percent: number) => string
     /** Progress callback used by worker-based simulation. */
-    onProgress?: (progress: number, map: any) => void
+    onProgress?: (progress: number, map: MapInstance) => void
     /**
      * Run the non-animated simulation in a Web Worker (embedded in the bundle, started from a Blob URL), so it
      * doesn't block the page. Falls back to the main thread where workers can't run (e.g. a CSP without

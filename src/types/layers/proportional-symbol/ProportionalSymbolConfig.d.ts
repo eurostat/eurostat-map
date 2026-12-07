@@ -5,9 +5,9 @@ export interface ProportionalSymbolSettings {
     /** Symbol shape. Accepted values: 'circle', 'bar', 'square', 'star', 'diamond', 'wye', 'cross', 'triangle', 'spike'. */
     shape?: string
     /** Custom d3-shape symbol type, used when shape is not one of the built-in shapes. */
-    customShape?: any
+    customShape?: { size(area: number): () => string | null }
     /** Custom SVG symbol markup/selector to use instead of a built-in shape. */
-    customSVG?: any
+    customSVG?: string
     spikeWidth?: number
     offset?: { x: number; y: number }
     barWidth?: number
@@ -107,9 +107,9 @@ export interface ProportionalSymbolConfig extends MapConfig {
     /** Symbol shape. Accepted values: 'circle', 'bar', 'square', 'star', 'diamond', 'wye', 'cross', 'triangle', 'spike'. @default 'circle' */
     psShape?: string
     /** Custom d3-shape symbol type, used when psShape is not one of the built-in shapes. */
-    psCustomShape?: any
+    psCustomShape?: { size(area: number): () => string | null }
     /** Custom SVG symbol markup/selector to use instead of a built-in shape. */
-    psCustomSVG?: any
+    psCustomSVG?: string
     /** Width in pixels of spike symbols (psShape: 'spike'). @default 7 */
     psSpikeWidth?: number
     /** Pixel offset {x, y} applied to each symbol, scaled with symbol size. */
@@ -141,9 +141,9 @@ export interface ProportionalSymbolConfig extends MapConfig {
     /** Colors used for the color classes. */
     psColors?: string[] | null
     /** d3-scale-chromatic interpolator used to auto-generate psColors when not set explicitly. */
-    psColorFun?: any
+    psColorFun?: (t: number) => string
     /** Function mapping a class index to a fill color. Auto-derived from psColors/psColorFun when unset. */
-    psClassToFillStyle?: any
+    psClassToFillStyle?: Record<string, string> | ((classNumber: number) => string)
     /** Thresholds, used when psClassificationMethod is 'threshold'. */
     psThresholds?: number[]
     /** Color classification method. @default 'quantile' */

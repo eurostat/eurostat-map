@@ -1,3 +1,5 @@
+import type { MapInstance } from './MapInstance'
+import type { GeoFeature } from './Feature'
 import type { MapError } from './MapError'
 import type { StatConfig } from './stat/StatConfig'
 import type { CompositionStatConfig } from '../layers/composition/CompositionStatConfig'
@@ -135,7 +137,7 @@ export interface MapConfig {
     /** Duration in milliseconds for D3 transitions when the map updates. Set to 0 to disable. @default 500 */
     transitionDuration?: number
     /** Called when boundary data or statistics cannot be loaded, or drawing fails. */
-    onError?: (error: MapError, map: any) => void
+    onError?: (error: MapError, map: MapInstance) => void
     /** Accessible name of the map's svg. Unset: the title and subtitle. */
     ariaLabel?: string
     /** A longer description for screen readers, written as the svg's `<desc>`. */
@@ -257,7 +259,7 @@ export interface MapConfig {
     gridCartogram?: boolean
 
     /** Custom geometry filtering function. */
-    filterGeometriesFunction?: (geometry: any) => boolean
+    filterGeometriesFunction?: (geometry: GeoFeature) => boolean
 
     /** Toggle background map rendering (sea, country boundaries, etc.). */
     backgroundMap?: boolean
@@ -299,7 +301,7 @@ export interface MapConfig {
     placenamesMarker?: boolean
 
     /** Filter function for placename labels. */
-    placenamesFilter?: (name: any) => boolean
+    placenamesFilter?: (name: GeoFeature) => boolean
 
     /** Use a separate header section for titles. */
     header?: boolean

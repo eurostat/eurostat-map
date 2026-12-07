@@ -1,3 +1,4 @@
+import type { RegionFeature, GeoFeature, MapZoomEvent, RegionProperties } from './Feature'
 import type { MapError } from './MapError'
 import type { StatConfig } from './stat/StatConfig'
 import type { StatData } from './stat/StatData'
@@ -168,7 +169,7 @@ export interface MapInstance {
         options:
             | false
             | {
-                  fill: (id: string, feature: any) => string
+                  fill: (id: string, feature: RegionFeature) => string
                   labels?: string[]
                   position?: number
                   label?: string
@@ -580,8 +581,8 @@ export interface MapInstance {
     updateLocations(): this
 
     /** Custom geometry filtering function. */
-    filterGeometriesFunction(): ((geometry: any) => boolean) | undefined
-    filterGeometriesFunction(fn: (geometry: any) => boolean): this
+    filterGeometriesFunction(): ((geometry: GeoFeature) => boolean) | undefined
+    filterGeometriesFunction(fn: (geometry: GeoFeature) => boolean): this
 
     /** Grid cartogram enabled or disabled. */
     gridCartogram(): boolean
@@ -614,8 +615,8 @@ export interface MapInstance {
     legendButton(show: boolean): this
 
     /** Filter function for placename labels. */
-    placenamesFilter(): ((name: any) => boolean) | undefined
-    placenamesFilter(fn: (name: any) => boolean): this
+    placenamesFilter(): ((name: GeoFeature) => boolean) | undefined
+    placenamesFilter(fn: (name: GeoFeature) => boolean): this
 
     /** Use a separate header section for titles. */
     header(): boolean
@@ -721,28 +722,28 @@ export interface MapInstance {
     /** Events. */
 
     /** Called when the user finishes a zoom gesture. */
-    onZoomEnd(): ((event: any) => void) | undefined
-    onZoomEnd(fn: (event: any) => void): this
+    onZoomEnd(): ((event: MapZoomEvent) => void) | undefined
+    onZoomEnd(fn: (event: MapZoomEvent) => void): this
 
     /** Called continuously while the user is zooming. */
-    onZoom(): ((event: any) => void) | undefined
-    onZoom(fn: (event: any) => void): this
+    onZoom(): ((event: MapZoomEvent) => void) | undefined
+    onZoom(fn: (event: MapZoomEvent) => void): this
 
     /** Called when the pointer enters a NUTS region. */
-    onRegionMouseOver(): ((event: MouseEvent, regionId: string, props: any) => void) | undefined
-    onRegionMouseOver(fn: (event: MouseEvent, regionId: string, props: any) => void): this
+    onRegionMouseOver(): ((event: MouseEvent, regionId: string, props: RegionProperties) => void) | undefined
+    onRegionMouseOver(fn: (event: MouseEvent, regionId: string, props: RegionProperties) => void): this
 
     /** Called when the pointer moves over a NUTS region. */
-    onRegionMouseMove(): ((event: MouseEvent, regionId: string, props: any) => void) | undefined
-    onRegionMouseMove(fn: (event: MouseEvent, regionId: string, props: any) => void): this
+    onRegionMouseMove(): ((event: MouseEvent, regionId: string, props: RegionProperties) => void) | undefined
+    onRegionMouseMove(fn: (event: MouseEvent, regionId: string, props: RegionProperties) => void): this
 
     /** Called when the pointer leaves a NUTS region. */
-    onRegionMouseOut(): ((event: MouseEvent, regionId: string, props: any) => void) | undefined
-    onRegionMouseOut(fn: (event: MouseEvent, regionId: string, props: any) => void): this
+    onRegionMouseOut(): ((event: MouseEvent, regionId: string, props: RegionProperties) => void) | undefined
+    onRegionMouseOut(fn: (event: MouseEvent, regionId: string, props: RegionProperties) => void): this
 
     /** Called when a NUTS region is clicked. */
-    onRegionClick(): ((event: MouseEvent, regionId: string, props: any) => void) | undefined
-    onRegionClick(fn: (event: MouseEvent, regionId: string, props: any) => void): this
+    onRegionClick(): ((event: MouseEvent, regionId: string, props: RegionProperties) => void) | undefined
+    onRegionClick(fn: (event: MouseEvent, regionId: string, props: RegionProperties) => void): this
 
     /**
      * Callback fired once after the map has fully built (geo + stat data loaded).

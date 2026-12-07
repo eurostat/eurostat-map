@@ -1,3 +1,4 @@
+import type { FlowLinkData } from '../Feature'
 /**
  * Configuration for mapping a named stat dataset to a visual channel.
  */
@@ -48,7 +49,7 @@ export interface EncodingConfig {
     /** `rotation`: degrees turned from straight down by `max`. @default 75 */
     sweep?: number
     /** `stroke`: the colour of lines (flow maps): a CSS colour or a function of the link. */
-    color?: string | ((link: any) => string)
+    color?: string | ((link: FlowLinkData) => string)
     /** `width`: the narrowest line or shaft. */
     min?: number
     /** `width` on arrow symbols: how many times as wide as its shaft the head is (plus 2 px). @default 1.6 */

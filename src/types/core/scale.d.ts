@@ -7,7 +7,7 @@
  * @param minSize - Minimum output size in pixels. @default 0
  * @returns D3 scale function
  */
-export function createSqrtScale(rawData?: number[], maxSize?: number, minSize?: number): any
+export function createSqrtScale(rawData?: number[], maxSize?: number, minSize?: number): ((value: number) => number) & { domain(): number[]; range(): number[] }
 
 /**
  * Creates a radial scale for circular symbol sizing.
@@ -17,7 +17,7 @@ export function createSqrtScale(rawData?: number[], maxSize?: number, minSize?: 
  * @param minSize - Minimum output radius in pixels. @default 0
  * @returns D3 scale function
  */
-export function createRadialScale(rawData?: number[], maxSize?: number, minSize?: number): any
+export function createRadialScale(rawData?: number[], maxSize?: number, minSize?: number): ((value: number) => number) & { domain(): number[]; range(): number[] }
 
 /**
  * Creates a linear scale for proportional symbol sizing.
@@ -27,4 +27,4 @@ export function createRadialScale(rawData?: number[], maxSize?: number, minSize?
  * @param minSize - Minimum output size in pixels. @default 0
  * @returns D3 scale function
  */
-export function createLinearScale(rawData?: number[], maxSize?: number, minSize?: number): any
+export function createLinearScale(rawData?: number[], maxSize?: number, minSize?: number): ((value: number) => number) & { domain(): number[]; range(): number[] }

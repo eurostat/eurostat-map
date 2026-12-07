@@ -1,3 +1,4 @@
+import type { RegionFeature } from './Feature'
 import type { MapInstance as EurostatMap } from './MapInstance'
 
 /**
@@ -6,7 +7,7 @@ import type { MapInstance as EurostatMap } from './MapInstance'
 export interface TooltipConfig {
     /** Custom tooltip text/HTML builder, called with the hovered region/symbol datum and the
      * map instance. @example (region, map) => `<b>${region.properties.na}</b>` */
-    textFunction?: (region: any, map: EurostatMap) => string
+    textFunction?: (region: RegionFeature, map: EurostatMap) => string
 
     /** Region IDs to skip showing/updating the tooltip for. */
     omitRegions?: string[]

@@ -1,3 +1,4 @@
+import type { GeoFeature } from './core/Feature'
 import type { CellCartogramRegion, CellCartogramOptions, CellCartogramResult, ContiguousCartogramOptions, NonContiguousCartogramOptions, DemersCartogramRegion, DemersCartogramOptions, DemersCartogramResult } from './core/CartogramGeometry'
 /**
  * TypeScript definitions for eurostat-map
@@ -382,7 +383,7 @@ declare const eurostatmap: {
 export default eurostatmap
 
 /** Contiguous area cartogram of polygon features in planar (projected) coordinates. */
-export function contiguousCartogram(features: any[], value: (feature: any) => number, options?: ContiguousCartogramOptions): any[]
+export function contiguousCartogram(features: GeoFeature[], value: (feature: GeoFeature) => number, options?: ContiguousCartogramOptions): GeoFeature[]
 
 /** Cell cartogram: each region made of `count` equal hexagons or squares near its planar position. */
 export function cellCartogram(regions: CellCartogramRegion[], options: CellCartogramOptions): CellCartogramResult
@@ -392,23 +393,23 @@ export function cellCartogram(regions: CellCartogramRegion[], options: CellCarto
  * or several categories. The features returned are MultiLineStrings of no length, drawn as dots by round stroke caps.
  */
 export function dotDensity(
-    features: any[],
-    counts: (feature: any) => Record<string, number>,
+    features: GeoFeature[],
+    counts: (feature: GeoFeature) => Record<string, number>,
     options: {
         perDot: number
         batches?: number
         seed?: number
         /** where within an area its amounts are, such as the cells of a population grid */
-        places?: (feature: any) => { x: number; y: number; weight: number; size?: number }[] | undefined
+        places?: (feature: GeoFeature) => { x: number; y: number; weight: number; size?: number }[] | undefined
     }
-): { features: any[]; dots: Record<string, number> }
+): { features: GeoFeature[]; dots: Record<string, number> }
 
 /**
  * Non-contiguous area cartogram: each region keeps its shape and place and is scaled until its area follows a value.
  * Features must be in planar (projected) coordinates. Returns new features, the largest first; regions without a
  * positive value are left out.
  */
-export function nonContiguousCartogram(features: any[], value: (feature: any) => number, options?: NonContiguousCartogramOptions): any[]
+export function nonContiguousCartogram(features: GeoFeature[], value: (feature: GeoFeature) => number, options?: NonContiguousCartogramOptions): GeoFeature[]
 
 /** Which class of thresholds a value falls in (0 below the first), or undefined without a number. */
 export function shadeClass(value: unknown, thresholds: number[]): number | undefined

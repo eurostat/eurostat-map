@@ -1,3 +1,4 @@
+import type { GeoFeature } from './Feature'
 import type { LabelsConfig } from './decoration/LabelsConfig'
 import type { ScalebarConfig } from './decoration/ScalebarConfig'
 
@@ -55,7 +56,7 @@ export interface InsetConfig {
     footnote?: string
 
     /** Function to adjust calculated centroids for this inset's symbols/labels. */
-    processCentroids?: (centroidFeatures: any[]) => any[]
+    processCentroids?: (centroidFeatures: GeoFeature[]) => GeoFeature[]
 
     /** Stroke width in pixels applied to this inset's frame (`.em-frame`). Unset hides the frame. */
     frameStrokeWidth?: number
