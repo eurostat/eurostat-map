@@ -1,7 +1,7 @@
 import { scaleLinear } from 'd3-scale'
 import { min, max } from 'd3-array'
 import * as Choropleth from './map-choropleth'
-import { getRegionsSelector, spaceAsThousandSeparator } from '../../core/utils'
+import { executeForAllInsets, getRegionsSelector, spaceAsThousandSeparator } from '../../core/utils'
 import * as ChoroplethLegend from '../../legend/choropleth/legend-choropleth'
 import { select } from 'd3-selection'
 import { buildSingleLayerMap } from '../../core/stat-map'
@@ -28,6 +28,7 @@ export const decorateValueByAlphaLayer = function (out, config) {
     out.opacityScale = function (v) {
         if (!arguments.length) return out.opacityScale_
         out.opacityScale_ = v
+        out._opacityScaleAuto_ = false
         return out
     }
 
@@ -43,10 +44,10 @@ export const decorateValueByAlphaLayer = function (out, config) {
         out.alphaData_ = alpha
         const values = alpha.getArray().filter((v) => v != null && v !== ':' && !isNaN(+v))
 
-        if (!out.opacityScale_) {
-            const minStat = min(values)
-            const maxStat = max(values)
-            out.opacityScale_ = values.length > 0 ? scaleLinear().domain([minStat, maxStat]).range([0.1, 1]) : null
+        // the default scale follows the data, so new statistics get a new one; the caller's own scale is kept
+        if (!out.opacityScale_ || out._opacityScaleAuto_) {
+            out.opacityScale_ = values.length > 0 ? scaleLinear().domain([min(values), max(values)]).range([0.1, 1]) : null
+            out._opacityScaleAuto_ = true
         }
 
         //continue with map-choropleth.js code
@@ -57,42 +58,44 @@ export const decorateValueByAlphaLayer = function (out, config) {
 
     const originalUpdateStyle = out.updateStyle
     out.updateStyle = function () {
+        // the colours first, then the opacity on top of them
+        originalUpdateStyle.call(out)
         if (!out.svg_ || !out.opacityScale_) return out
-        //add mapType css class
-        out.svg_.classed('em--alpha', true)
 
         const stats = out.getEncodingStatData?.('fill', undefined, 'default') || out.statData()
-        if (!stats || !stats.isReady()) return out
         const alphaData = out.getEncodingStatData?.('opacity', undefined, 'alpha') || out.statData('alpha')
-        if (!alphaData || !alphaData.isReady()) return out
+        if (!stats?.isReady() || !alphaData?.isReady()) return out
 
-        const selector = getRegionsSelector(out)
-        const regions = out.svg().selectAll(selector)
+        // on the main map and on every inset
+        const apply = (target) => {
+            target.svg().classed('em--alpha', true)
+            target
+                .svg()
+                .selectAll(getRegionsSelector(target))
+                .each(function (rg) {
+                    const sel = select(this)
+                    const statVal = stats.get(rg.properties.id)?.value
+                    if (statVal === undefined || statVal === null || statVal === ':') return // no colour to fade
 
-        regions.each(function (rg) {
-            const sel = select(this)
-            const statVal = stats.get(rg.properties.id)?.value
-            const alphaVal = alphaData.get(rg.properties.id)?.value
+                    const alphaVal = alphaData.get(rg.properties.id)?.value
+                    if (alphaVal === 'nd' || alphaVal === ':' || alphaVal == null) {
+                        const grey = out.noDataFillStyle_ || 'gray'
+                        sel.attr('ecl', 'nd')
+                            .attr('force-grey', '1')
+                            .style('fill', grey)
+                            .attr('fill', grey)
+                            .attr('fill___', grey) // so hover-out reverts to grey
+                            .style('opacity', 1)
+                        return
+                    }
 
-            if (statVal === undefined || statVal === null || statVal === ':') {
-                return // skip regions with no main stat
-            }
+                    sel.style('opacity', out.opacityScale_(+alphaVal))
+                })
+        }
+        const map = out.map
+        if (map.insetTemplates_) executeForAllInsets(map.insetTemplates_, map.svgId_, apply)
+        apply(map)
 
-            if (alphaVal === 'nd' || alphaVal == null) {
-                const grey = out.noDataFillStyle_ || 'gray'
-                sel.attr('ecl', 'nd')
-                    .attr('force-grey', '1')
-                    .style('fill', grey)
-                    .attr('fill', 'grey')
-                    .attr('fill___', grey) // so hover-out reverts to grey
-                    .style('opacity', 1)
-                return
-            }
-
-            sel.style('opacity', out.opacityScale_(+alphaVal))
-        })
-
-        originalUpdateStyle.call(out)
         return out
     }
 

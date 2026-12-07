@@ -32,6 +32,22 @@ export interface ChoroplethLegendConfig extends LegendConfig {
     /** The colours of a second map compared with this one (e.g. by swipeCompare), from the lowest class: a second set of swatches. */
     compareColors?: string[]
 
+    /** Value-by-alpha maps: the legend of the opacity channel, or `false` to leave it out. */
+    alphaLegend?:
+        | false
+        | {
+              /** Title above the bar. Default: the unit of the opacity dataset. */
+              title?: string
+              /** The values at the faint and the strong end. Default: the domain of the opacity scale, else of the data. */
+              values?: number[]
+              /** The texts at the two ends, e.g. `['0', '300+']`. */
+              labels?: string[]
+              /** Width of the bar in pixels. */
+              width?: number
+              /** Colour of the bar. */
+              color?: string
+          }
+
     /** Histogram legend configuration. Set to null/undefined to disable histogram mode. */
     histogram?: Partial<HistogramLegendConfig> | null
 

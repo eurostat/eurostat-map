@@ -168,6 +168,26 @@ test('the unit of a network dataset is shown in the tooltips of a flow map', asy
     await page.close()
 })
 
+test('value-by-alpha: the opacity encoding has its legend and reaches the insets', async () => {
+    const { page } = await openPage()
+    await page.addScriptTag({
+        content: `eurostatmap.map('valueByAlpha').nutsLevel(0).insets(true).transitionDuration(0)
+            .stat('v', { customData: { FR: 5, DE: 9 } }).stat('people', { customData: { FR: 10, DE: 20 }, unitText: 'lorem' })
+            .encoding('fill', { stat: 'v' }).encoding('opacity', { stat: 'people' }).opacityScale((n) => n / 40)
+            .legend({ alphaLegend: { values: [0, 40], labels: ['none', 'many'] } }).build()`,
+    })
+    await page.waitForSelector('.em-alpha-legend-step')
+    const result = await page.evaluate(() => ({
+        legend: document.querySelector('.em-alpha-legend').textContent,
+        opacities: [...document.querySelectorAll('g.em-nutsrg path')].filter((p) => p.__data__?.properties.id === 'DE').map((p) => p.style.opacity),
+        marked: document.querySelectorAll('svg.em--alpha, svg .em--alpha').length,
+    }))
+    assert.equal(result.legend, 'loremnonemany')
+    assert.ok(result.opacities.length && result.opacities.every((o) => o === '0.5'), result.opacities.join())
+    assert.ok(result.marked > 1, 'insets are styled too')
+    await page.close()
+})
+
 test("overrides on: 'regions' colours the regions of a category on a proportional symbol map, not the symbols", async () => {
     const fills = []
     for (const on of ['regions', 'symbols']) {

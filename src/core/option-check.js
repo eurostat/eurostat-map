@@ -4,6 +4,7 @@
 export const LEGEND_OPTIONS = [
     'addSubtitle',
     'addTitle',
+    'alphaLegend',
     'annotationLineEndOffsets',
     'annotationLineLength',
     'annotationOffsets',

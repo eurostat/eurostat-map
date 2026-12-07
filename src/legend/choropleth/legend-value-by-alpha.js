@@ -1,67 +1,60 @@
-// legend-alpha.js
-import { min, max } from 'd3-array'
+import { extent } from 'd3-array'
 import { spaceAsThousandSeparator } from '../../core/utils'
-import { select } from 'd3-selection'
-import { getChoroplethLabelFormatter } from './legend-choropleth'
 
 /**
- * Create a legend for the opacity (alpha) channel.
- * Called only if map.opacityScale_ is defined.
+ * The legend of the opacity channel of a value-by-alpha map: a bar from the faintest to the strongest.
+ * Configured with legend({ alphaLegend: { title, values, labels, width, color } }), or left out with alphaLegend: false.
+ *
+ * @param {Object} out the choropleth legend
+ * @param {number} x left edge of the bar and its title
+ * @param {number} y top of the title
  */
-export function createAlphaLegend(out, baseX, baseY) {
-    const map = out.map
-    const alphaData = map.statData('alpha')
-    if (!alphaData || !alphaData.isReady()) return
-    const scale = map.opacityScale_
-    // const minVal = alphaData.getMin()
-    // const maxVal = alphaData.getMax()
-    const minVal = scale.domain()[0]
-    const maxVal = scale.domain()[1]
-    const labelFormatter = getChoroplethLabelFormatter(out)
+export function createAlphaLegend(out, x, y) {
+    const config = out.alphaLegend
+    if (config === false) return
+    const layer = out.layer
+    const data = layer.alphaData_
+    const scale = layer.opacityScale_
+    if (!data?.isReady?.() || !scale) return
 
-    // Container for the alpha legend
-    out._alphaLegendContainer = out.lgg.append('g').attr('class', 'alpha-legend-container').attr('transform', `translate(${baseX},${baseY})`)
+    // the values at the two ends: as configured, else those of the scale, else those of the data (a plain function has no domain)
+    const values = config?.values ?? scale.domain?.() ?? extent(data.getArray().filter((v) => v !== ':' && v != null && !isNaN(+v)), Number)
+    const from = +values[0]
+    const to = +values[values.length - 1]
+    if (!isFinite(from) || !isFinite(to)) return
 
-    const width = 120
+    const labels = config?.labels ?? [from, to].map((v) => (out.labelFormatter ?? spaceAsThousandSeparator)(v))
+    const title = config?.title ?? data.unitText?.() ?? 'Opacity'
+    const width = config?.width ?? 120
     const height = 10
     const steps = 40
-    const stepWidth = width / steps
+    const titleHeight = 16
 
-    // Draw a simple gradient of black rectangles with opacity scaled to the data
+    const g = out.lgg.append('g').attr('class', 'em-alpha-legend').attr('transform', `translate(${x},${y})`)
+    g.append('text').attr('class', 'em-legend-label em-alpha-legend-title').attr('y', titleHeight - 4).text(title)
+
     for (let i = 0; i < steps; i++) {
-        const v = minVal + ((maxVal - minVal) * i) / steps
-        out._alphaLegendContainer
-            .append('rect')
-            .attr('x', i * stepWidth)
-            .attr('y', 0)
-            .attr('width', stepWidth)
+        g.append('rect')
+            .attr('class', 'em-alpha-legend-step')
+            .attr('x', (i * width) / steps)
+            .attr('y', titleHeight)
+            .attr('width', width / steps)
+            .attr('shape-rendering', 'crispEdges') // neither overlapping (dark stripes) nor anti-aliased apart (light ones)
             .attr('height', height)
-            .style('fill', '#000')
-            .style('opacity', scale(v))
+            .style('fill', config?.color ?? '#333')
+            .style('opacity', scale(from + ((to - from) * i) / (steps - 1)))
     }
 
-    // Labels: min and max
-    out._alphaLegendContainer
-        .append('text')
-        .attr('x', 0)
-        .attr('y', height + 12)
-        .attr('class', 'em-legend-label')
-        .text(labelFormatter(minVal))
-
-    out._alphaLegendContainer
-        .append('text')
-        .attr('x', width)
-        .attr('y', height + 12)
-        .attr('text-anchor', 'end')
-        .attr('class', 'em-legend-label')
-        .text(labelFormatter(maxVal))
-
-    // Title centered above bar
-    out._alphaLegendContainer
-        .append('text')
-        .attr('x', width / 2)
-        .attr('y', -5)
-        .attr('text-anchor', 'middle')
-        .attr('class', 'em-legend-label')
-        .text(alphaData.unitText?.() || 'Transparency')
+    const label = (text, at, anchor) =>
+        g
+            .append('text')
+            .attr('class', 'em-legend-label')
+            .attr('x', at)
+            .attr('y', titleHeight + height + 14)
+            .attr('text-anchor', anchor)
+            .text(text)
+    const low = label(labels[0], 0, 'start')
+    const high = label(labels[1], width, 'end')
+    // long labels on a short bar: the second one goes on a line of its own
+    if (low.node().getComputedTextLength() + high.node().getComputedTextLength() + 8 > width) high.attr('y', titleHeight + height + 30)
 }

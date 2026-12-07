@@ -981,6 +981,32 @@ By default, trivariate maps read datasets from `ternaryCodes` (`['v1','v2','v3']
 .encoding('fill', { stats: ['datasetA', 'datasetB', 'datasetC'] })
 ```
 
+### Value-by-alpha map
+
+A choropleth with a second variable as opacity: colour shows the value of a region, and the opacity how much it should count, usually its population or population density, so that large and nearly empty regions do not dominate the map.
+
+[<img src="../examples/img/previews/value-by-alpha/unemployment.png" width="350" alt="Value-by-alpha map" />](https://eurostat.github.io/eurostat-map/examples/view.html?example=value-by-alpha/unemployment.html)
+
+```javascript
+eurostatmap
+    .map('valueByAlpha')
+    .stat('unemployment', { eurostatDatasetCode: 'lfst_r_lfu3rt', filters: { age: 'Y20-64', sex: 'T', unit: 'PC', isced11: 'TOTAL' }, unitText: '% unemployed' })
+    .stat('density', { eurostatDatasetCode: 'demo_r_d3dens', unitText: 'inhabitants per km²' })
+    .encoding('fill', { stat: 'unemployment' })
+    .encoding('opacity', { stat: 'density' })
+    .opacityScale((density) => 0.15 + 0.85 * Math.sqrt(Math.min(density, 300) / 300))
+    .legend({ title: '% unemployed', alphaLegend: { title: 'People per km²', values: [0, 300], labels: ['0', '300+'] } })
+    .build()
+```
+
+It has the options of the [choropleth map](#choropleth-map), and:
+
+| Method | Description |
+| ------ | ----------- |
+| _map_.**opacityScale**(_fn_) | A function from a value of the opacity dataset to an opacity between 0 and 1. By default linear from 0.1 for the lowest value to 1 for the highest, which outliers can flatten: cap or root them in your own function. |
+
+The legend of the opacity is set with [`alphaLegend`](#choropleth-legends). Regions with no value in the opacity dataset are shown as having no data.
+
 ### Stripe composition map
 
 [![Example](https://raw.githubusercontent.com/eurostat/eurostat-map/master/docs/img/comp1.png)](https://eurostat.github.io/eurostat-map/examples/stripe/livestock_composition.html)
@@ -2007,6 +2033,7 @@ In addition to [the default legend parameters](#map-legend), choropleth maps hav
 | **labelFormatter**                    | Function                 | _d3.format("." + decimals + "f")_ | A function used to format the values of the legend labels.                                                                                                                                                                                                                                                                                                                                                                   |
 | **labels**                            | String[]                 | _null_                            | Manually define the labels to be used in the legend as an array.                                                                                                                                                                                                                                                                                                                                                             |
 | **compareColors**                     | String[]                 | _none_                            | The colours of a second map compared with this one (e.g. by `swipeCompare`), from the lowest class: a second column (or bar) of swatches before the labels, for both vertical 'ranges' and horizontal legends. |
+| **alphaLegend**                       | Object or false          | _{}_                              | Value-by-alpha maps: the legend of the opacity, with `title`, `values` (at the faint and the strong end), `labels`, `width` and `color`. `false` leaves it out. |
 | **noData**                            | Boolean                  | _true_                            | Show 'no data' style.                                                                                                                                                                                                                                                                                                                                                                                                        |
 | **noDataText**                        | String                   | _"No data"_                       | 'No data' text label.                                                                                                                                                                                                                                                                                                                                                                                                        |
 | **histogram**                         | Object                   | _undefined_                       | When specified, the legend is shown as a histogram using these settings. See example below.                                                                                                                                                                                                                                                                                                                                  |

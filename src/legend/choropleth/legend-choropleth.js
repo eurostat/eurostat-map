@@ -36,6 +36,9 @@ export const legend = function (map, config = {}) {
     // the colours of a second map compared with this one, such as by swipeCompare: a second set of swatches
     out.compareColors = undefined
 
+    // value-by-alpha maps: the legend of the opacity. false to leave it out, or { title, values, labels, width, color }
+    out.alphaLegend = undefined
+
     // Histogram config as nested object
     out.histogram = null
 
@@ -125,8 +128,8 @@ export const legend = function (map, config = {}) {
 
             // Draw opacity legend if value-by-alpha is active
             if (map.opacityScale_) {
-                const offsetY = out.lgg.node().getBBox().height + 10 // 10px spacing below color legend
-                createAlphaLegend(out, baseX, baseY + offsetY)
+                const colours = out.lgg.node().getBBox()
+                createAlphaLegend(out, baseX, colours.y + colours.height + 10) // below the colour legend
             }
 
             // Append pattern fill legend items BELOW the main legend

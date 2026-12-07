@@ -15,7 +15,7 @@
             eurostatmap
                 .map('valueByAlpha')
                 .title('Unemployment, faded where few people live')
-                .subtitle('% of people aged 20-64, 2024. The fainter the region, the lower its population density')
+                .subtitle('% of people aged 20-64, 2024, by population density')
                 .header(true)
                 .nutsLevel(2)
                 .stat('unemployment', {
@@ -35,7 +35,11 @@
                 .classificationMethod('threshold')
                 .thresholds([3, 5, 7, 10])
                 .colors(['#fee5d9', '#fcae91', '#fb6a4a', '#de2d26', '#a50f15'])
-                .legend({ position: 'top right', title: '% unemployed' })
+                .legend({
+                    position: 'top right',
+                    title: '% unemployed',
+                    alphaLegend: { title: 'People per km²', values: [0, 300], labels: ['0', '300+'] },
+                })
                 .build()
         </script>
     </body>

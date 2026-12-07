@@ -97,6 +97,7 @@ Rules that cause most mistakes:
 | One rate or density per region  | `choropleth` (`ch`)                                     | `fill`                        |
 | Totals, optionally coloured     | `proportionalSymbol` (`ps`)                             | `size`, `color`, `ring`       |
 | Two variables at once           | `bivariateChoropleth` (`chbi`)                          | `x`, `y`                      |
+| A rate, faded where few live    | `valueByAlpha` (`alpha`)                                | `fill`, `opacity`             |
 | Three shares summing to a whole | `trivariateChoropleth` (`chtri`)                        | see reference                 |
 | Categories (typologies)         | `categorical` (`ct`)                                    | `fill` + `classToFillStyle`   |
 | Composition of a total          | `pie`, `waffle`, `bar`, `mushroom`, `stripe`            | `composition`                 |
