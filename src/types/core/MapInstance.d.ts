@@ -760,6 +760,13 @@ export interface MapInstance {
     onError(): ((error: MapError, map: MapInstance) => void) | undefined
     onError(callback: (error: MapError, map: MapInstance) => void): this
 
+    /**
+     * Resolves with the map when the build has finished (like `onBuild`), and rejects when its boundaries or statistics
+     * cannot be loaded (like `onError`).
+     * @example await map.build().ready()
+     */
+    ready(): Promise<this>
+
     /** Accessible name of the map's svg. Unset: the title and subtitle. */
     ariaLabel(): string | undefined
     ariaLabel(label: string): this

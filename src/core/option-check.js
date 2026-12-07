@@ -218,6 +218,41 @@ export const LEGEND_OPTIONS = [
     'yAxisTitleOffset',
 ]
 
+/** The options of an encoding(channel, config). A unit test keeps it in step with types/core/encoding/EncodingConfig.d.ts. */
+export const ENCODING_OPTIONS = [
+    'stat', 'stats', 'by', 'type', 'scale', 'range', 'values', 'labels', 'categories', 'shade', 'overrides', 'max', 'sweep',
+    'color', 'min', 'headRatio', 'headElongation', 'fill', 'colors', 'categoryCodes', 'classes', 'thresholds', 'scheme', 'unitText',
+]
+
+/** The options of every *Settings object. A unit test keeps them in step with src/types. */
+export const SETTINGS_OPTIONS = Object.fromEntries(
+    Object.entries({
+        barSettings: 'cornerRadius groupGap groupMaxHeight groupMaxValue groupMaxWidth groupMaxWidthValue groupMinHeight groupMinWidth groupWidth height maxWidth minWidth otherColor otherText showCategoryLabels strokeFill strokeWidth tooltipHeight tooltipWidth type',
+        bundleSettings: 'alphaDecay chargeStrength distanceMax linkIterations linkStrength',
+        coastalMarginSettings: 'color height opacity standardDeviation strokeWidth width x y',
+        compositionSettings: 'agePyramidHeightFactor hoverOutline hoverRing maxSize minSize offsetAngle order otherColor otherText radarValueMode reverseOrder stripedCircleMinRadius stripedCircleProportion stripesOrientation strokeFill strokeWidth type',
+        countryLabelSettings: 'countryLabelAvoidOverlap countryLabelFontSize countryLabelMinFontSize countryLabelPadding countryLabels',
+        coxcombSettings: 'maxRadius minRadius offsets rings strokeFill strokeWidth',
+        curvatureSettings: 'bumpY curvature gapX padX padY',
+        dorlingSettings: 'animate iterations onProgress padding progressText strength worker workerD3URL',
+        flowBundleSettings: 'alphaDecay chargeStrength distanceMax linkIterations linkStrength',
+        flowCurvatureSettings: 'bumpY curvature gapX padX padY',
+        flowSettings: 'arrowScale arrows bidirectional bidirectionalLayout bundleSettings color colorGradient curvatureSettings edgeBundling internal labelOffsets lineGeometry lineType maxWidth minWidth nodeLabelPosition nodeLabels nodeSizeBy nodeSizeScale nodeType nodes opacity opacityGradient order outlineColor outlineWidth outlines regionColors regionLabels stack topLocations topLocationsType widthDomain widthGradient widthGradientSettings',
+        flowWidthGradientSettings: 'capEnd curvatureFollow minStartWidth samples startRatio',
+        gridCartogramSettings: 'cellPadding chartOffset countryLabelAvoidOverlap countryLabelFontSize countryLabelMinFontSize countryLabelPadding countryLabelSettings countryLabels margins positions shape',
+        mushroomSettings: 'codes colors maxSize minSize orientation sizeScaleFunction sizeScaleFunctionV1 sizeScaleFunctionV2',
+        pieSettings: 'innerRadius',
+        psArrowSettings: 'headElongation headLength headRatio headWidth negativeAngle positiveAngle width',
+        psSettings: 'barWidth brightenFactor classToFillStyle classes classificationMethod codeLabels colorFun colors customSVG customShape fill fillOpacity hoverRing maxSize maxValue minSize minValue negativeFill nested offset positiveFill ringColor ringTrackColor ringWidth shape sizeScale spikeWidth stroke strokeOpacity strokeWidth thresholds',
+        sparkSettings: 'areaColor lineChartFunction lineCircleRadius lineColor lineHeight lineOffsets lineOpacity lineStrokeWidth lineWidth tooltipChart type',
+        stripeSettings: 'fixedWidth gradient orientation otherColor otherText width',
+        ternarySettings: 'breaks chroma colors contrast hue lightness meanCentering neutralColor sextant sextantColors spread',
+        vennSettings: 'belowColor colors thresholds',
+        waffleSettings: 'cellPadding gridSize maxSize minSize otherColor otherText roundedCorners strokeFill strokeWidth tooltipSize',
+        widthGradientSettings: 'capEnd curvatureFollow minStartWidth samples startRatio',
+    }).map(([name, options]) => [name, options.split(' ')])
+)
+
 /** True when `a` becomes `b` by one insertion, deletion, substitution or swap of neighbouring letters. */
 export const isOneEditAway = function (a, b) {
     if (a === b || Math.abs(a.length - b.length) > 1) return false
@@ -255,9 +290,34 @@ export const warnMisspelledOptions = function (config, known = LEGEND_OPTIONS, c
         if (suggestion) {
             if (!warned.has(path)) console.warn(`[eurostat-map] Unknown option "${path}": did you mean "${suggestion}"?`)
             warned.add(path)
-        } else if (/Legend$/.test(key) && Object.prototype.toString.call(value) === '[object Object]') {
-            warnMisspelledOptions(value, known, path)
+        } else if (/(Legend|Settings)$/.test(key) && Object.prototype.toString.call(value) === '[object Object]') {
+            warnMisspelledOptions(value, SETTINGS_OPTIONS[key] || known, path)
         }
+    })
+}
+
+/** Warns once about each misspelt option of a settings object, e.g. psSettings({ minSise }). */
+export const warnMisspelledSettings = function (name, settings) {
+    warnMisspelledOptions(settings, SETTINGS_OPTIONS[name], name)
+}
+
+/**
+ * Warns once about each option of an encoding which nothing reads. The options are a closed set, so every unknown one is
+ * reported, with the likely spelling when there is one.
+ * @param {string} channel
+ * @param {object} config
+ */
+export const warnUnknownEncodingOptions = function (channel, config) {
+    if (!config || typeof config !== 'object') return
+    Object.keys(config).forEach((key) => {
+        if (ENCODING_OPTIONS.includes(key)) return
+        const path = `encoding('${channel}').${key}`
+        if (warned.has(path)) return
+        warned.add(path)
+        const suggestion = suggestOption(key, ENCODING_OPTIONS)
+        console.warn(
+            `[eurostat-map] Unknown option "${path}"` + (suggestion ? `: did you mean "${suggestion}"?` : `. Options: ${ENCODING_OPTIONS.join(', ')}.`)
+        )
     })
 }
 

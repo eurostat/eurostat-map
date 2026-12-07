@@ -1,3 +1,4 @@
+import { warnMisspelledSettings } from './option-check.js'
 import { parsePixelSize } from './option-check'
 import { executeForAllInsets } from './utils'
 import { appendAnnotations } from './decoration/annotations'
@@ -392,6 +393,7 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
 
     // grid cartogram settings getter/setter
     out.gridCartogramSettings = function (v) {
+        warnMisspelledSettings('gridCartogramSettings', v)
         if (!arguments.length) return out.gridCartogramSettings_
 
         if (typeof v === 'object' && v !== null && !Array.isArray(v)) {
@@ -420,6 +422,7 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
 
     // dorling settings getter/setter
     out.dorlingSettings = function (v) {
+        warnMisspelledSettings('dorlingSettings', v)
         if (!arguments.length) return out.dorlingSettings_
 
         if (typeof v === 'object' && v !== null && !Array.isArray(v)) {
@@ -459,7 +462,10 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
     //insets getter/setter
     const insetPresetNames = ['default', 'image', 'eu', 'euEfta']
     out.insets = function () {
-        if (!arguments.length) return out.insets_
+        if (!arguments.length) {
+            out._insetsRead_ = true
+            return out.insets_
+        }
         if (arguments.length == 1 && insetPresetNames.includes(arguments[0])) out.insets_ = arguments[0]
         else if (arguments.length == 1 && arguments[0] === true) out.insets_ = 'default'
         else if (arguments.length == 1 && arguments[0] === false) out.insets_ = false

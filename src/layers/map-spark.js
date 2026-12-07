@@ -1,3 +1,4 @@
+import { warnMisspelledSettings } from '../core/option-check.js'
 import { select, create } from 'd3-selection'
 import { scaleLinear } from 'd3-scale'
 import { easeLinear } from 'd3-ease'
@@ -104,6 +105,7 @@ export const decorateSparkLayer = function (out, config) {
     }
 
     out.sparkSettings = function (v) {
+        warnMisspelledSettings('sparkSettings', v)
         if (!arguments.length) return getSparkSettingsSnapshot()
         if (!v || typeof v !== 'object' || Array.isArray(v)) return out
 

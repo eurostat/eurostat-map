@@ -1,3 +1,4 @@
+import { warnMisspelledSettings } from '../../core/option-check.js'
 import { select } from 'd3-selection'
 import { showSymbolRing, hideSymbolRing } from '../../core/symbol-ring'
 import { arc, pie } from 'd3-shape'
@@ -93,6 +94,7 @@ export const decoratePieLayer = function (out, config) {
     ])
 
     out.pieSettings = function (v) {
+        warnMisspelledSettings('pieSettings', v)
         if (!arguments.length) return { ...out.pieSettings_ }
         out.pieSettings_ = {
             ...out.pieSettings_,
@@ -102,6 +104,7 @@ export const decoratePieLayer = function (out, config) {
     }
 
     out.compositionSettings = function (v) {
+        warnMisspelledSettings('compositionSettings', v)
         if (!arguments.length) return { ...out.compositionSettings_ }
         out.compositionSettings_ = {
             ...out.compositionSettings_,

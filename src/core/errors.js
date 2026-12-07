@@ -1,3 +1,5 @@
+import { stopsTheBuild } from './ready.js'
+
 /** What the reader sees on a map whose boundaries could not be loaded. */
 export const GEO_ERROR_MESSAGE = 'The map could not be loaded: the boundary data is unavailable.'
 
@@ -8,6 +10,7 @@ export const GEO_ERROR_MESSAGE = 'The map could not be loaded: the boundary data
  * @param {import('../types/core/MapError').MapError} error
  */
 export const reportMapError = function (map, error) {
+    if (map?._readiness && stopsTheBuild(error)) map._readiness.fail(error)
     const callback = map?.onError_
     if (typeof callback !== 'function') return
     try {

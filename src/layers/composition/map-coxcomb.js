@@ -1,3 +1,4 @@
+import { warnMisspelledSettings } from '../../core/option-check.js'
 import { select } from 'd3-selection'
 import { arc, stack } from 'd3-shape'
 import { max } from 'd3-array'
@@ -100,6 +101,7 @@ export const decorateCoxcombLayer = function (out, config) {
     ])
 
     out.coxcombSettings = function (v) {
+        warnMisspelledSettings('coxcombSettings', v)
         if (!arguments.length) {
             return {
                 minRadius: out.coxcombMinRadius_,

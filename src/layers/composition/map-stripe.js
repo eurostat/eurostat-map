@@ -1,3 +1,4 @@
+import { warnMisspelledSettings } from '../../core/option-check.js'
 import { select } from 'd3-selection'
 import { arc, pie } from 'd3-shape'
 import { buildSingleLayerMap } from '../../core/stat-map'
@@ -85,6 +86,7 @@ export const decorateStripeLayer = function (out, config) {
     ])
 
     out.stripeSettings = function (v) {
+        warnMisspelledSettings('stripeSettings', v)
         if (!arguments.length) {
             return {
                 width: out.stripeWidth_,

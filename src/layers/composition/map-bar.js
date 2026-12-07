@@ -1,3 +1,4 @@
+import { warnMisspelledSettings } from '../../core/option-check.js'
 import { scaleSqrt, scaleLinear } from 'd3-scale'
 import { select } from 'd3-selection'
 import { buildSingleLayerMap } from '../../core/stat-map'
@@ -124,6 +125,7 @@ export const decorateBarLayer = function (out, config) {
 
     // Primary barSettings getter/setter
     out.barSettings = function (v) {
+        warnMisspelledSettings('barSettings', v)
         if (!arguments.length) return out.barSettings_
         out.barSettings_ = { ...out.barSettings_, ...v }
         return out

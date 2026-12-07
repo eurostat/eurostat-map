@@ -1,3 +1,4 @@
+import { warnMisspelledSettings } from '../../core/option-check.js'
 // Import required D3 modules
 // import { sankey, sankeyLinkHorizontal } from 'd3-sankey'
 
@@ -281,6 +282,7 @@ export const decorateFlowLayer = function (out, config) {
     }
 
     out.flowSettings = function (v) {
+        warnMisspelledSettings('flowSettings', v)
         if (!arguments.length) return getFlowSettingsSnapshot()
         if (!v || typeof v !== 'object' || Array.isArray(v)) return out
         out.flowSettings_ = { ...out.flowSettings_, ...v }

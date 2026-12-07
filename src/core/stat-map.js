@@ -13,6 +13,7 @@ import { refreshCentroids } from './geo/centroids'
 import { exportMapToPNG, exportMapToSVG } from './export'
 import { buildGridCartogramBase } from './cartograms'
 import { reportMapError } from './errors'
+import { createReadiness } from './ready'
 import { warnMisspelledOptions } from './option-check'
 import { prefersReducedMotion, setupLegendNavigation } from './accessibility'
 import { createLayer, makeMapSelfLayer } from './layer'
@@ -38,6 +39,14 @@ export const createStatMap = function (config, withCenterPoints, mapType) {
     out._geoDone_ = false
     out._statDone_ = false
     out._finalized_ = false
+    out._readiness = createReadiness()
+
+    /**
+     * Resolves with the map when the build has finished (as onBuild()), and rejects when its boundaries or statistics
+     * cannot be loaded (as onError()): `await map.build().ready()`.
+     * @returns {Promise<object>}
+     */
+    out.ready = () => out._readiness.promise(out)
 
     const tryFinalize = function () {
         if (out._finalized_) return
@@ -46,6 +55,7 @@ export const createStatMap = function (config, withCenterPoints, mapType) {
         // the title, subtitle and legend are drawn after the labels, so only now can collisions with them be judged
         hideCollidingLabels(out)
         if (out.onBuild()) out.onBuild()(out)
+        out._readiness.succeed(out)
     }
 
     // render scheduling flag
@@ -444,6 +454,10 @@ export const createStatMap = function (config, withCenterPoints, mapType) {
         out._statDone_ = false
         out._finalized_ = false
         _renderScheduled = false
+        out._readiness.reset()
+        if (out._insetsRead_ && Array.isArray(out.insets_) && !out.insets_.length) {
+            console.warn("[eurostat-map] insets() without a value only reads the setting. To draw insets use insets(true) or insets('default').")
+        }
 
         if (out.projectionFunction_) out.proj('4326') //when using custom d3 projection function always request NUTS2JSON in WGS84
 

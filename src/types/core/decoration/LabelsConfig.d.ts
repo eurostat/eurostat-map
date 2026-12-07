@@ -152,7 +152,8 @@ export interface LabelsConfig {
     statLabelsFilterFunction?: (region: any, map: any) => boolean
 
     /**
-     * Override default centroid positions for statistical value labels.
+     * Override default centroid positions for statistical value labels. On the European map the regions you do not name
+     * keep their default positions.
      * Keys are region IDs (e.g., 'DE', 'FR01'), values are {x, y} coordinates.
      */
     statLabelsPositions?: Record<string, { x: number; y: number }>

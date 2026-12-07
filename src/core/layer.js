@@ -2,6 +2,7 @@
 import { select } from 'd3-selection'
 import { getRole } from './layer-registry'
 import { warnDeprecated } from './errors'
+import { warnUnknownEncodingOptions } from './option-check.js'
 import * as Legend from '../legend/legend'
 
 /** @typedef {import('../types/core/MapInstance').MapInstance} MapInstance */
@@ -203,11 +204,13 @@ export const attachThematicApi = function (layer, map) {
                 warnDeprecated(layer, "encoding('x') and encoding('y')", "encoding('fill', { stats: [x, y] })")
         if (arguments.length === 1) {
             if (typeof channel === 'string' || channel instanceof String) return layer.encodings_[canon(channel)]
+            Object.entries(channel || {}).forEach(([name, options]) => warnUnknownEncodingOptions(name, options))
             const encodings = canonAll(channel)
             layer.encodings_ = { ...layer.encodings_, ...encodings }
             applyEncodingSideEffects(encodings)
             return layer
         }
+        warnUnknownEncodingOptions(channel, config)
         const expanded = canonAll({ [channel]: config })
         layer.encodings_ = { ...layer.encodings_, ...expanded }
         applyEncodingSideEffects(expanded)

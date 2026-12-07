@@ -1,3 +1,4 @@
+import { warnMisspelledSettings } from '../../core/option-check.js'
 import { select } from 'd3-selection'
 import { interpolateOrRd } from 'd3-scale-chromatic'
 import { piecewise, interpolateLab } from 'd3-interpolate'
@@ -166,6 +167,7 @@ export const decorateProportionalSymbolLayer = function (layer, config) {
     }
 
     layer.psSettings = function (v) {
+        warnMisspelledSettings('psSettings', v)
         if (!arguments.length) return getPsSettingsSnapshot()
         if (!v || typeof v !== 'object' || Array.isArray(v)) return layer
 

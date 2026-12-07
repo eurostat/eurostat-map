@@ -18,7 +18,7 @@ Authoritative sources, in this order:
 3. [examples/](../../examples), one runnable HTML page per map type (live: https://eurostat.github.io/eurostat-map/examples/index.html).
 
 Copy the closest example and change it. Do not guess option names: look them up, because a wrong
-name is silently ignored or fails only at build time.
+name is ignored (the console reports some misspellings) or fails only at build time.
 
 ## Minimal map
 
@@ -47,7 +47,7 @@ How it works:
 - Nothing is drawn until `.build()`. After changing a built map, call the narrowest update that
   covers the change (`updateStatData()`, `updateClassification()`, `updateStyle()`, `updateLegend()`)
   or `build()` again.
-- `.build()` starts async fetches. Use `.onBuild(fn)` to run code once drawing is finished.
+- `.build()` starts async fetches. Use `await map.ready()` (or `.onBuild(fn)`) to run code once drawing is finished; it rejects if the data cannot be loaded.
 
 ## The model: `stat(...)` then `encoding(...)`
 
@@ -63,7 +63,7 @@ Three kinds of data source (the `config` of `stat`):
 | ----------------- | ----------------------------------------------------------------------------------------------- |
 | Eurostat database | `{ eurostatDatasetCode, filters: { dimension: 'CODE', time: '2023' }, unitText }`               |
 | CSV               | `{ csvURL, geoCol: 'NUTS_ID', valueCol: 'value' }`                                              |
-| Your own values   | `map.statData(name).setData({ DE: 12.1, FR: { value: 9.4, status: 'e' } })` (keys are NUTS ids) |
+| Your own values   | `{ customData: { DE: 12.1, FR: { value: 9.4, status: 'e' } } }` (keys are NUTS ids)             |
 
 Categories colour through the `color` channel: `.stat('currency', { customData: { DE: 'euro', PL: 'other' } })` then
 `.encoding('fill', { stat: 'currency', categories: { euro: { fill: '#2166ac', label: 'Euro area' }, other: { fill: '#d6604d', label: 'Own currency' } } })`
@@ -151,7 +151,7 @@ _overlay_ layers (symbols, pies, flows...). See [docs/multi-layer-guide.md](../.
 ## Gotchas
 
 - **Needs network.** Geometries (Nuts2json on GitHub) and Eurostat data are fetched at build time.
-  Offline or behind a proxy, set `nuts2jsonBaseURL` and supply data with CSV or `statData().setData`.
+  Offline or behind a proxy, set `nuts2jsonBaseURL` and supply data with `csvURL` or `customData`.
 - **Deprecated calls still work but warn in the console** (for example `showZoomButtons` became
   `zoomButtons`). Follow the warning, and prefer the names in `reference.md` over older examples.
 - **Style with options and CSS, not by editing the output SVG.** Classes are listed in

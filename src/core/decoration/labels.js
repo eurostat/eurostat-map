@@ -41,7 +41,11 @@ const geographicLabelColorsByClass = (map) =>
  */
 export const addLabelsToMap = function (map, zg) {
     if (!map.labels_.config) map.labels_.config = DEFAULTLABELS
-    if (!map.labels_.statLabelsPositions) map.labels_.statLabelsPositions = DEFAULTSTATLABELPOSITIONS
+    // the caller's positions move those labels only: on the European map the others keep their defaults
+    const positions = map.labels_.statLabelsPositions
+    const european = map.geo_ === 'EUR' && String(map.proj_) === '3035'
+    if (!positions) map.labels_.statLabelsPositions = DEFAULTSTATLABELPOSITIONS
+    else if (european) map.labels_.statLabelsPositions = { ...DEFAULTSTATLABELPOSITIONS, ...positions }
 
     map._statLabelFormatter = map.labels_.valuesFormatter ? map.labels_.valuesFormatter : spaceAsThousandSeparator
 

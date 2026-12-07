@@ -1,3 +1,4 @@
+import { warnMisspelledSettings } from '../../../core/option-check.js'
 import { max } from 'd3-array'
 import { scaleSqrt } from 'd3-scale'
 import { arc } from 'd3-shape'
@@ -99,6 +100,7 @@ export const decorateMushroomLayer = function (out, config) {
     })
 
     out.mushroomSettings = function (v) {
+        warnMisspelledSettings('mushroomSettings', v)
         if (!arguments.length) {
             return {
                 codes: out.mushroomCodes_,

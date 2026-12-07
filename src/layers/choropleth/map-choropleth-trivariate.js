@@ -1,3 +1,4 @@
+import { warnMisspelledSettings } from '../../core/option-check.js'
 import { reportConfigError } from '../../core/errors.js'
 import { select } from 'd3-selection'
 import { median } from 'd3-array'
@@ -54,6 +55,7 @@ export const decorateTrivariateChoroplethLayer = function (out, config) {
     out._ternaryCenter_ = null
     out.vennSettings_ = false
     out.vennSettings = function (settings) {
+        warnMisspelledSettings('vennSettings', settings)
         if (!arguments.length) return out.vennSettings_
         out.vennSettings_ = settings === false ? false : {
             colors: ['#00c7dd', '#f4cf18', '#e94398'],

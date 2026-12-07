@@ -1,3 +1,4 @@
+import { warnMisspelledSettings } from '../../core/option-check.js'
 import { select } from 'd3-selection'
 import { buildSingleLayerMap } from '../../core/stat-map'
 import { registerLayerType } from '../../core/layer-registry'
@@ -86,6 +87,7 @@ export const decorateWaffleLayer = function (out, config) {
     ])
 
     out.waffleSettings = function (v) {
+        warnMisspelledSettings('waffleSettings', v)
         if (!arguments.length) return { ...out.waffleSettings_ }
         out.waffleSettings_ = {
             ...out.waffleSettings_,
