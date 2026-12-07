@@ -131,3 +131,18 @@ test('maps sharing the thresholds of a diverging scale share its colours, whatev
     assert.deepEqual(colours[2], colours[0])
     await page.close()
 })
+
+test('the newer method and config names do what the old ones do', async () => {
+    const { page, messages } = await openPage()
+    await page.addScriptTag({
+        content: `const m = eurostatmap.map('choropleth', { resolution: '10M', noDataFill: '#123456' }).nutsLevel(0)
+            .showGraticule(true).stat('v', { customData: { FR: 1, DE: 2 } }).encoding('fill', { stat: 'v', classes: 2 })
+        m.build()`,
+    })
+    const seen = await page.evaluate(() =>
+        window.maps[0].ready().then((m) => [m.scale(), m.resolution(), m.noDataFillStyle(), m.drawGraticule(), typeof m.classFills()])
+    )
+    assert.deepEqual(seen, ['10M', '10M', '#123456', true, 'function'])
+    assert.deepEqual(complaints(messages), [])
+    await page.close()
+})

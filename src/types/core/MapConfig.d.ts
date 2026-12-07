@@ -37,6 +37,9 @@ export interface MapConfig {
     projectionFunction?: () => any
     /** Scale of the map, for NUTSjson geometries. */
     scale?: '60M' | '20M' | '10M' | '03M' | '01M'
+
+    /** The same as `scale`. */
+    resolution?: '60M' | '20M' | '10M' | '03M' | '01M'
     /** NUTS level (0, 1, 2, 3), or 'mixed' to let each region use its most granular level. */
     nutsLevel?: number | 'mixed'
     /** NUTS boundary year. */
@@ -196,6 +199,13 @@ export interface MapConfig {
     /** Default D3 zoom scale extent for insets. `null` disables zoom on insets. */
     insetZoomExtent?: [number, number] | null
 
+    /** The same as `insetBoxPosition`, `insetBoxPadding`, `insetBoxWidth`, `insetScale` and `insetZoomExtent`. */
+    insetsBoxPosition?: [number, number]
+    insetsBoxPadding?: number
+    insetsBoxWidth?: number
+    insetsScale?: string
+    insetsZoomExtent?: [number, number] | null
+
     /** Zoom and pan settings. */
     zoomExtent?: [number, number]
 
@@ -226,6 +236,10 @@ export interface MapConfig {
 
     /** Graticule. */
     drawGraticule?: boolean
+
+    /** The same as `drawGraticule` and `drawCoastalMargin`. */
+    showGraticule?: boolean
+    showCoastalMargin?: boolean
 
     /** Light (white) borders, without national border halo (`em--borders-light`). Default `false`. */
     lightBorders?: boolean
@@ -383,6 +397,9 @@ export interface MapConfig {
 
     /** Base fill color for regions with no statistical data. */
     noDataFillStyle?: string
+
+    /** The same as `noDataFillStyle`. */
+    noDataFill?: string
 
     /** Show the link to the remote Eurostat statistical dataset. */
     showSourceLink?: boolean

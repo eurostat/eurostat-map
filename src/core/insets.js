@@ -1,3 +1,4 @@
+import { resolveAliases } from './aliases'
 import { select } from 'd3-selection'
 import { createMapInstance } from './map-instance'
 import { getDefaultScalebarConfig, mergeScalebarConfig, normalizeLegacyScalebarFields } from './decoration/scalebar'
@@ -169,7 +170,7 @@ const buildInset = function (config, out, withCenterPoints, mapType) {
     // Built-in inset presets ('image', 'eu', 'euEfta') still use the deprecated flat scalebar
     // fields; normalize them onto `scalebar` here so every inset config path (built-in presets and
     // caller-supplied configs alike) ends up with a working scalebar_.
-    config = normalizeLegacyScalebarFields(config)
+    config = normalizeLegacyScalebarFields(resolveAliases(config))
 
     config.isInset = true
     const mt = createMapInstance(config, withCenterPoints, mapType)

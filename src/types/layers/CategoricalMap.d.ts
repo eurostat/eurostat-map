@@ -8,6 +8,9 @@ export interface CategoricalMap extends MapInstance {
     /** Fill color for each category value. Auto-generated from a default palette when unset. */
     classToFillStyle(): Record<string, string> | undefined
     classToFillStyle(v: Record<string, string>): this
+    /** The same as `classToFillStyle`. */
+    classFills(): Record<string, string> | undefined
+    classFills(v: Record<string, string>): this
 
     /** Legend/tooltip label for each category value. */
     classToText(): Record<string, string> | undefined

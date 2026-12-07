@@ -27,6 +27,9 @@ export interface ChoroplethMap extends MapInstance {
     /** Function mapping a class index (or category ecl code) and the number of classes to a fill color. */
     classToFillStyle(): (ecl: number | string, numberOfClasses: number) => string
     classToFillStyle(v: (ecl: number | string, numberOfClasses: number) => string): this
+    /** The same as `classToFillStyle`. */
+    classFills(): (ecl: number | string, numberOfClasses: number) => string
+    classFills(v: (ecl: number | string, numberOfClasses: number) => string): this
 
     /** The classifier function/scale mapping a stat value to a class number. */
     classifier(): (value: number) => number

@@ -25,6 +25,8 @@ export interface ChoroplethConfig extends MapConfig {
     colorSchemeType?: 'discrete' | 'continuous'
     /** Function mapping a class index (or category ecl code) and the number of classes to a fill color. */
     classToFillStyle?: (ecl: number | string, numberOfClasses: number) => string
+    /** The same as `classToFillStyle`. */
+    classFills?: (ecl: number | string, numberOfClasses: number) => string
 
     /** No-data styling. */
     noDataFillStyle?: string

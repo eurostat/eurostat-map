@@ -28,6 +28,9 @@ export interface BivariateChoroplethMap extends MapInstance {
     /** Function mapping the two class indices (ecl1, ecl2) to a fill color. */
     classToFillStyle(): (ecl1: number, ecl2: number) => string | null
     classToFillStyle(v: (ecl1: number, ecl2: number) => string | null): this
+    /** The same as `classToFillStyle`. */
+    classFills(): (ecl1: number, ecl2: number) => string | null
+    classFills(v: (ecl1: number, ecl2: number) => string | null): this
 
     noDataFillStyle(): string
     noDataFillStyle(v: string): this

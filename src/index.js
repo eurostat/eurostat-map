@@ -18,6 +18,7 @@ import * as StripeComposition from './layers/composition/map-stripe.js'
 
 import { DEFAULTLABELS } from './core/decoration/labels'
 import { createStatMap } from './core/stat-map'
+import { resolveAliases } from './core/aliases'
 export { contiguousCartogram, nonContiguousCartogram, cellCartogram, demersCartogram } from './core/cartogram-geometry'
 export { shadeClass, shadeColor, shadePalette } from './core/category-shading'
 export { dotDensity } from './core/dot-density'
@@ -55,6 +56,7 @@ initProj4()
  */
 export const map = function (type, config) {
     try {
+        config = resolveAliases(config)
         if (!type) {
             return createStatMap(config || {}, true, undefined)
         }

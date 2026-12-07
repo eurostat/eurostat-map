@@ -14,6 +14,7 @@ import { exportMapToPNG, exportMapToSVG } from './export'
 import { buildGridCartogramBase } from './cartograms'
 import { reportMapError } from './errors'
 import { createReadiness } from './ready'
+import { attachAliases } from './aliases'
 import { warnMisspelledOptions } from './option-check'
 import { prefersReducedMotion, setupLegendNavigation } from './accessibility'
 import { createLayer, makeMapSelfLayer } from './layer'
@@ -34,6 +35,7 @@ import { getRole, isLayerTypeRegistered, getLayerType } from './layer-registry'
 export const createStatMap = function (config, withCenterPoints, mapType) {
     //build stat map from map template
     const out = createMapInstance(config, withCenterPoints, mapType)
+    attachAliases(out)
 
     // build-completion latch
     out._geoDone_ = false

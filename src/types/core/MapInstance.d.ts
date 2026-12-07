@@ -122,6 +122,10 @@ export interface MapInstance {
     scale(): string
     scale(s: '60M' | '20M' | '10M' | '03M' | '01M'): this
 
+    /** The same as `scale`. */
+    resolution(): string
+    resolution(r: '60M' | '20M' | '10M' | '03M' | '01M'): this
+
     /** NUTS level to display. @default 3 */
     nutsLevel(): number | 'mixed'
     nutsLevel(level: number | 'mixed'): this
@@ -445,6 +449,22 @@ export interface MapInstance {
     insetZoomExtent(): [number, number] | null
     insetZoomExtent(extent: [number, number] | null): this
 
+    /** The same as `insetBoxPosition`. */
+    insetsBoxPosition(): [number, number] | undefined
+    insetsBoxPosition(pos: [number, number]): this
+    /** The same as `insetBoxPadding`. */
+    insetsBoxPadding(): number
+    insetsBoxPadding(px: number): this
+    /** The same as `insetBoxWidth`. */
+    insetsBoxWidth(): number
+    insetsBoxWidth(px: number): this
+    /** The same as `insetScale`. */
+    insetsScale(): string
+    insetsScale(scale: string): this
+    /** The same as `insetZoomExtent`. */
+    insetsZoomExtent(): [number, number] | null
+    insetsZoomExtent(extent: [number, number] | null): this
+
     /** Decoration. */
 
     /** Show/hide the graticule (coordinate grid lines). */
@@ -454,6 +474,13 @@ export interface MapInstance {
     /** Show/hide the coastal margin shadow effect. */
     drawCoastalMargin(): boolean
     drawCoastalMargin(show: boolean): this
+
+    /** The same as `drawGraticule`. */
+    showGraticule(): boolean
+    showGraticule(show: boolean): this
+    /** The same as `drawCoastalMargin`. */
+    showCoastalMargin(): boolean
+    showCoastalMargin(show: boolean): this
 
     /**
      * Light (white) borders: national, Kosovo, regional and disputed borders are drawn white, and
@@ -699,6 +726,10 @@ export interface MapInstance {
     /** Base fill color for regions with no statistical data. */
     noDataFillStyle(): string
     noDataFillStyle(style: string): this
+
+    /** The same as `noDataFillStyle`. */
+    noDataFill(): string
+    noDataFill(fill: string): this
 
     /** Show the link to the remote Eurostat statistical dataset. */
     showSourceLink(): boolean
