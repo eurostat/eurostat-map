@@ -102,10 +102,8 @@ Every map is now described the same way: **name a dataset with `stat(name, confi
 
 ### Improvements
 
-- The flow width legend no longer repeats its minimum and maximum under the line when the labels above it already show them, and flow legends are stacked from measured sizes so that labels do not touch.
-- The no-data item sits closer under the classes of a legend, and the max/min/no-data labels are lighter.
+- The flow width legend no longer repeats its minimum and maximum under the line when the labels above it already show them.
 - Hovering a legend item on a proportional symbol map clears the inline opacity instead of setting it, so thousands of symbols no longer become separate translucent groups.
-- The `size`, `width`, `stroke` and `series` encodings, `graphs_` and time series are recognised by the setup check, and an `encoding()` that names a dataset which does not exist is reported.
 
 ### Fixes
 
