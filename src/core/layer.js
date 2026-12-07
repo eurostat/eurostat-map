@@ -71,7 +71,7 @@ export const attachThematicApi = function (layer, map) {
 
     // Colour by category: a categorical dataset and, for each code, its fill and legend label. It maps onto the category*
     // settings which the layers read (symbols on proportional symbol maps, regions on choropleths and categorical maps).
-    const applyCategories = function (stat, categories, { pure, shade }) {
+    const applyCategories = function (stat, categories, { pure, shade, on }) {
         const entries = Object.entries(categories)
         const fills = Object.fromEntries(entries.map(([code, c]) => [code, c.fill]))
         const labels = Object.fromEntries(entries.map(([code, c]) => [code, c.label ?? code]))
@@ -83,7 +83,8 @@ export const attachThematicApi = function (layer, map) {
             layer.categoryStat_ = stat
             layer.categoryFillStyle_ = fills
             layer.categoryText_ = labels
-            if ('categoryOnSymbols_' in layer) layer.categoryOnSymbols_ = true
+            // proportional symbol maps colour the symbols, unless the categories belong to the regions under them
+            if ('categoryOnSymbols_' in layer) layer.categoryOnSymbols_ = on !== 'regions'
         }
         if (shade) {
             // each category colour in the shade of a second, numeric dataset
@@ -157,7 +158,7 @@ export const attachThematicApi = function (layer, map) {
         // encoding('fill', { stat: 'density', overrides: { stat: 'currency', categories: {...} } }): the number stays the fill
         // of all the regions, those of a category take its colour on top (one binding per channel, so nothing conflicts).
         if (color.overrides?.categories) {
-            applyCategories(color.overrides.stat ?? color.stat, color.overrides.categories, { pure: false })
+            applyCategories(color.overrides.stat ?? color.stat, color.overrides.categories, { pure: false, on: color.overrides.on })
         }
         if (color.categories) {
             applyCategories(color.stat, color.categories, { pure: true, shade: color.shade })

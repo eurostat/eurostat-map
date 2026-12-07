@@ -146,3 +146,27 @@ test('the newer method and config names do what the old ones do', async () => {
     assert.deepEqual(complaints(messages), [])
     await page.close()
 })
+
+test("overrides on: 'regions' colours the regions of a category on a proportional symbol map, not the symbols", async () => {
+    const fills = []
+    for (const on of ['regions', 'symbols']) {
+        const { page } = await openPage()
+        await page.addScriptTag({
+            content: `eurostatmap.map('proportionalSymbol').nutsLevel(0).transitionDuration(0).stat('v', { customData: { FR: 5, DE: '-' } })
+                .encoding('size', { stat: 'v' })
+                .encoding('color', { overrides: { on: '${on}', categories: { '-': { fill: 'rgb(1, 2, 3)', label: 'None' } } } }).build()`,
+        })
+        fills.push(
+            await page.evaluate(() =>
+                window.maps[0].ready().then(() => {
+                    const region = [...document.querySelectorAll('#map g.em-nutsrg path')].find((p) => p.__data__.properties.id === 'DE')
+                    return [window.maps[0].categoryOnSymbols(), getComputedStyle(region).fill]
+                })
+            )
+        )
+        await page.close()
+    }
+    assert.deepEqual(fills[0], [false, 'rgb(1, 2, 3)'])
+    assert.equal(fills[1][0], true)
+    assert.notEqual(fills[1][1], 'rgb(1, 2, 3)')
+})

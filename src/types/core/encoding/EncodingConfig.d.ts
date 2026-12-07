@@ -43,7 +43,12 @@ export interface EncodingConfig {
      * (one binding for the channel, so nothing conflicts). Without `stat`, the categories are values of the encoding's own dataset
      * (a placeholder such as `'-'` among the numbers).
      */
-    overrides?: { stat?: string; categories: Record<string, { fill: string; label?: string }> }
+    overrides?: {
+        stat?: string
+        categories: Record<string, { fill: string; label?: string }>
+        /** Proportional symbol maps: `'regions'` colours the regions of the categories instead of their symbols. @default 'symbols' */
+        on?: 'symbols' | 'regions'
+    }
     /** `rotation`: the value turned furthest from the start direction, by default the largest (either side of zero). */
     max?: number
     /** `rotation`: degrees turned from straight down by `max`. @default 75 */

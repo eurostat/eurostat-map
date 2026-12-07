@@ -267,6 +267,8 @@ Colour by a **category** (a text value per region, such as the euro area or not)
 
 On a choropleth, put the category in `overrides` of the numeric `fill` (`encoding('fill', { stat: 'density', overrides: { stat: 'currency', categories } })`): the number colours every region and the regions of a category take its colour on top. Leave `stat` out of `overrides` when the categories are values of the same dataset (a `'-'` among the numbers).
 
+On a proportional symbol map the categories of `overrides` colour the symbols; add `on: 'regions'` to colour the regions under them instead.
+
 This replaces the older `categoryStat` + `categoryFillStyle` + `categoryText` (+ `categoryOnSymbols`), which still work.
 
 Helpers to read the stat bound to an encoding channel (useful in custom tooltips and legends):
