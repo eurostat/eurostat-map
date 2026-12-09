@@ -186,6 +186,29 @@ export function placeValueLabels(items, padding = 2, frame) {
     for (const i of pending) {
         const item = items[i]
         const reach = Math.max(item.box.width, item.box.height) * 3
+        // a place that is surrounded by sea (Malta) asks for its label right beside it: no line is needed then
+        if (item.side === 'right' && item.region) {
+            const x = item.region.right + 4 + padding - item.box.x
+            const middle = (item.region.top + item.region.bottom) / 2
+            let beside = null
+            for (let shift = 0; shift <= reach && !beside; shift += STEP) {
+                for (const sign of shift ? [-1, 1] : [1]) {
+                    const y = middle + sign * shift
+                    const box = boxAt(item, x, y)
+                    if (kept.some((other) => intersects(box, other))) continue
+                    if (pending.some((j) => j !== i && containsPoint(box, items[j].x, items[j].y, DOT))) continue
+                    if (leaders.some((other) => segmentHitsBox(other.from, other.to, box))) continue
+                    if (frame && (box.left < frame.left || box.right > frame.right || box.top < frame.top || box.bottom > frame.bottom)) continue
+                    beside = { x, y, box }
+                    break
+                }
+            }
+            if (beside) {
+                result[i] = { x: beside.x, y: beside.y, moved: true, adjacent: true }
+                kept.push(beside.box)
+                continue
+            }
+        }
         let best = null
         for (const strict of [true, false]) {
             search: for (let distance = STEP * 2; distance <= reach; distance += STEP) {

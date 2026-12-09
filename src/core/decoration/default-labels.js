@@ -225,3 +225,9 @@ export const DEFAULTSTATLABELPOSITIONS = {
     BY: { x: 5550000, y: 3500000 },
     RU: { x: 6842086, y: 3230517 },
 }
+
+/**
+ * Where a value label goes when it cannot sit on its place (it covers the whole place or collides): beside it. Only for places that are surrounded by sea, so that the label cannot be mistaken for a neighbouring country's.
+ * Malta: to the right, without a leader line.
+ */
+export const DEFAULTSTATLABELSIDES = { MT: 'right' }

@@ -22,6 +22,14 @@ Value labels that move aside now look and behave like quiet annotations, and the
     map.labels({ values: true, avoidValueOverlap: true }) // default; false keeps every label on its anchor
     ```
 
+- **The Malta value label sits beside Malta.** On the European map the label of a place that covers it, like Malta, now goes right beside the island, level with it, instead of below it with a line. A place with a neighbour on land (Luxembourg, Liechtenstein) keeps the line, so the label cannot be mistaken for a neighbouring country's.
+
+    Example
+
+    ```javascript
+    map.labels({ values: true }) // Malta's value is written to the right of the island, with no line
+    ```
+
 - **The Serbia value label moved north.** On the European map its default position is now in the north of Serbia, clear of the Kosovo and Montenegro labels, so it sits on its country with no line at all.
 
     Example

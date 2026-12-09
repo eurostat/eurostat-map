@@ -4,7 +4,7 @@ import { forceSimulation, forceX, forceY, forceCollide } from 'd3-force'
 import { spaceAsThousandSeparator, executeForAllInsets, ensureGroup, getTextColorForBackground, compactFormatter } from '../utils'
 import { flowNodeLabelPlacement, hideCollidingLabels, nearestPointOnBox, placeValueLabels } from './label-layout'
 import { positionFollowingLabels } from './follow-labels'
-import { DEFAULTLABELS, DEFAULTSTATLABELPOSITIONS } from './default-labels'
+import { DEFAULTLABELS, DEFAULTSTATLABELPOSITIONS, DEFAULTSTATLABELSIDES } from './default-labels'
 
 export { DEFAULTLABELS }
 
@@ -704,7 +704,8 @@ function separateCollidingValueLabels(map) {
         } catch (e) {
             region = undefined
         }
-        return { g, x: parseFloat(x), y: parseFloat(y), box: { x: box.x, y: box.y, width: box.width, height: box.height }, region }
+        const side = DEFAULTSTATLABELSIDES[feature?.properties?.id]
+        return { g, x: parseFloat(x), y: parseFloat(y), box: { x: box.x, y: box.y, width: box.width, height: box.height }, region, side }
     })
     const frame = map.width_ > 0 && map.height_ > 0 ? { left: 0, top: 0, right: map.width_, bottom: map.height_ } : undefined
     const placed = placeValueLabels(items, 2, frame)
@@ -723,6 +724,8 @@ function separateCollidingValueLabels(map) {
             element.setAttribute('data-anchor-transform', element.getAttribute('transform'))
             element.setAttribute('transform', `translate(${x.toFixed(3)},${y.toFixed(3)})`)
         }
+        // a label right beside its place needs no line to say what it belongs to
+        if (placed[i].adjacent) return
         // leader line from the nearest point of the label to the anchor, which is now at (dx, dy) from the label.
         // It is drawn as a quiet hairline (a mid grey with a faint casing) so that the values keep the visual weight
         const dx = item.x - x
