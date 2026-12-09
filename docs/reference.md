@@ -1741,6 +1741,7 @@ map = eurostatmap.map('choropleth')
         // Choose one readability treatment for all geographic and value labels:
         backgrounds: true,
         halos: false,
+        avoidValueOverlap: true, // default: value labels stay on their anchors; one that would overlap another moves to the nearest free spot, with a leader line and a dot on its anchor. false keeps every label on its anchor
         hideOverlapping: true, // hide labels that collide with each other, the legend/title/scale bar or the map edge; re-checked on zoom/pan. Also applies to flow node labels
         processValueLabelCentroids: (region, centroid) => {
             // (optional) adjust NUTS1 label positions manually to avoid overlapping

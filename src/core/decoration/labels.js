@@ -2,7 +2,7 @@ import { select } from 'd3-selection'
 import { applyZoomToLabels } from '../zoom'
 import { forceSimulation, forceX, forceY, forceCollide } from 'd3-force'
 import { spaceAsThousandSeparator, executeForAllInsets, ensureGroup, getTextColorForBackground, compactFormatter } from '../utils'
-import { flowNodeLabelPlacement, hideCollidingLabels } from './label-layout'
+import { flowNodeLabelPlacement, hideCollidingLabels, placeValueLabels } from './label-layout'
 import { positionFollowingLabels } from './follow-labels'
 import { DEFAULTLABELS, DEFAULTSTATLABELPOSITIONS } from './default-labels'
 
@@ -562,6 +562,14 @@ export const updateValuesLabels = function (map) {
         return
     }
 
+    // a label moved off its anchor by the last run goes back to it
+    map.svg_.selectAll('g.em-stat-label, g.em-stat-label-halo').each(function () {
+        const anchored = this.getAttribute('data-anchor-transform')
+        if (anchored === null) return
+        this.setAttribute('transform', anchored)
+        this.removeAttribute('data-anchor-transform')
+    })
+
     //clear previous labels
     let prevLabels = map.svg_.selectAll('g.em-stat-label > *')
     prevLabels.remove()
@@ -661,7 +669,80 @@ export const updateValuesLabels = function (map) {
             halos.style('stroke', getTextColorForBackground(map.labels_.statLabelTextColor))
         }
     }
+    if (map.labels_?.avoidValueOverlap !== false) separateCollidingValueLabels(map)
     return map
+}
+
+/**
+ * @description Value labels stay on their anchors. Only a label that would overlap another is moved to the nearest free
+ *   spot, with a leader line and a dot on its anchor so that the reader sees which place it belongs to.
+ *   Switch off with `labels({ avoidValueOverlap: false })`.
+ * @param {Object} map eurostat-map map instance
+ */
+function separateCollidingValueLabels(map) {
+    const translation = /translate\(\s*([-\d.e]+)[ ,]+([-\d.e]+)\s*\)/
+    const groups = map.svg_
+        .selectAll('g.em-stat-label')
+        .nodes()
+        .filter((g) => g.querySelector('text') && translation.test(g.getAttribute('transform') || ''))
+    if (groups.length < 2) return
+    const items = groups.map((g) => {
+        const [, x, y] = translation.exec(g.getAttribute('transform'))
+        const box = g.getBBox()
+        return { g, x: parseFloat(x), y: parseFloat(y), box: { x: box.x, y: box.y, width: box.width, height: box.height } }
+    })
+    const placed = placeValueLabels(items)
+    const halos = new Map()
+    map.svg_.selectAll('g.em-stat-label-halo').each(function (d) {
+        if (d?.properties) halos.set(d.properties.id, this)
+    })
+    items.forEach((item, i) => {
+        const { x, y, moved } = placed[i]
+        if (!moved) return
+        const g = item.g
+        const id = select(g).datum()?.properties?.id
+        const halo = halos.get(id)
+        for (const element of [g, halo]) {
+            if (!element) continue
+            element.setAttribute('data-anchor-transform', element.getAttribute('transform'))
+            element.setAttribute('transform', `translate(${x.toFixed(3)},${y.toFixed(3)})`)
+        }
+        // leader line from the edge of the label to the anchor, which is now at (dx, dy) from the label
+        const dx = item.x - x
+        const dy = item.y - y
+        const cx = item.box.x + item.box.width / 2
+        const cy = item.box.y + item.box.height / 2
+        const vx = dx - cx
+        const vy = dy - cy
+        const t = Math.min(vx ? (item.box.width / 2 + 1) / Math.abs(vx) : Infinity, vy ? (item.box.height / 2 + 1) / Math.abs(vy) : Infinity)
+        const x1 = cx + vx * Math.min(t, 1)
+        const y1 = cy + vy * Math.min(t, 1)
+        const leader = select(g).insert('g', ':first-child').attr('class', 'em-stat-label-leader').style('pointer-events', 'none')
+        for (const [stroke, width] of [['#ffffff', 2.5], ['#111111', 1]]) {
+            leader
+                .append('line')
+                .attr('x1', x1)
+                .attr('y1', y1)
+                .attr('x2', dx)
+                .attr('y2', dy)
+                .style('stroke', stroke)
+                .style('stroke-width', width)
+                .style('vector-effect', 'non-scaling-stroke')
+                .style('fill', 'none')
+        }
+        // a datum with `marker` keeps the dot the same size on screen while zooming (see scaleLabelTexts)
+        leader
+            .append('circle')
+            .datum({ marker: true })
+            .attr('class', 'em-stat-label-anchor')
+            .attr('cx', dx)
+            .attr('cy', dy)
+            .attr('r', 2.5)
+            .style('fill', '#111111')
+            .style('stroke', '#ffffff')
+            .style('stroke-width', 1)
+            .style('vector-effect', 'non-scaling-stroke')
+    })
 }
 
 /**

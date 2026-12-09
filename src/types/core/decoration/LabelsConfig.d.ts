@@ -139,6 +139,13 @@ export interface LabelsConfig {
     hideOverlapping?: boolean
 
     /**
+     * Value labels (`values: true`) stay on their anchors. A label that would overlap another is moved to the
+     * nearest free spot, with a leader line and a dot on its anchor. Set to false to keep every label on its anchor.
+     * @default true
+     */
+    avoidValueOverlap?: boolean
+
+    /**
      * Custom formatter function for statistical value labels.
      * @example (value) => value.toFixed(1) + '%'
      */

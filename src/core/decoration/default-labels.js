@@ -183,7 +183,7 @@ export const DEFAULTLABELS = {
 }
 
 export const DEFAULTSTATLABELPOSITIONS = {
-    AL: { x: 5150000, y: 1980000 },
+    AL: { x: 5150000, y: 2000000 },
     AT: { x: 4670000, y: 2740000 },
     BE: { x: 3930000, y: 3060000 },
     BG: { x: 5567000, y: 2300000 },
@@ -209,16 +209,15 @@ export const DEFAULTSTATLABELPOSITIONS = {
     UA: { x: 5865507, y: 3130158 },
     BA: { x: 4959262, y: 2368688 },
     MD: { x: 5736016, y: 2835957 },
-    // the western Balkan countries are small: their labels are staggered so that values as wide as "36 000" do not collide (a label is about 260 km wide and 120 km tall at IMAGE's Europe scale)
-    ME: { x: 5035000, y: 2125000 },
-    XK: { x: 5270000, y: 2255000 },
-    MK: { x: 5300000, y: 2115000 },
+    // the western Balkan labels sit on their countries; where they collide, labels.js moves them away and draws a leader line
+    ME: { x: 5073000, y: 2230000 },
+    MK: { x: 5300000, y: 2130000 },
     NL: { x: 4020000, y: 3208000 },
     NO: { x: 4300000, y: 4147000 },
     PL: { x: 4964000, y: 3200000 },
     PT: { x: 2760000, y: 1990000 },
     RO: { x: 5451000, y: 2600000 },
-    RS: { x: 5260000, y: 2410000 },
+    RS: { x: 5200000, y: 2370000 },
     SK: { x: 5040000, y: 2890000 },
     SI: { x: 4660000, y: 2550000 },
     ES: { x: 3200000, y: 2000000 },

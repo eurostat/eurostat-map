@@ -93,3 +93,51 @@ export function hideCollidingLabels(map) {
         if (halo) halo.style.visibility = visibility
     })
 }
+
+/**
+ * Keeps value labels on their anchors, and moves only the ones that collide. A label that overlaps one already kept
+ * (document order wins) is moved to the nearest free spot around its anchor; the caller then draws a leader line and a dot on the anchor.
+ * @param {Array<{x:number,y:number,box:{x:number,y:number,width:number,height:number}}>} items anchor (x, y) and the label's box relative to the anchor, in map pixels
+ * @param {number} [padding=2] clearance wanted around each label
+ * @returns {Array<{x:number,y:number,moved:boolean}>} where each label goes (the anchor when it did not move)
+ */
+export function placeValueLabels(items, padding = 2) {
+    const boxAt = (item, x, y) => ({
+        left: x + item.box.x - padding,
+        right: x + item.box.x + item.box.width + padding,
+        top: y + item.box.y - padding,
+        bottom: y + item.box.y + item.box.height + padding,
+    })
+    const result = items.map((item) => ({ x: item.x, y: item.y, moved: false }))
+    const kept = []
+    const pending = []
+    items.forEach((item, i) => {
+        if (!(item.box.width > 0 && item.box.height > 0)) return
+        const box = boxAt(item, item.x, item.y)
+        if (kept.some((other) => intersects(box, other))) pending.push(i)
+        else kept.push(box)
+    })
+    const STEP = 4
+    const DIRECTIONS = 16
+    for (const i of pending) {
+        const item = items[i]
+        const reach = Math.max(item.box.width, item.box.height) * 3
+        let best = null
+        search: for (let distance = STEP * 2; distance <= reach; distance += STEP) {
+            for (let k = 0; k < DIRECTIONS; k++) {
+                const angle = Math.PI / 2 + (k * 2 * Math.PI) / DIRECTIONS // start below the anchor
+                const x = item.x + Math.cos(angle) * distance
+                const y = item.y + Math.sin(angle) * distance
+                const box = boxAt(item, x, y)
+                if (kept.some((other) => intersects(box, other))) continue
+                best = { x, y, box }
+                break search
+            }
+        }
+        if (best) {
+            result[i] = { x: best.x, y: best.y, moved: true }
+            kept.push(best.box)
+        } else kept.push(boxAt(item, item.x, item.y))
+    }
+    return result
+}

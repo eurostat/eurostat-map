@@ -112,7 +112,7 @@ test('statLabelsPositions moves those labels and keeps the other default positio
     })
     const positions = await page.evaluate(() => window.map.ready().then(() => window.map.labels().statLabelsPositions))
     assert.deepEqual(positions.FR, { x: 1, y: 2 })
-    assert.ok(positions.DE && positions.XK, 'the default positions are gone')
+    assert.ok(positions.DE && positions.BA, 'the default positions are gone')
     await page.close()
 })
 
