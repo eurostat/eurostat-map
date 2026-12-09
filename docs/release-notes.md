@@ -1,5 +1,104 @@
 # Release notes
 
+## 4.19.0
+
+Value labels stay out of each other's way, value-by-alpha maps get an opacity legend, and the main settings have consistent names. Everything from 4.18.0 keeps working.
+
+### New
+
+- **Value labels move only when they collide.** Labels stay on their anchors. A label that would overlap another, or that covers a whole small country (Luxembourg, Liechtenstein, Malta), moves to the nearest free spot inside the map, with a leader line and a dot on its anchor. The western Balkans (ME, XK, MK, RS) no longer need fixed offsets.
+
+    Example
+
+    ```javascript
+    map.labels({ values: true }) // colliding labels get a leader line and a dot
+    map.labels({ values: true, avoidValueOverlap: false }) // every label stays on its anchor
+    ```
+
+- **Opacity legend for value-by-alpha maps**, and the insets fade like the map.
+
+    Example
+
+    ```javascript
+    eurostatmap
+        .map('valueByAlpha')
+        .stat('unemployment', { eurostatDatasetCode: 'lfst_r_lfu3rt', filters: { age: 'Y20-64', sex: 'T', unit: 'PC', isced11: 'TOTAL' } })
+        .stat('density', { eurostatDatasetCode: 'demo_r_d3dens' })
+        .encoding('fill', { stat: 'unemployment' })
+        .encoding('opacity', { stat: 'density' })
+        .legend({ title: '% unemployed', alphaLegend: { title: 'People per km²', values: [0, 300], labels: ['0', '300+'] } }) // alphaLegend: false leaves it out
+        .build()
+    ```
+
+- **`map.ready()`**: a promise for the end of the build, rejected when the boundaries or statistics cannot be loaded.
+
+    Example
+
+    ```javascript
+    await map.build().ready() // resolves like onBuild, rejects like onError
+    ```
+
+- **Consistent names** for settings: the new names work as methods and as config keys, the old ones stay and are not deprecated at run time.
+
+    Example
+
+    ```javascript
+    map.resolution('20M') // scale
+        .showGraticule(true) // drawGraticule
+        .showCoastalMargin(true) // drawCoastalMargin
+        .insetsBoxPosition([10, 10]) // insetBoxPosition (also insetsBoxPadding, insetsBoxWidth, insetsScale, insetsZoomExtent)
+        .noDataFill('#ccc') // noDataFillStyle
+        .classFills(['#eee', '#999']) // classToFillStyle
+    ```
+
+- **Categories colour the regions under proportional symbols**: add `on: 'regions'` to the `overrides` of the encoding.
+
+    Example
+
+    ```javascript
+    map.encoding('fill', { stat: 'density', overrides: { stat: 'currency', categories, on: 'regions' } })
+    ```
+
+- **Misspelt options are reported**: unknown `encoding()` options and misspelt `*Settings` options log a warning with a suggestion, and so does `insets()` when it was only read (no insets are drawn).
+
+    Example
+
+    ```javascript
+    map.encoding('fill', { stat: 'v', classes: 5 }) // a misspelling logs: Unknown option "encoding('fill').clases": did you mean "classes"?
+    map.insets(true) // draws the default insets; insets() without a value only reads the setting
+    ```
+
+### Improvements
+
+- **Typings** name the regions, features, flows and zoom events which callbacks receive instead of `any`, and the single `ps*` and `spark*` setters are marked deprecated in favour of the settings objects.
+
+    Example
+
+    ```ts
+    import type { LabelsConfig } from 'eurostat-map'
+    const labels: LabelsConfig = { values: true, avoidValueOverlap: true }
+    ```
+
+- **Diverging palettes with fixed thresholds** no longer depend on the data extent, so maps sharing a scale share colours.
+
+    Example
+
+    ```javascript
+    map.encoding('fill', { stat: 'v', thresholds: [-2, 0, 2], range: 'sienna-teal' }).pointOfDivergence(0) // the same colours whatever the data
+    ```
+
+- **`statLabelsPositions`** moves the labels it names only; on the European map the others keep their defaults.
+
+    Example
+
+    ```javascript
+    map.labels({ values: true, statLabelsPositions: { FR: { x: 3767740, y: 2662817 } } }) // DE, IT... keep their default positions
+    ```
+
+- **Loading spinner** in Eurostat colours; it says it is still waiting after 8 seconds.
+- **Flow maps**: tooltips show the unit of the network dataset.
+- **Install**: `d3-svg-annotation` moved to `devDependencies` (every bundle already contains it), so installing the package no longer pulls old D3 packages into your tree.
+
 ## 4.18.0
 
 Every map is now described the same way: **name a dataset with `stat(name, config)`, then bind it to a visual variable with `encoding(channel, config)`**. The older map-type calls still work.
