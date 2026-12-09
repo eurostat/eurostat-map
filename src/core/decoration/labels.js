@@ -685,13 +685,23 @@ function separateCollidingValueLabels(map) {
         .selectAll('g.em-stat-label')
         .nodes()
         .filter((g) => g.querySelector('text') && translation.test(g.getAttribute('transform') || ''))
-    if (groups.length < 2) return
+    if (!groups.length) return
     const items = groups.map((g) => {
         const [, x, y] = translation.exec(g.getAttribute('transform'))
         const box = g.getBBox()
-        return { g, x: parseFloat(x), y: parseFloat(y), box: { x: box.x, y: box.y, width: box.width, height: box.height } }
+        // the region's own bounds, so that a label covering a whole small country (Luxembourg, Liechtenstein, Malta) moves off it
+        let region
+        const feature = select(g).datum()
+        try {
+            const [[left, top], [right, bottom]] = map._pathFunction.bounds(feature)
+            region = { left, top, right, bottom }
+        } catch (e) {
+            region = undefined
+        }
+        return { g, x: parseFloat(x), y: parseFloat(y), box: { x: box.x, y: box.y, width: box.width, height: box.height }, region }
     })
-    const placed = placeValueLabels(items)
+    const frame = map.width_ > 0 && map.height_ > 0 ? { left: 0, top: 0, right: map.width_, bottom: map.height_ } : undefined
+    const placed = placeValueLabels(items, 2, frame)
     const halos = new Map()
     map.svg_.selectAll('g.em-stat-label-halo').each(function (d) {
         if (d?.properties) halos.set(d.properties.id, this)

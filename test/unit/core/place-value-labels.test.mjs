@@ -39,3 +39,23 @@ test('labels without a box are left alone', () => {
         [false, false]
     )
 })
+
+test('a label that covers its whole region moves off it, even with nothing around', () => {
+    const tiny = { ...label(50, 50), region: { left: 45, right: 55, top: 46, bottom: 54 } }
+    const [placed] = placeValueLabels([tiny])
+    assert.equal(placed.moved, true)
+    const box = { left: placed.x - 14, right: placed.x + 14, top: placed.y - 5, bottom: placed.y + 5 }
+    assert.ok(box.right < 45 || box.left > 55 || box.bottom < 46 || box.top > 54, 'the region is left uncovered')
+})
+
+test('a label bigger than nothing but smaller than its region stays', () => {
+    const big = { ...label(50, 50), region: { left: 0, right: 100, top: 0, bottom: 100 } }
+    assert.equal(placeValueLabels([big])[0].moved, false)
+})
+
+test('a moved label stays inside the frame', () => {
+    const tiny = { ...label(50, 95), region: { left: 45, right: 55, top: 91, bottom: 99 } }
+    const [placed] = placeValueLabels([tiny], 2, { left: 0, top: 0, right: 100, bottom: 100 })
+    assert.equal(placed.moved, true)
+    assert.ok(placed.y + 5 <= 100 && placed.y - 5 >= 0 && placed.x - 14 >= 0 && placed.x + 14 <= 100)
+})

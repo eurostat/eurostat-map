@@ -97,11 +97,19 @@ export function hideCollidingLabels(map) {
 /**
  * Keeps value labels on their anchors, and moves only the ones that collide. A label that overlaps one already kept
  * (document order wins) is moved to the nearest free spot around its anchor; the caller then draws a leader line and a dot on the anchor.
- * @param {Array<{x:number,y:number,box:{x:number,y:number,width:number,height:number}}>} items anchor (x, y) and the label's box relative to the anchor, in map pixels
+ * A label that covers its whole region (`region`, the region's bounds in map pixels: Luxembourg, Liechtenstein, Malta) is moved
+ * as well, to a spot that leaves the region visible.
+ * @param {Array<{x:number,y:number,box:{x:number,y:number,width:number,height:number},region?:{left:number,right:number,top:number,bottom:number}}>} items anchor (x, y) and the label's box relative to the anchor, in map pixels
  * @param {number} [padding=2] clearance wanted around each label
+ * @param {{left:number,right:number,top:number,bottom:number}} [frame] area a moved label has to stay inside (the map)
  * @returns {Array<{x:number,y:number,moved:boolean}>} where each label goes (the anchor when it did not move)
  */
-export function placeValueLabels(items, padding = 2) {
+const coversRegion = (item, box) => {
+    const r = item.region
+    return !!r && [r.left, r.right, r.top, r.bottom].every(Number.isFinite) && box.left <= r.left && box.right >= r.right && box.top <= r.top && box.bottom >= r.bottom
+}
+
+export function placeValueLabels(items, padding = 2, frame) {
     const boxAt = (item, x, y) => ({
         left: x + item.box.x - padding,
         right: x + item.box.x + item.box.width + padding,
@@ -114,7 +122,7 @@ export function placeValueLabels(items, padding = 2) {
     items.forEach((item, i) => {
         if (!(item.box.width > 0 && item.box.height > 0)) return
         const box = boxAt(item, item.x, item.y)
-        if (kept.some((other) => intersects(box, other))) pending.push(i)
+        if (coversRegion(item, box) || kept.some((other) => intersects(box, other))) pending.push(i)
         else kept.push(box)
     })
     const STEP = 4
@@ -130,6 +138,8 @@ export function placeValueLabels(items, padding = 2) {
                 const y = item.y + Math.sin(angle) * distance
                 const box = boxAt(item, x, y)
                 if (kept.some((other) => intersects(box, other))) continue
+                if (item.region && intersects(box, item.region)) continue
+                if (frame && (box.left < frame.left || box.right > frame.right || box.top < frame.top || box.bottom > frame.bottom)) continue
                 best = { x, y, box }
                 break search
             }
