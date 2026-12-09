@@ -2,7 +2,7 @@ import { select } from 'd3-selection'
 import { applyZoomToLabels } from '../zoom'
 import { forceSimulation, forceX, forceY, forceCollide } from 'd3-force'
 import { spaceAsThousandSeparator, executeForAllInsets, ensureGroup, getTextColorForBackground, compactFormatter } from '../utils'
-import { flowNodeLabelPlacement, hideCollidingLabels, placeValueLabels } from './label-layout'
+import { flowNodeLabelPlacement, hideCollidingLabels, nearestPointOnBox, placeValueLabels } from './label-layout'
 import { positionFollowingLabels } from './follow-labels'
 import { DEFAULTLABELS, DEFAULTSTATLABELPOSITIONS } from './default-labels'
 
@@ -673,6 +673,12 @@ export const updateValuesLabels = function (map) {
     return map
 }
 
+/** Leader line colours: a quiet mid grey on a faint casing, so that the values stay the heaviest thing on the map. */
+const LEADER_INK = {
+    light: { line: '#6b7280', casing: '#ffffff' },
+    dark: { line: '#a8aeb8', casing: '#000000' },
+}
+
 /**
  * @description Value labels stay on their anchors. Only a label that would overlap another is moved to the nearest free
  *   spot, with a leader line and a dot on its anchor so that the reader sees which place it belongs to.
@@ -717,18 +723,22 @@ function separateCollidingValueLabels(map) {
             element.setAttribute('data-anchor-transform', element.getAttribute('transform'))
             element.setAttribute('transform', `translate(${x.toFixed(3)},${y.toFixed(3)})`)
         }
-        // leader line from the edge of the label to the anchor, which is now at (dx, dy) from the label
+        // leader line from the nearest point of the label to the anchor, which is now at (dx, dy) from the label.
+        // It is drawn as a quiet hairline (a mid grey with a faint casing) so that the values keep the visual weight
         const dx = item.x - x
         const dy = item.y - y
-        const cx = item.box.x + item.box.width / 2
-        const cy = item.box.y + item.box.height / 2
-        const vx = dx - cx
-        const vy = dy - cy
-        const t = Math.min(vx ? (item.box.width / 2 + 1) / Math.abs(vx) : Infinity, vy ? (item.box.height / 2 + 1) / Math.abs(vy) : Infinity)
-        const x1 = cx + vx * Math.min(t, 1)
-        const y1 = cy + vy * Math.min(t, 1)
+        const { x: x1, y: y1 } = nearestPointOnBox(dx, dy, {
+            left: item.box.x,
+            right: item.box.x + item.box.width,
+            top: item.box.y,
+            bottom: item.box.y + item.box.height,
+        })
+        const ink = map.darkMode_ ? LEADER_INK.dark : LEADER_INK.light
         const leader = select(g).insert('g', ':first-child').attr('class', 'em-stat-label-leader').style('pointer-events', 'none')
-        for (const [stroke, width] of [['#ffffff', 2.5], ['#111111', 1]]) {
+        for (const [stroke, width, opacity] of [
+            [ink.casing, 2.5, 0.6],
+            [ink.line, 0.75, 1],
+        ]) {
             leader
                 .append('line')
                 .attr('x1', x1)
@@ -737,6 +747,7 @@ function separateCollidingValueLabels(map) {
                 .attr('y2', dy)
                 .style('stroke', stroke)
                 .style('stroke-width', width)
+                .style('stroke-opacity', opacity)
                 .style('vector-effect', 'non-scaling-stroke')
                 .style('fill', 'none')
         }
@@ -747,10 +758,11 @@ function separateCollidingValueLabels(map) {
             .attr('class', 'em-stat-label-anchor')
             .attr('cx', dx)
             .attr('cy', dy)
-            .attr('r', 2.5)
-            .style('fill', '#111111')
-            .style('stroke', '#ffffff')
-            .style('stroke-width', 1)
+            .attr('r', 1.75)
+            .style('fill', ink.line)
+            .style('stroke', ink.casing)
+            .style('stroke-width', 0.75)
+            .style('stroke-opacity', 0.8)
             .style('vector-effect', 'non-scaling-stroke')
     })
 }

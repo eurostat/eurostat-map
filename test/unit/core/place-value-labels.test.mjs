@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { placeValueLabels } from '../../../src/core/decoration/label-layout.js'
+import { nearestPointOnBox, placeValueLabels } from '../../../src/core/decoration/label-layout.js'
 
 const label = (x, y) => ({ x, y, box: { x: -14, y: -5, width: 28, height: 10 } })
 const overlap = (a, b) => Math.abs(a.x - b.x) < 28 + 4 && Math.abs(a.y - b.y) < 10 + 4
@@ -58,4 +58,46 @@ test('a moved label stays inside the frame', () => {
     const [placed] = placeValueLabels([tiny], 2, { left: 0, top: 0, right: 100, bottom: 100 })
     assert.equal(placed.moved, true)
     assert.ok(placed.y + 5 <= 100 && placed.y - 5 >= 0 && placed.x - 14 >= 0 && placed.x + 14 <= 100)
+})
+
+test('a leader line never runs over another label', () => {
+    // three labels on top of each other plus a kept one right below the anchor of the first
+    const items = [label(0, 0), label(0, 2), label(0, 4), label(0, 20)]
+    const placed = placeValueLabels(items)
+    const box = (p) => ({ left: p.x - 14, right: p.x + 14, top: p.y - 5, bottom: p.y + 5 })
+    placed.forEach((p, i) => {
+        if (!p.moved) return
+        const end = nearestPointOnBox(items[i].x, items[i].y, box(p))
+        // sample the leader and make sure no sample falls inside another label
+        for (let t = 0.1; t < 1; t += 0.1) {
+            const x = items[i].x + (end.x - items[i].x) * t
+            const y = items[i].y + (end.y - items[i].y) * t
+            placed.forEach((q, j) => {
+                if (j === i) return
+                const b = box(q)
+                const inside = x > b.left && x < b.right && y > b.top && y < b.bottom
+                // the anchor itself may sit inside a label that was kept in place; only the rest of the line is checked
+                const anchorInside = items[i].x > b.left && items[i].x < b.right && items[i].y > b.top && items[i].y < b.bottom
+                assert.ok(!inside || anchorInside, 'leader of ' + i + ' runs over label ' + j)
+            })
+        }
+    })
+})
+
+test('the nearest point of a box is the anchor clamped to it', () => {
+    const box = { left: 0, right: 10, top: 0, bottom: 4 }
+    assert.deepEqual(nearestPointOnBox(20, 2, box), { x: 10, y: 2 })
+    assert.deepEqual(nearestPointOnBox(5, -9, box), { x: 5, y: 0 })
+})
+test('a moved label does not land on the anchor dot of another moved label', () => {
+    const items = [label(0, 0), label(0, 0), label(0, 0), label(0, 0)]
+    const placed = placeValueLabels(items)
+    placed.forEach((q, j) => {
+        if (!q.moved) return
+        items.forEach((item, i) => {
+            if (i === j || !placed[i].moved) return
+            const covers = item.x > q.x - 14 - 4 && item.x < q.x + 14 + 4 && item.y > q.y - 5 - 4 && item.y < q.y + 5 + 4
+            assert.ok(!covers, 'label ' + j + ' covers the dot of label ' + i)
+        })
+    })
 })

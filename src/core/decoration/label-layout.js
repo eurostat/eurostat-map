@@ -109,6 +109,52 @@ const coversRegion = (item, box) => {
     return !!r && [r.left, r.right, r.top, r.bottom].every(Number.isFinite) && box.left <= r.left && box.right >= r.right && box.top <= r.top && box.bottom >= r.bottom
 }
 
+/** The point of the box (left, right, top, bottom) closest to (x, y): where a leader line from (x, y) meets the label. */
+export const nearestPointOnBox = (x, y, box) => ({
+    x: Math.min(Math.max(x, box.left), box.right),
+    y: Math.min(Math.max(y, box.top), box.bottom),
+})
+
+const containsPoint = (box, x, y, margin = 0) => x >= box.left - margin && x <= box.right + margin && y >= box.top - margin && y <= box.bottom + margin
+
+/** Whether segment a-b crosses the box (Liang-Barsky clipping). */
+const segmentHitsBox = (a, b, box) => {
+    let t0 = 0
+    let t1 = 1
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    for (const [p, q] of [
+        [-dx, a.x - box.left],
+        [dx, box.right - a.x],
+        [-dy, a.y - box.top],
+        [dy, box.bottom - a.y],
+    ]) {
+        if (p === 0) {
+            if (q < 0) return false
+        } else {
+            const r = q / p
+            if (p < 0) {
+                if (r > t1) return false
+                if (r > t0) t0 = r
+            } else {
+                if (r < t0) return false
+                if (r < t1) t1 = r
+            }
+        }
+    }
+    return true
+}
+
+/** Whether two segments properly cross each other (sharing an end point does not count). */
+const segmentsCross = (a, b) => {
+    const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)
+    const d1 = side(a.from, a.to, b.from)
+    const d2 = side(a.from, a.to, b.to)
+    const d3 = side(b.from, b.to, a.from)
+    const d4 = side(b.from, b.to, a.to)
+    return d1 * d2 < 0 && d3 * d4 < 0
+}
+
 export function placeValueLabels(items, padding = 2, frame) {
     const boxAt = (item, x, y) => ({
         left: x + item.box.x - padding,
@@ -118,6 +164,7 @@ export function placeValueLabels(items, padding = 2, frame) {
     })
     const result = items.map((item) => ({ x: item.x, y: item.y, moved: false }))
     const kept = []
+    const leaders = []
     const pending = []
     items.forEach((item, i) => {
         if (!(item.box.width > 0 && item.box.height > 0)) return
@@ -127,26 +174,44 @@ export function placeValueLabels(items, padding = 2, frame) {
     })
     const STEP = 4
     const DIRECTIONS = 16
+    const DOT = 4 // clearance kept around an anchor dot, in map pixels
+    // a leader line must not run over another label or cross another leader: it would suggest a link that is not there.
+    // When no such spot exists within reach, the second pass accepts one that only avoids the labels' boxes.
+    const leaderOf = (item, box) => ({ from: { x: item.x, y: item.y }, to: nearestPointOnBox(item.x, item.y, box) })
+    const leaderIsClear = (item, leader, strict) => {
+        const others = kept.filter((other) => !containsPoint(other, item.x, item.y))
+        if (others.some((other) => segmentHitsBox(leader.from, leader.to, other))) return false
+        return !strict || !leaders.some((other) => segmentsCross(leader, other))
+    }
     for (const i of pending) {
         const item = items[i]
         const reach = Math.max(item.box.width, item.box.height) * 3
         let best = null
-        search: for (let distance = STEP * 2; distance <= reach; distance += STEP) {
-            for (let k = 0; k < DIRECTIONS; k++) {
-                const angle = Math.PI / 2 + (k * 2 * Math.PI) / DIRECTIONS // start below the anchor
-                const x = item.x + Math.cos(angle) * distance
-                const y = item.y + Math.sin(angle) * distance
-                const box = boxAt(item, x, y)
-                if (kept.some((other) => intersects(box, other))) continue
-                if (item.region && intersects(box, item.region)) continue
-                if (frame && (box.left < frame.left || box.right > frame.right || box.top < frame.top || box.bottom > frame.bottom)) continue
-                best = { x, y, box }
-                break search
+        for (const strict of [true, false]) {
+            search: for (let distance = STEP * 2; distance <= reach; distance += STEP) {
+                for (let k = 0; k < DIRECTIONS; k++) {
+                    const angle = Math.PI / 2 + (k * 2 * Math.PI) / DIRECTIONS // start below the anchor
+                    const x = item.x + Math.cos(angle) * distance
+                    const y = item.y + Math.sin(angle) * distance
+                    const box = boxAt(item, x, y)
+                    if (kept.some((other) => intersects(box, other))) continue
+                    // never hide the dot of another label that has to move: it marks the place that label belongs to
+                    if (pending.some((j) => j !== i && containsPoint(box, items[j].x, items[j].y, DOT))) continue
+                    if (item.region && intersects(box, item.region)) continue
+                    if (frame && (box.left < frame.left || box.right > frame.right || box.top < frame.top || box.bottom > frame.bottom)) continue
+                    const leader = leaderOf(item, box)
+                    if (!leaderIsClear(item, leader, strict)) continue
+                    if (strict && leaders.some((other) => segmentHitsBox(other.from, other.to, box))) continue
+                    best = { x, y, box, leader }
+                    break search
+                }
             }
+            if (best) break
         }
         if (best) {
             result[i] = { x: best.x, y: best.y, moved: true }
             kept.push(best.box)
+            leaders.push(best.leader)
         } else kept.push(boxAt(item, item.x, item.y))
     }
     return result

@@ -339,6 +339,24 @@ Every map type that mutes national borders in `src/css/layers/*.css` (and world 
   is installed on the maintainer's machine. Refresh or bump deliberately, see "Toolchain and
   lockfile" in `docs/release-flow.md`.
 
+## Annotations are quieter than the data (visual weight hierarchy)
+
+Anything that only explains the data (leader lines and anchor dots of moved value labels, connectors, callouts, helper
+lines) must carry less visual weight than the data itself: the fills and their values come first, the borders second, the
+annotation last. A map reader's eye goes to the heaviest thing, so a black or thick helper line pulls attention away from the
+numbers it is meant to serve.
+
+- **Colour:** a mid grey (light mode `#6b7280`, dark mode `#a8aeb8`), never black or white and never a hue that could read as
+  a data class. A faint casing in the opposite tone (white, or black in dark mode, ~60% opacity) keeps it readable over any fill.
+- **Weight:** hairline. 0.75px line, `vector-effect: non-scaling-stroke` so it stays a hairline when zoomed, anchor dot r = 1.75
+  (a marker datum, so it keeps its screen size on zoom). Never above the weight of the national borders.
+- **No false links:** an annotation must not run over another label, cross another annotation or hide another label's
+  dot, since each of those suggests a connection that is not there. `placeValueLabels` enforces it (labels are
+  placed with those rules first; the rules relax only when no spot satisfies them within reach).
+- Test it on a hard case, not the easy one: all of the western Balkans (ME, XK, RS, MK, BA, AL) with five-digit values and value
+  labels on, then LU/LI/MT. Look at a zoomed render, not only at the unit test. Before adding any new overlay, run the dataviz
+  checklist (hierarchy, recessive helper marks, no colour-only encoding) and say which element is meant to be the heaviest.
+
 ## Coding & Documentation Standards
 * Keep existing JSDoc comments intact and make sure they are accurate.
 * Maintain existing formatting standards defined in `.prettierrc`.
