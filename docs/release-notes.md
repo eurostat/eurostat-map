@@ -1,5 +1,35 @@
 # Release notes
 
+## 4.19.1
+
+Value labels that move aside now look and behave like quiet annotations, and the Serbia label sits in Serbia. Everything from 4.19.0 keeps working.
+
+### Fixes
+
+- **Quieter leader lines.** The line and dot that join a moved value label to its place are now a thin mid-grey hairline (a lighter grey in dark mode) instead of black, so the values stay the heaviest thing on the map.
+
+    Example
+
+    ```javascript
+    map.labels({ values: true }) // a label that has to move gets a grey hairline and a small dot on its place
+    ```
+
+- **A leader never runs over another label.** A moved label is placed where its line does not cross another label or another line, and never on top of another moved label's dot, so a line can no longer suggest a link that is not there.
+
+    Example
+
+    ```javascript
+    map.labels({ values: true, avoidValueOverlap: true }) // default; false keeps every label on its anchor
+    ```
+
+- **The Serbia value label moved north.** On the European map its default position is now in the north of Serbia, clear of the Kosovo and Montenegro labels, so it sits on its country with no line at all.
+
+    Example
+
+    ```javascript
+    map.labels({ values: true, statLabelsPositions: { RS: { x: 5200000, y: 2490000 } } }) // the new default, in EPSG:3035
+    ```
+
 ## 4.19.0
 
 Value labels stay out of each other's way, value-by-alpha maps get an opacity legend, and the main settings have consistent names. Everything from 4.18.0 keeps working.
