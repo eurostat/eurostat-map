@@ -215,7 +215,7 @@ export const DEFAULTSTATLABELPOSITIONS = {
     PL: { x: 4964000, y: 3200000 },
     PT: { x: 2760000, y: 1990000 },
     RO: { x: 5451000, y: 2600000 },
-    RS: { x: 5200000, y: 2370000 },
+    RS: { x: 5200000, y: 2490000 }, // in the north of Serbia, clear of the Kosovo and Montenegro labels
     SK: { x: 5040000, y: 2890000 },
     SI: { x: 4660000, y: 2550000 },
     ES: { x: 3200000, y: 2000000 },

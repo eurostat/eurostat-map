@@ -353,6 +353,7 @@ numbers it is meant to serve.
 - **No false links:** an annotation must not run over another label, cross another annotation or hide another label's
   dot, since each of those suggests a connection that is not there. `placeValueLabels` enforces it (labels are
   placed with those rules first; the rules relax only when no spot satisfies them within reach).
+- **Move the anchor before adding a leader:** a country big enough to hold its label (Serbia) gets a default anchor (DEFAULTSTATLABELPOSITIONS) on a free spot inside it, so that its label sits on it with no annotation at all. A leader is only for places too small to hold the label (ME, XK, LU, LI, MT), and the label then stays as close to its anchor as it can.
 - Test it on a hard case, not the easy one: all of the western Balkans (ME, XK, RS, MK, BA, AL) with five-digit values and value
   labels on, then LU/LI/MT. Look at a zoomed render, not only at the unit test. Before adding any new overlay, run the dataviz
   checklist (hierarchy, recessive helper marks, no colour-only encoding) and say which element is meant to be the heaviest.
