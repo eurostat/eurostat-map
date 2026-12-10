@@ -695,12 +695,17 @@ function textBox(g) {
  * then the nearest point of the place that no label covers and that is not near its border, so that the dot still sits unmistakably inside it.
  */
 function uncoveredAnchor(map, item, index, boxes) {
-    const MARGIN = 3 // clearance around other labels, in map pixels
-    const MIN_BORDER = 3.5 // a dot nearer than this to the border of its place would read as lying on it
-    const covered = (x, y) =>
-        boxes.some((b, j) => j !== index && x > b.left - MARGIN && x < b.right + MARGIN && y > b.top - MARGIN && y < b.bottom + MARGIN)
+    // clearance around other labels, and the distance to keep from the border of the place (a dot nearer than that would read as lying on it),
+    // both in map pixels: generous first, then relaxed for a tiny place (Liechtenstein) that has no spot far from its border
+    const TOLERANCES = [
+        { margin: 3, border: 3.5 },
+        { margin: 1.5, border: 1.5 },
+        { margin: 0.5, border: 0.5 },
+    ]
+    const covered = (x, y, margin) =>
+        boxes.some((b, j) => j !== index && x > b.left - margin && x < b.right + margin && y > b.top - margin && y < b.bottom + margin)
     const anchor = { x: item.x, y: item.y }
-    if (!covered(anchor.x, anchor.y)) return anchor
+    if (!covered(anchor.x, anchor.y, TOLERANCES[0].margin)) return anchor
     const id = select(item.g).datum()?.properties?.id
     let path = null
     map.svg_.selectAll('path').each(function (d) {
@@ -711,12 +716,14 @@ function uncoveredAnchor(map, item, index, boxes) {
     const length = path.getTotalLength()
     for (let l = 0; l < length; l += 1) border.push(path.getPointAtLength(l))
     const borderDistance = (x, y) => border.reduce((m, p) => Math.min(m, Math.hypot(p.x - x, p.y - y)), Infinity)
-    for (let r = 2; r <= 30; r += 1) {
-        for (let k = 0; k < 24; k++) {
-            const angle = (k * 2 * Math.PI) / 24
-            const x = anchor.x + Math.cos(angle) * r
-            const y = anchor.y + Math.sin(angle) * r
-            if (path.isPointInFill(new DOMPoint(x, y)) && !covered(x, y) && borderDistance(x, y) >= MIN_BORDER) return { x, y }
+    for (const { margin, border: minBorder } of TOLERANCES) {
+        for (let r = 1; r <= 30; r += 1) {
+            for (let k = 0; k < 24; k++) {
+                const angle = (k * 2 * Math.PI) / 24
+                const x = anchor.x + Math.cos(angle) * r
+                const y = anchor.y + Math.sin(angle) * r
+                if (path.isPointInFill(new DOMPoint(x, y)) && !covered(x, y, margin) && borderDistance(x, y) >= minBorder) return { x, y }
+            }
         }
     }
     return anchor

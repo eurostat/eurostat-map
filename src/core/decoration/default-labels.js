@@ -189,7 +189,7 @@ export const DEFAULTSTATLABELPOSITIONS = {
     BG: { x: 5567000, y: 2300000 },
     HR: { x: 4657718, y: 2400243 },
     CY: { x: 6426000, y: 1570000 },
-    CH: { x: 4170000, y: 2600000 },
+    CH: { x: 4143000, y: 2638000 }, // the pole of inaccessibility of Switzerland (4142575, 2638426): central, 10 px from the border
     CZ: { x: 4707000, y: 2950000 },
     DK: { x: 4316000, y: 3621000 },
     EE: { x: 5220000, y: 4050000 },
