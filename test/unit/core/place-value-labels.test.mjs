@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { nearestPointOnBox, placeValueLabels } from '../../../src/core/decoration/label-layout.js'
 
 const label = (x, y) => ({ x, y, box: { x: -14, y: -5, width: 28, height: 10 } })
-const overlap = (a, b) => Math.abs(a.x - b.x) < 28 + 4 && Math.abs(a.y - b.y) < 10 + 4
+const overlap = (a, b) => Math.abs(a.x - b.x) < 28 && Math.abs(a.y - b.y) < 10
 
 test('labels that do not collide stay on their anchors', () => {
     const placed = placeValueLabels([label(0, 0), label(100, 0), label(0, 50)])

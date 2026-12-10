@@ -100,13 +100,20 @@ export function hideCollidingLabels(map) {
  * A label that covers its whole region (`region`, the region's bounds in map pixels: Luxembourg, Liechtenstein, Malta) is moved
  * as well, to a spot that leaves the region visible.
  * @param {Array<{x:number,y:number,box:{x:number,y:number,width:number,height:number},region?:{left:number,right:number,top:number,bottom:number}}>} items anchor (x, y) and the label's box relative to the anchor, in map pixels
- * @param {number} [padding=2] clearance wanted around each label
+ * @param {number} [padding=0] clearance around each label that counts as touching (a label that merely comes close stays where it is)
  * @param {{left:number,right:number,top:number,bottom:number}} [frame] area a moved label has to stay inside (the map)
  * @returns {Array<{x:number,y:number,moved:boolean}>} where each label goes (the anchor when it did not move)
  */
 const coversRegion = (item, box) => {
     const r = item.region
-    return !!r && [r.left, r.right, r.top, r.bottom].every(Number.isFinite) && box.left <= r.left && box.right >= r.right && box.top <= r.top && box.bottom >= r.bottom
+    return (
+        !!r &&
+        [r.left, r.right, r.top, r.bottom].every(Number.isFinite) &&
+        box.left <= r.left &&
+        box.right >= r.right &&
+        box.top <= r.top &&
+        box.bottom >= r.bottom
+    )
 }
 
 /** The point of the box (left, right, top, bottom) closest to (x, y): where a leader line from (x, y) meets the label. */
@@ -115,7 +122,8 @@ export const nearestPointOnBox = (x, y, box) => ({
     y: Math.min(Math.max(y, box.top), box.bottom),
 })
 
-const containsPoint = (box, x, y, margin = 0) => x >= box.left - margin && x <= box.right + margin && y >= box.top - margin && y <= box.bottom + margin
+const containsPoint = (box, x, y, margin = 0) =>
+    x >= box.left - margin && x <= box.right + margin && y >= box.top - margin && y <= box.bottom + margin
 
 /** Whether segment a-b crosses the box (Liang-Barsky clipping). */
 const segmentHitsBox = (a, b, box) => {
@@ -155,13 +163,17 @@ const segmentsCross = (a, b) => {
     return d1 * d2 < 0 && d3 * d4 < 0
 }
 
-export function placeValueLabels(items, padding = 2, frame) {
-    const boxAt = (item, x, y) => ({
-        left: x + item.box.x - padding,
-        right: x + item.box.x + item.box.width + padding,
-        top: y + item.box.y - padding,
-        bottom: y + item.box.y + item.box.height + padding,
+export function placeValueLabels(items, padding = 0, frame) {
+    // A label only moves when it touches another (within `padding`); the spot it moves to keeps a wider gap, so that it is not read as part of its neighbour
+    const GAP = 5
+    const boxAround = (item, x, y, pad) => ({
+        left: x + item.box.x - pad,
+        right: x + item.box.x + item.box.width + pad,
+        top: y + item.box.y - pad,
+        bottom: y + item.box.y + item.box.height + pad,
     })
+    const boxAt = (item, x, y) => boxAround(item, x, y, padding)
+    const roomyBoxAt = (item, x, y) => boxAround(item, x, y, padding + GAP)
     const result = items.map((item) => ({ x: item.x, y: item.y, moved: false }))
     const kept = []
     const leaders = []
@@ -172,7 +184,8 @@ export function placeValueLabels(items, padding = 2, frame) {
         const item = items[i]
         if (!(item.box.width > 0 && item.box.height > 0)) continue
         const box = boxAt(item, item.x, item.y)
-        if (coversRegion(item, box) || (!item.pinned && kept.some((other) => intersects(box, other)))) pending.push(i)
+        if (coversRegion(item, boxAround(item, item.x, item.y, padding + 2)) || (!item.pinned && kept.some((other) => intersects(box, other))))
+            pending.push(i)
         else kept.push(box)
     }
     pending.sort((a, b) => a - b)
@@ -198,7 +211,7 @@ export function placeValueLabels(items, padding = 2, frame) {
             for (let shift = 0; shift <= reach && !beside; shift += STEP) {
                 for (const sign of shift ? [-1, 1] : [1]) {
                     const y = middle + sign * shift
-                    const box = boxAt(item, x, y)
+                    const box = roomyBoxAt(item, x, y)
                     if (kept.some((other) => intersects(box, other))) continue
                     if (pending.some((j) => j !== i && containsPoint(box, items[j].x, items[j].y, DOT))) continue
                     if (leaders.some((other) => segmentHitsBox(other.from, other.to, box))) continue
@@ -214,27 +227,37 @@ export function placeValueLabels(items, padding = 2, frame) {
             }
         }
         let best = null
-        for (const strict of [true, false]) {
-            search: for (let distance = STEP * 2; distance <= reach; distance += STEP) {
-                for (let n = 0; n < DIRECTIONS; n++) {
-                    // start below the anchor, or on the preferred side (then alternating either side of it, so the label stays close to it)
-                    const k = item.prefer === undefined ? n : n % 2 ? (n + 1) / 2 : -n / 2
-                    const start = item.prefer === undefined ? Math.PI / 2 : item.prefer
-                    const angle = start + (k * 2 * Math.PI) / DIRECTIONS
-                    const x = item.x + Math.cos(angle) * distance
-                    const y = item.y + Math.sin(angle) * distance
-                    const box = boxAt(item, x, y)
-                    if (kept.some((other) => intersects(box, other))) continue
-                    // never hide the dot of another label that has to move: it marks the place that label belongs to
-                    if (pending.some((j) => j !== i && containsPoint(box, items[j].x, items[j].y, DOT))) continue
-                    if (item.region && intersects(box, item.region)) continue
-                    if (frame && (box.left < frame.left || box.right > frame.right || box.top < frame.top || box.bottom > frame.bottom)) continue
-                    const leader = leaderOf(item, box)
-                    if (!leaderIsClear(item, leader, strict)) continue
-                    if (strict && leaders.some((other) => segmentHitsBox(other.from, other.to, box))) continue
-                    best = { x, y, box, leader }
-                    break search
+        // the roomy gap first, then (crowded places such as the Levant) a tight one; for each, no crossing leaders first, then crossings allowed
+        // a label with a preferred side looks in that direction (a 90 degree cone) at every distance before it looks anywhere else
+        for (const cone of item.prefer === undefined ? [DIRECTIONS] : [5, DIRECTIONS]) {
+            for (const [strict, gap] of [
+                [true, GAP],
+                [false, GAP],
+                [true, 0],
+                [false, 0],
+            ]) {
+                search: for (let distance = STEP * 2; distance <= reach; distance += STEP) {
+                    for (let n = 0; n < cone; n++) {
+                        // start below the anchor, or on the preferred side (then alternating either side of it, so the label stays close to it)
+                        const k = item.prefer === undefined ? n : n % 2 ? (n + 1) / 2 : -n / 2
+                        const start = item.prefer === undefined ? Math.PI / 2 : item.prefer
+                        const angle = start + (k * 2 * Math.PI) / DIRECTIONS
+                        const x = item.x + Math.cos(angle) * distance
+                        const y = item.y + Math.sin(angle) * distance
+                        const box = boxAround(item, x, y, padding + gap)
+                        if (kept.some((other) => intersects(box, other))) continue
+                        // never hide the dot of another label that has to move: it marks the place that label belongs to
+                        if (pending.some((j) => j !== i && containsPoint(box, items[j].x, items[j].y, DOT))) continue
+                        if (item.region && intersects(box, item.region)) continue
+                        if (frame && (box.left < frame.left || box.right > frame.right || box.top < frame.top || box.bottom > frame.bottom)) continue
+                        const leader = leaderOf(item, box)
+                        if (!leaderIsClear(item, leader, strict)) continue
+                        if (strict && leaders.some((other) => segmentHitsBox(other.from, other.to, box))) continue
+                        best = { x, y, box, leader }
+                        break search
+                    }
                 }
+                if (best) break
             }
             if (best) break
         }

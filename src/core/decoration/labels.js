@@ -673,13 +673,13 @@ export const updateValuesLabels = function (map) {
     return map
 }
 
-/** The box around the text of a value label, in the label's own coordinates (its background shape and halo are left out). */
+/** The box a reader sees as the value label, in its own coordinates: its text, and its background shape when it has one (a halo is left out). */
 function textBox(g) {
     let left = Infinity
     let top = Infinity
     let right = -Infinity
     let bottom = -Infinity
-    for (const text of g.querySelectorAll('text.em-stat-label-text')) {
+    for (const text of g.querySelectorAll('text.em-stat-label-text, :scope > rect, :scope > circle:not(.em-stat-label-anchor)')) {
         const b = text.getBBox()
         left = Math.min(left, b.x)
         top = Math.min(top, b.y)
@@ -716,7 +716,7 @@ function separateCollidingValueLabels(map) {
     if (!groups.length) return
     const items = groups.map((g) => {
         const [, x, y] = translation.exec(g.getAttribute('transform'))
-        // the text alone, not the background rectangle: a bigger background padding must not move a label that does not touch another
+        // what the reader sees (text and background shape): a label moves when that overlaps another, not when it merely comes close
         const box = textBox(g)
         // the region's own bounds, so that a label covering a whole small country (Luxembourg, Liechtenstein, Malta) moves off it
         let region
@@ -734,7 +734,7 @@ function separateCollidingValueLabels(map) {
         return { g, x: parseFloat(x), y: parseFloat(y), box: { x: box.x, y: box.y, width: box.width, height: box.height }, region, side, pinned, prefer }
     })
     const frame = map.width_ > 0 && map.height_ > 0 ? { left: 0, top: 0, right: map.width_, bottom: map.height_ } : undefined
-    const placed = placeValueLabels(items, 2, frame)
+    const placed = placeValueLabels(items, 0, frame)
     const halos = new Map()
     map.svg_.selectAll('g.em-stat-label-halo').each(function (d) {
         if (d?.properties && inMainMap(this)) halos.set(d.properties.id, this)
