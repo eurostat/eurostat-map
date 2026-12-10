@@ -1,5 +1,24 @@
 # Release notes
 
+## 4.19.2
+
+Two label fixes and a leader line colour option. Everything from 4.19.1 keeps working.
+
+### Added
+
+- **`labels({ leaderColor })` sets the colour of the leader lines** of moved value labels. Default: the label halo colour (white, black in dark mode), with a faint casing in the opposite tone so the line stays readable on any fill.
+
+    Example
+
+    ```javascript
+    map.labels({ values: true, leaderColor: '#6b7280' }) // grey leader lines and dots; omit for the halo colour
+    ```
+
+### Fixes
+
+- **A bigger label background no longer moves a value label.** The collision check measured the label together with its background rectangle, so raising the background size made a label (Romania, for one) jump away from its place although its text touched nothing. Only the text is measured now.
+- **The Malta label keeps its leader line.** It still sits beside the island, now a little further out, joined to a dot on Malta like every other moved label.
+
 ## 4.19.1
 
 Value labels that move aside now look and behave like quiet annotations, and the Serbia label sits in Serbia. Everything from 4.19.0 keeps working.

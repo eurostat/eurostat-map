@@ -102,13 +102,13 @@ test('a moved label does not land on the anchor dot of another moved label', () 
     })
 })
 
-test('a label that asks for the right side lands beside its place, with no leader', () => {
+test('a label that asks for the right side lands beside its place', () => {
     const island = { ...label(100, 100), region: { left: 96, right: 104, top: 97, bottom: 103 }, side: 'right' }
     const [placed] = placeValueLabels([island])
     assert.equal(placed.moved, true)
     assert.equal(placed.adjacent, true)
     // the label's left edge is just right of the island, and it is level with it
-    assert.ok(placed.x - 14 >= 104 && placed.x - 14 <= 104 + 8, 'left edge ' + (placed.x - 14))
+    assert.ok(placed.x - 14 >= 104 && placed.x - 14 <= 104 + 12, 'left edge ' + (placed.x - 14))
     assert.equal(placed.y, 100)
 })
 

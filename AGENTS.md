@@ -346,15 +346,16 @@ lines) must carry less visual weight than the data itself: the fills and their v
 annotation last. A map reader's eye goes to the heaviest thing, so a black or thick helper line pulls attention away from the
 numbers it is meant to serve.
 
-- **Colour:** a mid grey (light mode `#6b7280`, dark mode `#a8aeb8`), never black or white and never a hue that could read as
-  a data class. A faint casing in the opposite tone (white, or black in dark mode, ~60% opacity) keeps it readable over any fill.
-- **Weight:** hairline. 0.75px line, `vector-effect: non-scaling-stroke` so it stays a hairline when zoomed, anchor dot r = 1.75
+- **Colour:** by the owner's decision the default is the label halo's colour (white, black in dark mode), so the line reads as part of the
+  label. `labels({ leaderColor })` overrides it. Never a hue that could read as a data class, and never a heavy dark line. A faint casing in the
+  opposite tone (~45% opacity) keeps it readable over any fill, since a white line alone vanishes on pale fills and on the sea.
+- **Weight:** hairline. 0.9px line, `vector-effect: non-scaling-stroke` so it stays a hairline when zoomed, anchor dot r = 1.75
   (a marker datum, so it keeps its screen size on zoom). Never above the weight of the national borders.
 - **No false links:** an annotation must not run over another label, cross another annotation or hide another label's
   dot, since each of those suggests a connection that is not there. `placeValueLabels` enforces it (labels are
   placed with those rules first; the rules relax only when no spot satisfies them within reach).
 - **Move the anchor before adding a leader:** a country big enough to hold its label (Serbia) gets a default anchor (DEFAULTSTATLABELPOSITIONS) on a free spot inside it, so that its label sits on it with no annotation at all. A leader is only for places too small to hold the label (ME, XK, LU, LI, MT), and the label then stays as close to its anchor as it can.
-- **Islands:** a place surrounded by sea (Malta) gets its label right beside it, with no leader (`DEFAULTSTATLABELSIDES` in `default-labels.js`; the placement in `placeValueLabels`). Never do that for a place with a land neighbour: the label would read as the neighbour's.
+- **Islands:** a place surrounded by sea (Malta) gets its label right beside it, still with the leader line and dot (the island is a speck, so the dot is what marks it) (`DEFAULTSTATLABELSIDES` in `default-labels.js`; the placement in `placeValueLabels`). Never do that for a place with a land neighbour: the label would read as the neighbour's.
 - Test it on a hard case, not the easy one: all of the western Balkans (ME, XK, RS, MK, BA, AL) with five-digit values and value
   labels on, then LU/LI/MT. Look at a zoomed render, not only at the unit test. Before adding any new overlay, run the dataviz
   checklist (hierarchy, recessive helper marks, no colour-only encoding) and say which element is meant to be the heaviest.

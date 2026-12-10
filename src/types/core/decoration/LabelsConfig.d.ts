@@ -146,6 +146,13 @@ export interface LabelsConfig {
     avoidValueOverlap?: boolean
 
     /**
+     * Colour of the leader lines (and their dots) of moved value labels. Default: the colour of the label halo
+     * (white, black in dark mode). A faint casing in the opposite tone keeps the line readable on any fill.
+     * @example '#6b7280'
+     */
+    leaderColor?: string
+
+    /**
      * Custom formatter function for statistical value labels.
      * @example (value) => value.toFixed(1) + '%'
      */

@@ -673,10 +673,30 @@ export const updateValuesLabels = function (map) {
     return map
 }
 
-/** Leader line colours: a quiet mid grey on a faint casing, so that the values stay the heaviest thing on the map. */
+/** The box around the text of a value label, in the label's own coordinates (its background shape and halo are left out). */
+function textBox(g) {
+    let left = Infinity
+    let top = Infinity
+    let right = -Infinity
+    let bottom = -Infinity
+    for (const text of g.querySelectorAll('text.em-stat-label-text')) {
+        const b = text.getBBox()
+        left = Math.min(left, b.x)
+        top = Math.min(top, b.y)
+        right = Math.max(right, b.x + b.width)
+        bottom = Math.max(bottom, b.y + b.height)
+    }
+    if (!Number.isFinite(left)) return g.getBBox()
+    return { x: left, y: top, width: right - left, height: bottom - top }
+}
+
+/**
+ * Leader line colours. The line is the label halo's colour unless `labels({ leaderColor })` sets one; a faint casing in the opposite tone keeps
+ * it readable on any fill, and being a hairline keeps the values the heaviest thing on the map.
+ */
 const LEADER_INK = {
-    light: { line: '#6b7280', casing: '#ffffff' },
-    dark: { line: '#a8aeb8', casing: '#000000' },
+    light: { halo: '#ffffff', casing: '#1f2937' },
+    dark: { halo: '#000000', casing: '#ffffff' },
 }
 
 /**
@@ -694,7 +714,8 @@ function separateCollidingValueLabels(map) {
     if (!groups.length) return
     const items = groups.map((g) => {
         const [, x, y] = translation.exec(g.getAttribute('transform'))
-        const box = g.getBBox()
+        // the text alone, not the background rectangle: a bigger background padding must not move a label that does not touch another
+        const box = textBox(g)
         // the region's own bounds, so that a label covering a whole small country (Luxembourg, Liechtenstein, Malta) moves off it
         let region
         const feature = select(g).datum()
@@ -724,8 +745,6 @@ function separateCollidingValueLabels(map) {
             element.setAttribute('data-anchor-transform', element.getAttribute('transform'))
             element.setAttribute('transform', `translate(${x.toFixed(3)},${y.toFixed(3)})`)
         }
-        // a label right beside its place needs no line to say what it belongs to
-        if (placed[i].adjacent) return
         // leader line from the nearest point of the label to the anchor, which is now at (dx, dy) from the label.
         // It is drawn as a quiet hairline (a mid grey with a faint casing) so that the values keep the visual weight
         const dx = item.x - x
@@ -737,10 +756,11 @@ function separateCollidingValueLabels(map) {
             bottom: item.box.y + item.box.height,
         })
         const ink = map.darkMode_ ? LEADER_INK.dark : LEADER_INK.light
+        const lineColor = map.labels_?.leaderColor || ink.halo
         const leader = select(g).insert('g', ':first-child').attr('class', 'em-stat-label-leader').style('pointer-events', 'none')
         for (const [stroke, width, opacity] of [
-            [ink.casing, 2.5, 0.6],
-            [ink.line, 0.75, 1],
+            [ink.casing, 2.5, 0.45],
+            [lineColor, 0.9, 1],
         ]) {
             leader
                 .append('line')
@@ -762,10 +782,10 @@ function separateCollidingValueLabels(map) {
             .attr('cx', dx)
             .attr('cy', dy)
             .attr('r', 1.75)
-            .style('fill', ink.line)
+            .style('fill', lineColor)
             .style('stroke', ink.casing)
             .style('stroke-width', 0.75)
-            .style('stroke-opacity', 0.8)
+            .style('stroke-opacity', 0.6)
             .style('vector-effect', 'non-scaling-stroke')
     })
 }

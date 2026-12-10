@@ -186,9 +186,9 @@ export function placeValueLabels(items, padding = 2, frame) {
     for (const i of pending) {
         const item = items[i]
         const reach = Math.max(item.box.width, item.box.height) * 3
-        // a place that is surrounded by sea (Malta) asks for its label right beside it: no line is needed then
+        // a place that is surrounded by sea (Malta) asks for its label right beside it (the leader line and dot still mark the place)
         if (item.side === 'right' && item.region) {
-            const x = item.region.right + 4 + padding - item.box.x
+            const x = item.region.right + 9 + padding - item.box.x
             const middle = (item.region.top + item.region.bottom) / 2
             let beside = null
             for (let shift = 0; shift <= reach && !beside; shift += STEP) {
