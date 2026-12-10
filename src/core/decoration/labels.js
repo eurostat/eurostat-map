@@ -95,7 +95,10 @@ export const addLabelsToMap = function (map, zg) {
             // .style(), not .attr(): .em-label-halo's own CSS rule sets `stroke: white`, and a
             // CSS class rule always beats a presentation attribute (though not an inline style).
             for (const [cls, color] of geographicLabelColorsByClass(map)) {
-                halog.selectAll('text').filter((d) => d.class === cls).style('stroke', getTextColorForBackground(color))
+                halog
+                    .selectAll('text')
+                    .filter((d) => d.class === cls)
+                    .style('stroke', getTextColorForBackground(color))
             }
         }
 
@@ -216,10 +219,7 @@ function applyLabelOverlapPrevention(labelItems, labelTexts) {
     const sim = forceSimulation(nodes)
         .force('x', forceX((n) => n.x0).strength(0.3))
         .force('y', forceY((n) => n.y0).strength(0.3))
-        .force(
-            'collide',
-            forceCollide((n) => radii.get(n) ?? 8).iterations(3)
-        )
+        .force('collide', forceCollide((n) => radii.get(n) ?? 8).iterations(3))
         .stop()
 
     const nTicks = Math.ceil(Math.log(sim.alphaMin()) / Math.log(1 - sim.alphaDecay()))
@@ -691,6 +691,38 @@ function textBox(g) {
 }
 
 /**
+ * The point a leader line ends on. That is the label's anchor, unless another label covers it (the Kosovo label over the Montenegro dot):
+ * then the nearest point of the place that no label covers and that is not near its border, so that the dot still sits unmistakably inside it.
+ */
+function uncoveredAnchor(map, item, index, boxes) {
+    const MARGIN = 3 // clearance around other labels, in map pixels
+    const MIN_BORDER = 3.5 // a dot nearer than this to the border of its place would read as lying on it
+    const covered = (x, y) =>
+        boxes.some((b, j) => j !== index && x > b.left - MARGIN && x < b.right + MARGIN && y > b.top - MARGIN && y < b.bottom + MARGIN)
+    const anchor = { x: item.x, y: item.y }
+    if (!covered(anchor.x, anchor.y)) return anchor
+    const id = select(item.g).datum()?.properties?.id
+    let path = null
+    map.svg_.selectAll('path').each(function (d) {
+        if (!path && d?.properties?.id === id && this.getAttribute('d') && !this.closest('.em-insets')) path = this
+    })
+    if (!path || !path.isPointInFill) return anchor
+    const border = []
+    const length = path.getTotalLength()
+    for (let l = 0; l < length; l += 1) border.push(path.getPointAtLength(l))
+    const borderDistance = (x, y) => border.reduce((m, p) => Math.min(m, Math.hypot(p.x - x, p.y - y)), Infinity)
+    for (let r = 2; r <= 30; r += 1) {
+        for (let k = 0; k < 24; k++) {
+            const angle = (k * 2 * Math.PI) / 24
+            const x = anchor.x + Math.cos(angle) * r
+            const y = anchor.y + Math.sin(angle) * r
+            if (path.isPointInFill(new DOMPoint(x, y)) && !covered(x, y) && borderDistance(x, y) >= MIN_BORDER) return { x, y }
+        }
+    }
+    return anchor
+}
+
+/**
  * Leader line colours. The line is the label halo's colour unless `labels({ leaderColor })` sets one; a faint casing in the opposite tone keeps
  * it readable on any fill, and being a hairline keeps the values the heaviest thing on the map.
  */
@@ -731,10 +763,29 @@ function separateCollidingValueLabels(map) {
         const side = DEFAULTSTATLABELSIDES[id]
         const pinned = DEFAULTSTATLABELPINNED.includes(id)
         const prefer = DEFAULTSTATLABELPREFER[id]
-        return { g, x: parseFloat(x), y: parseFloat(y), box: { x: box.x, y: box.y, width: box.width, height: box.height }, region, side, pinned, prefer }
+        return {
+            g,
+            x: parseFloat(x),
+            y: parseFloat(y),
+            box: { x: box.x, y: box.y, width: box.width, height: box.height },
+            region,
+            side,
+            pinned,
+            prefer,
+        }
     })
     const frame = map.width_ > 0 && map.height_ > 0 ? { left: 0, top: 0, right: map.width_, bottom: map.height_ } : undefined
-    const placed = placeValueLabels(items, 0, frame)
+    const placed = placeValueLabels(items, -0.5, frame)
+    // where each leader ends: on the label's anchor, unless another label covers it, then the nearest spot well inside the place
+    const finalBoxes = items.map((it, j) => ({
+        left: placed[j].x + it.box.x,
+        right: placed[j].x + it.box.x + it.box.width,
+        top: placed[j].y + it.box.y,
+        bottom: placed[j].y + it.box.y + it.box.height,
+    }))
+    const anchors = items.map((item, i) =>
+        placed[i].moved && !placed[i].adjacent ? uncoveredAnchor(map, item, i, finalBoxes) : { x: item.x, y: item.y }
+    )
     const halos = new Map()
     map.svg_.selectAll('g.em-stat-label-halo').each(function (d) {
         if (d?.properties && inMainMap(this)) halos.set(d.properties.id, this)
@@ -752,8 +803,8 @@ function separateCollidingValueLabels(map) {
         }
         // leader line from the nearest point of the label to the anchor, which is now at (dx, dy) from the label.
         // It is drawn as a quiet hairline (a mid grey with a faint casing) so that the values keep the visual weight
-        const dx = item.x - x
-        const dy = item.y - y
+        const dx = anchors[i].x - x
+        const dy = anchors[i].y - y
         const { x: x1, y: y1 } = nearestPointOnBox(dx, dy, {
             left: item.box.x,
             right: item.box.x + item.box.width,

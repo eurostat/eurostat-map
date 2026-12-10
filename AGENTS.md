@@ -357,6 +357,9 @@ numbers it is meant to serve.
 - **Move the anchor before adding a leader:** a country big enough to hold its label (Serbia) gets a default anchor (DEFAULTSTATLABELPOSITIONS) on a free spot inside it, so that its label sits on it with no annotation at all. A leader is only for places too small to hold the label (ME, XK, LU, LI, MT), and the label then stays as close to its anchor as it can.
 - **Sensitive places stay put:** Kosovo's label never moves for another label (`DEFAULTSTATLABELPINNED`); the label it collides with yields (Montenegro moves left,
   `DEFAULTSTATLABELPREFER`). Test label changes with small (1-9), big (100 000-123 000) and mixed values: label widths decide who collides.
+- **Anchors sit well inside their place, never near its border:** a dot near a border reads as lying on it. Montenegro's anchor is its pole of
+  inaccessibility. When another label would cover a dot, `uncoveredAnchor` in `labels.js` moves the dot to the nearest spot inside the place that
+  no label covers and that is at least a few pixels from the border; check the `meAnchorToBorderPx`-style distance when you change an anchor.
 - **Islands:** a place surrounded by sea (Malta) gets its label right beside it, still with the leader line and dot (the island is a speck, so the dot is what marks it) (`DEFAULTSTATLABELSIDES` in `default-labels.js`; the placement in `placeValueLabels`). Never do that for a place with a land neighbour: the label would read as the neighbour's.
 - Test it on a hard case, not the easy one: all of the western Balkans (ME, XK, RS, MK, BA, AL) with five-digit values and value
   labels on, then LU/LI/MT. Look at a zoomed render, not only at the unit test. Before adding any new overlay, run the dataviz

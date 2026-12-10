@@ -208,7 +208,8 @@ export const DEFAULTSTATLABELPOSITIONS = {
     BA: { x: 4959262, y: 2368688 },
     MD: { x: 5736016, y: 2835957 },
     // the western Balkan labels sit on their countries; where they collide, labels.js moves them away and draws a leader line
-    ME: { x: 5030000, y: 2230000 },
+    // inside Montenegro, a few km west of its pole of inaccessibility (5068618, 2234570), so that the Kosovo label does not cover the dot: never near the border
+    ME: { x: 5068000, y: 2234500 },
     MK: { x: 5300000, y: 2130000 },
     NL: { x: 4020000, y: 3208000 },
     NO: { x: 4300000, y: 4147000 },
