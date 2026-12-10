@@ -16,6 +16,7 @@ Two label fixes and a leader line colour option. Everything from 4.19.1 keeps wo
 
 ### Fixes
 
+- **Moved value labels no longer mix up with the insets' labels.** The Malta and Liechtenstein insets live inside the map's svg, and their value labels were treated as main-map labels, so with halos a moved label's halo could end up on the wrong label (a garbled Malta label). Only the main map's labels are laid out now.
 - **A bigger label background no longer moves a value label.** The collision check measured the label together with its background rectangle, so raising the background size made a label (Romania, for one) jump away from its place although its text touched nothing. Only the text is measured now.
 - **The Malta label keeps its leader line.** It still sits beside the island, now a little further out, joined to a dot on Malta like every other moved label.
 

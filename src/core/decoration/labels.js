@@ -707,10 +707,12 @@ const LEADER_INK = {
  */
 function separateCollidingValueLabels(map) {
     const translation = /translate\(\s*([-\d.e]+)[ ,]+([-\d.e]+)\s*\)/
+    // the main map's own labels: the insets (Malta, Liechtenstein, ...) sit inside this svg too, with labels in their own coordinates
+    const inMainMap = (node) => !node.closest('.em-insets')
     const groups = map.svg_
         .selectAll('g.em-stat-label')
         .nodes()
-        .filter((g) => g.querySelector('text') && translation.test(g.getAttribute('transform') || ''))
+        .filter((g) => inMainMap(g) && g.querySelector('text') && translation.test(g.getAttribute('transform') || ''))
     if (!groups.length) return
     const items = groups.map((g) => {
         const [, x, y] = translation.exec(g.getAttribute('transform'))
@@ -732,7 +734,7 @@ function separateCollidingValueLabels(map) {
     const placed = placeValueLabels(items, 2, frame)
     const halos = new Map()
     map.svg_.selectAll('g.em-stat-label-halo').each(function (d) {
-        if (d?.properties) halos.set(d.properties.id, this)
+        if (d?.properties && inMainMap(this)) halos.set(d.properties.id, this)
     })
     items.forEach((item, i) => {
         const { x, y, moved } = placed[i]
