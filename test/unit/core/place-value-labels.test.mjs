@@ -119,3 +119,20 @@ test('a label that asks for the right side falls back to the leader when the rig
     assert.equal(placed[1].moved, true)
     assert.ok(!placed[1].adjacent)
 })
+
+test('a pinned label stays on its anchor and the other label moves instead', () => {
+    const other = label(100, 100)
+    const pinned = { ...label(108, 100), pinned: true }
+    // the pinned one comes second in the list, but the first one yields to it
+    const placed = placeValueLabels([other, pinned])
+    assert.equal(placed[1].moved, false)
+    assert.equal(placed[0].moved, true)
+})
+
+test('a label that has to move goes to its preferred side first', () => {
+    const wall = label(100, 100)
+    const left = { ...label(106, 100), prefer: Math.PI }
+    const [, placed] = placeValueLabels([wall, left])
+    assert.equal(placed.moved, true)
+    assert.ok(placed.x < 100, 'moved left of its anchor, x = ' + placed.x)
+})

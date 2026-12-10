@@ -166,12 +166,16 @@ export function placeValueLabels(items, padding = 2, frame) {
     const kept = []
     const leaders = []
     const pending = []
-    items.forEach((item, i) => {
-        if (!(item.box.width > 0 && item.box.height > 0)) return
+    // a pinned label (Kosovo: a sensitive one) never moves for another label: it is placed first, and the others yield to it
+    const order = [...items.keys()].sort((a, b) => Number(!!items[b].pinned) - Number(!!items[a].pinned))
+    for (const i of order) {
+        const item = items[i]
+        if (!(item.box.width > 0 && item.box.height > 0)) continue
         const box = boxAt(item, item.x, item.y)
-        if (coversRegion(item, box) || kept.some((other) => intersects(box, other))) pending.push(i)
+        if (coversRegion(item, box) || (!item.pinned && kept.some((other) => intersects(box, other)))) pending.push(i)
         else kept.push(box)
-    })
+    }
+    pending.sort((a, b) => a - b)
     const STEP = 4
     const DIRECTIONS = 16
     const DOT = 4 // clearance kept around an anchor dot, in map pixels
@@ -212,8 +216,11 @@ export function placeValueLabels(items, padding = 2, frame) {
         let best = null
         for (const strict of [true, false]) {
             search: for (let distance = STEP * 2; distance <= reach; distance += STEP) {
-                for (let k = 0; k < DIRECTIONS; k++) {
-                    const angle = Math.PI / 2 + (k * 2 * Math.PI) / DIRECTIONS // start below the anchor
+                for (let n = 0; n < DIRECTIONS; n++) {
+                    // start below the anchor, or on the preferred side (then alternating either side of it, so the label stays close to it)
+                    const k = item.prefer === undefined ? n : n % 2 ? (n + 1) / 2 : -n / 2
+                    const start = item.prefer === undefined ? Math.PI / 2 : item.prefer
+                    const angle = start + (k * 2 * Math.PI) / DIRECTIONS
                     const x = item.x + Math.cos(angle) * distance
                     const y = item.y + Math.sin(angle) * distance
                     const box = boxAt(item, x, y)

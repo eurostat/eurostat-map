@@ -231,3 +231,15 @@ export const DEFAULTSTATLABELPOSITIONS = {
  * Malta: to the right, without a leader line.
  */
 export const DEFAULTSTATLABELSIDES = { MT: 'right' }
+
+/**
+ * Value labels that stay on their anchor when they collide with another: the other label moves instead. Kosovo is a sensitive place, and its
+ * label should be seen where the place is.
+ */
+export const DEFAULTSTATLABELPINNED = ['XK']
+
+/**
+ * The side a value label moves to first when it has to move: the angle of the direction from its anchor, in radians (0 = right, PI = left,
+ * PI / 2 = below). Montenegro moves left, to the Adriatic, away from Kosovo and Serbia.
+ */
+export const DEFAULTSTATLABELPREFER = { ME: Math.PI }

@@ -4,7 +4,7 @@ import { forceSimulation, forceX, forceY, forceCollide } from 'd3-force'
 import { spaceAsThousandSeparator, executeForAllInsets, ensureGroup, getTextColorForBackground, compactFormatter } from '../utils'
 import { flowNodeLabelPlacement, hideCollidingLabels, nearestPointOnBox, placeValueLabels } from './label-layout'
 import { positionFollowingLabels } from './follow-labels'
-import { DEFAULTLABELS, DEFAULTSTATLABELPOSITIONS, DEFAULTSTATLABELSIDES } from './default-labels'
+import { DEFAULTLABELS, DEFAULTSTATLABELPINNED, DEFAULTSTATLABELPOSITIONS, DEFAULTSTATLABELPREFER, DEFAULTSTATLABELSIDES } from './default-labels'
 
 export { DEFAULTLABELS }
 
@@ -727,8 +727,11 @@ function separateCollidingValueLabels(map) {
         } catch (e) {
             region = undefined
         }
-        const side = DEFAULTSTATLABELSIDES[feature?.properties?.id]
-        return { g, x: parseFloat(x), y: parseFloat(y), box: { x: box.x, y: box.y, width: box.width, height: box.height }, region, side }
+        const id = feature?.properties?.id
+        const side = DEFAULTSTATLABELSIDES[id]
+        const pinned = DEFAULTSTATLABELPINNED.includes(id)
+        const prefer = DEFAULTSTATLABELPREFER[id]
+        return { g, x: parseFloat(x), y: parseFloat(y), box: { x: box.x, y: box.y, width: box.width, height: box.height }, region, side, pinned, prefer }
     })
     const frame = map.width_ > 0 && map.height_ > 0 ? { left: 0, top: 0, right: map.width_, bottom: map.height_ } : undefined
     const placed = placeValueLabels(items, 2, frame)
