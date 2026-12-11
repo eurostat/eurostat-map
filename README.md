@@ -29,7 +29,7 @@
 <br>
 <div align="center">
   <a href="https://eurostat.github.io/eurostat-map/examples/view.html?example=proportional-symbols/population-change.html">
-    <img src="docs/img/readme/hero.gif" alt="A map of population and population change in European regions, hovered and zoomed" width="700">
+    <img src="docs/img/readme/hero.gif" alt="A map of population and population change in European regions, with a ring and tooltip on the hovered circle" width="700">
   </a>
 </div>
 
