@@ -63,6 +63,19 @@
                 white-space: nowrap;
             }
 
+            #grid .airport-map {
+                position: relative;
+            }
+
+            #grid .airport-code {
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                color: #666;
+                font-size: 12px;
+                pointer-events: none;
+            }
+
             #grid svg {
                 display: block;
                 width: 100%;
@@ -286,9 +299,11 @@
                     .forEach((hub, i) => {
                         const figure = document.createElement('figure')
                         figure.innerHTML = `<figcaption>
-                            <div><b class="airport-city">${hub.city}</b><span class="airport-code">${hub.iata}</span></div>
+                            <b class="airport-city">${hub.city}</b>
                             <span>${hub.emptyPct.toFixed()}% empty · ${hub.routes.length} routes</span>
-                        </figcaption><svg id="map-${hub.code}"></svg>`
+                        </figcaption><div class="airport-map">
+                            <svg id="map-${hub.code}"></svg><span class="airport-code">${hub.iata}</span>
+                        </div>`
                         grid.appendChild(figure)
                         drawHub(hub, i, width)
                     })
@@ -339,7 +354,7 @@
             /** One SVG with the maps in their current order (5 per row), the legend in the last cells and a header. */
             function buildPoster() {
                 const COLS = 5
-                const [W, MARGIN, GAP, HEADER, FOOTER, CAPTION] = [1600, 40, 14, 120, 50, 43]
+                const [W, MARGIN, GAP, HEADER, FOOTER, CAPTION] = [1600, 40, 14, 120, 50, 26]
                 const cellW = (W - 2 * MARGIN - (COLS - 1) * GAP) / COLS
                 const mapH = Math.round(cellW * 0.85)
                 const rowH = CAPTION + mapH + GAP
@@ -379,9 +394,6 @@
                         svgEl('text', { x, y: y + 18, 'font-size': 17, 'font-weight': 'bold', fill: '#222' }, hub.city)
                     )
                     poster.appendChild(
-                        svgEl('text', { x, y: y + 34, 'font-size': 13, fill: '#666' }, hub.iata)
-                    )
-                    poster.appendChild(
                         svgEl(
                             'text',
                             { x: x + cellW, y: y + 18, 'font-size': 13, fill: '#666', 'text-anchor': 'end' },
@@ -397,6 +409,7 @@
                     nested.setAttribute('width', cellW)
                     nested.setAttribute('height', mapH)
                     poster.appendChild(nested)
+                    poster.appendChild(svgEl('text', { x, y: y + CAPTION + 14, 'font-size': 13, fill: '#666' }, hub.iata))
                 })
 
                 const legend = legendSvg.cloneNode(true)
