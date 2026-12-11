@@ -18,6 +18,9 @@
 
         <script>
             const nutsLevel = 3
+            // Eurostat reports GROWRT per thousand inhabitants.
+            const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 })
+            const formatChange = (rate) => percent.format(rate / 1000)
             const map = eurostatmap
                 .map('proportionalSymbol')
                 .dorling(true)
@@ -63,7 +66,7 @@
                     },
                     colorLegend: {
                         title: 'Population change',
-                        //labelFormatter: (label) => label + '‰',
+                        labelFormatter: formatChange,
                         tickLength: 3,
                         marginTop: 50,
                         labelType: 'threshold',
@@ -73,7 +76,28 @@
                 })
                 .zoomButtons(true)
                 .zoomExtent([1, 10])
-                .build()
+
+            map.tooltip({
+                textFunction: ({ properties: { id, na } }) => {
+                    const population = map.statData('symbolSize').get(id)?.value
+                    const rate = map.statData('symbolColor').get(id)?.value
+                    const populationText = Number.isFinite(population)
+                        ? `${population.toLocaleString('en').replaceAll(',', ' ')} inhabitants`
+                        : 'Population unavailable'
+                    let changeText = 'Population change unavailable'
+                    if (Number.isFinite(rate)) {
+                        const { classToFillStyle, classes } = map.psSettings()
+                        const fill = classToFillStyle(map.classifierColor()(rate), classes)
+                        const direction = rate > 0 ? 'increase' : rate < 0 ? 'decrease' : 'no change'
+                        changeText = `<span class="em-venn-tooltip-swatch" aria-hidden="true" style="background-color:${fill}"></span>${formatChange(rate)} ${direction}`
+                    }
+                    return `<div class="em-tooltip-bar"><b>${na}</b> (${id})</div>
+                        <div class="em-tooltip-text"><table class="em-tooltip-table">
+                            <tbody><tr><td>${populationText}</td></tr><tr><td>${changeText}</td></tr></tbody>
+                        </table></div>`
+                },
+            })
+            map.build()
         </script>
     </body>
 </html>
