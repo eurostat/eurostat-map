@@ -2,9 +2,9 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <meta name="description" content="Routes and empty seats at capital airports in the EU and EFTA." />
+        <meta name="description" content="Routes and empty seats at capital city airports and the busiest airports in the EU and EFTA." />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>EU and EFTA capital airports: empty seats</title>
+        <title>EU and EFTA airports: empty seats</title>
         <style>
             html,
             body {
@@ -144,10 +144,9 @@
                 ESSA: 'Stockholm',
             }
 
-            // ---- the routes of every capital airport: both directions merged into one line per partner airport ----
+            // Merge both directions into one route per partner airport.
             const flights = data.flights.filter((f) => f.count && f.availableCount && airportByCode.has(f.origin) && airportByCode.has(f.destination))
-            const capitalAirports = Object.entries(CAPITALS).filter(([code]) => airportByCode.has(code))
-            const hubs = capitalAirports.map(([code, city]) => {
+            const hubs = airports.map(({ code, city, iata }) => {
                 const routes = new Map()
                 for (const f of flights) {
                     if (f.origin !== code && f.destination !== code) continue
@@ -166,13 +165,17 @@
                 const seats = d3.sum(list, (r) => r.seats)
                 return {
                     code,
-                    city,
-                    iata: airportByCode.get(code).iata,
+                    city: CAPITALS[code] ?? city.split(' (')[0],
+                    iata,
                     routes: list.sort((a, b) => a.emptyPct - b.emptyPct), // red lines are drawn last, on top
                     passengers,
                     emptyPct: ((seats - passengers) / seats) * 100,
                 }
-            })
+            }).filter((hub) => hub.routes.length)
+            const capitals = hubs.filter((hub) => Object.hasOwn(CAPITALS, hub.code))
+            const busiest = [...hubs].sort((a, b) => b.passengers - a.passengers).slice(0, capitals.length)
+            const hubsByView = { capitals, busiest }
+            const hubByCode = new Map(hubs.map((hub) => [hub.code, hub]))
 
             // ---- one colour scale and one width scale for all the maps, so that they can be compared ----
             // Few classes: the calm routes fade into the background, the routes with many empty seats stand out in red.
@@ -180,14 +183,13 @@
             const COLOURS = ['#5f728a', '#ead5cc', '#f6aa8f', '#ec6b4e', '#c92f22', '#86100f']
             const classOf = (pct) => d3.bisect(THRESHOLDS, pct)
             const colourOf = (pct) => COLOURS[classOf(pct)]
-            const allShares = hubs.flatMap((h) => h.routes.map((r) => r.emptyPct))
-            const bounds = [Math.floor(d3.min(allShares)) + '%', Math.ceil(d3.max(allShares)) + '%'] // the lowest and highest share of any route
-            const widthDomain = [0, d3.max(hubs, (h) => d3.max(h.routes, (r) => r.passengers))]
+            const widthDomain = [0, d3.max([...capitals, ...busiest], (h) => d3.max(h.routes, (r) => r.passengers))]
 
             // ---- the page ----
             const grid = document.getElementById('grid')
             const panel = createPanel({ map: grid, title: 'Settings', width: 250, fluid: true })
-            const settings = { order: 'empty', maxWidth: 16 }
+            const settings = { view: 'capitals', maxWidth: 16 }
+            const orderByView = { capitals: 'empty', busiest: 'passengers' }
             const orders = {
                 empty: (a, b) => b.emptyPct - a.emptyPct,
                 passengers: (a, b) => b.passengers - a.passengers,
@@ -209,8 +211,8 @@
                 }
             }
 
-            /** One small map: the routes of a capital airport, great circles coloured by their share of empty seats. */
-            function drawHub(hub, index, width) {
+            /** One small map: great-circle routes coloured by their share of empty seats. */
+            function drawHub(hub, index, width, bounds) {
                 const used = new Set(hub.routes.map((r) => r.partner))
                 used.add(hub.code)
                 const graph = toFlowGraph({
@@ -295,8 +297,11 @@
                 const width = Math.floor(cell.clientWidth) || 280
                 cell.remove()
 
-                hubs.slice()
-                    .sort(orders[settings.order])
+                const selectedHubs = hubsByView[settings.view]
+                const shares = selectedHubs.flatMap((hub) => hub.routes.map((route) => route.emptyPct))
+                const bounds = [Math.floor(d3.min(shares)) + '%', Math.ceil(d3.max(shares)) + '%']
+                selectedHubs.slice()
+                    .sort(orders[orderByView[settings.view]])
                     .forEach((hub, i) => {
                         const figure = document.createElement('figure')
                         figure.innerHTML = `<figcaption>
@@ -306,11 +311,25 @@
                             <svg id="map-${hub.code}"></svg><span class="airport-code">${hub.iata}</span>
                         </div>`
                         grid.appendChild(figure)
-                        drawHub(hub, i, width)
+                        drawHub(hub, i, width, bounds)
                     })
             }
 
             panel.select({
+                id: 'airportView',
+                label: 'Show airports',
+                options: [
+                    { value: 'capitals', label: 'Capital cities' },
+                    { value: 'busiest', label: 'Busiest airports' },
+                ],
+                value: settings.view,
+                onChange: (view) => {
+                    settings.view = view
+                    orderControl.set(orderByView[view])
+                    draw()
+                },
+            })
+            const orderControl = panel.select({
                 id: 'order',
                 label: 'Order the maps by',
                 options: [
@@ -318,9 +337,9 @@
                     { value: 'passengers', label: 'Passengers' },
                     { value: 'name', label: 'City name' },
                 ],
-                value: settings.order,
+                value: orderByView[settings.view],
                 onChange: (v) => {
-                    settings.order = v
+                    orderByView[settings.view] = v
                     draw()
                 },
             })
@@ -375,7 +394,9 @@
                     svgEl(
                         'text',
                         { x: MARGIN, y: 58, 'font-size': 38, 'font-weight': 'bold', fill: '#222' },
-                        'Empty seats on flights to and from EU and EFTA capital airports'
+                        settings.view === 'capitals'
+                            ? 'Empty seats on flights to and from EU and EFTA capital airports'
+                            : 'Empty seats on flights to and from the busiest EU and EFTA airports'
                     )
                 )
                 poster.appendChild(
@@ -390,7 +411,7 @@
                     const x = MARGIN + (i % COLS) * (cellW + GAP)
                     const y = HEADER + Math.floor(i / COLS) * rowH
                     const original = figure.querySelector('svg')
-                    const hub = hubs.find((h) => original.id === 'map-' + h.code)
+                    const hub = hubByCode.get(original.id.slice('map-'.length))
                     poster.appendChild(
                         svgEl('text', { x, y: y + 18, 'font-size': 17, 'font-weight': 'bold', fill: '#222' }, hub.city)
                     )
@@ -449,7 +470,8 @@
                 download.disabled = true
                 download.textContent = 'Preparing the image...'
                 try {
-                    await eurostatmap.exportSvgToPNG(buildPoster(), { width: 2000, filename: 'capital-airports-empty-seats' })
+                    const filename = settings.view === 'capitals' ? 'capital-airports-empty-seats' : 'busiest-airports-empty-seats'
+                    await eurostatmap.exportSvgToPNG(buildPoster(), { width: 2000, filename })
                 } catch (e) {
                     console.error(e)
                     alert('The image could not be created: ' + e.message)
@@ -463,7 +485,7 @@
                 Object.assign(document.createElement('p'), {
                     className: 'ex-note',
                     textContent:
-                        'One map per capital airport in the data, with both ends of each route in the EU or EFTA (Eurostat avia_par, 2024). Line width shows passengers carried in both directions. Colour shows the share of seats that were empty.',
+                        'Both ends of each route are in the EU or EFTA (Eurostat avia_par, 2024). The busiest airports are ranked by passengers on the routes shown. Line width shows passengers carried in both directions. Colour shows the share of seats that were empty.',
                 })
             )
             draw()
