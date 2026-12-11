@@ -21,6 +21,20 @@
             // Eurostat reports GROWRT per thousand inhabitants.
             const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 })
             const formatChange = (rate) => percent.format(rate / 1000)
+
+            function tooltipTextColor(fill) {
+                // Compare black and white against the badge fill, as in the story map tooltip.
+                const channels = fill.startsWith('#') ? fill.slice(1).match(/../g).map((pair) => parseInt(pair, 16)) : fill.match(/\d+/g).map(Number)
+                const [r, g, b] = channels.map((value) => {
+                    const channel = value / 255
+                    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+                })
+                const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+                const blackContrast = (luminance + 0.05) / 0.05
+                const whiteContrast = 1.05 / (luminance + 0.05)
+                return blackContrast >= whiteContrast ? 'black' : 'white'
+            }
+
             const map = eurostatmap
                 .map('proportionalSymbol')
                 .dorling(true)
@@ -89,7 +103,7 @@
                         const { classToFillStyle, classes } = map.psSettings()
                         const fill = classToFillStyle(map.classifierColor()(rate), classes)
                         const direction = rate > 0 ? 'increase' : rate < 0 ? 'decrease' : 'no change'
-                        changeText = `<span class="em-venn-tooltip-swatch" aria-hidden="true" style="background-color:${fill}"></span>${formatChange(rate)} ${direction}`
+                        changeText = `<span style="background-color:${fill};color:${tooltipTextColor(fill)};padding:2px 4px;border-radius:3px">${formatChange(rate)}</span> ${direction}`
                     }
                     return `<div class="em-tooltip-bar"><b>${na}</b> (${id})</div>
                         <div class="em-tooltip-text"><table class="em-tooltip-table">
