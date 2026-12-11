@@ -223,6 +223,7 @@
                 const map = eurostatmap
                     .map('flow')
                     .svgId('map-' + hub.code)
+                    .containerId('grid')
                     .width(width)
                     .height(Math.round(width * 0.85))
                     .position({ x: 3900000, y: 2900000, z: Math.round((6400 * 795) / width) }) // the same view of Europe in every map
