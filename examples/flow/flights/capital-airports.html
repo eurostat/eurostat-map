@@ -414,8 +414,20 @@
                 })
 
                 const legend = legendSvg.cloneNode(true)
-                legend.setAttribute('x', MARGIN + (figures.length % COLS) * (cellW + GAP))
-                legend.setAttribute('y', HEADER + Math.floor(figures.length / COLS) * rowH + CAPTION)
+                const bounds = legendSvg.getBBox()
+                const padding = 4
+                const legendWidth = bounds.width + 2 * padding
+                const legendHeight = bounds.height + 2 * padding
+                const slotWidth = 2 * cellW + GAP
+                const slotHeight = CAPTION + mapH
+                const scale = Math.min(slotWidth / legendWidth, slotHeight / legendHeight)
+                const legendX = MARGIN + (figures.length % COLS) * (cellW + GAP)
+                const legendY = HEADER + Math.floor(figures.length / COLS) * rowH
+                legend.setAttribute('viewBox', `${bounds.x - padding} ${bounds.y - padding} ${legendWidth} ${legendHeight}`)
+                legend.setAttribute('width', legendWidth * scale)
+                legend.setAttribute('height', legendHeight * scale)
+                legend.setAttribute('x', legendX + (slotWidth - legendWidth * scale) / 2)
+                legend.setAttribute('y', legendY + (slotHeight - legendHeight * scale) / 2)
                 poster.appendChild(legend)
 
                 poster.appendChild(
@@ -437,7 +449,7 @@
                 download.disabled = true
                 download.textContent = 'Preparing the image...'
                 try {
-                    await eurostatmap.exportSvgToPNG(buildPoster(), { scale: 2.5, filename: 'capital-airports-empty-seats' }) // 4000 px wide
+                    await eurostatmap.exportSvgToPNG(buildPoster(), { width: 2000, filename: 'capital-airports-empty-seats' })
                 } catch (e) {
                     console.error(e)
                     alert('The image could not be created: ' + e.message)
