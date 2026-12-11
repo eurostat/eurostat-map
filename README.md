@@ -1,7 +1,7 @@
 # eurostat-map: Data-Driven Maps
 
 <div align="center">
-  <img src="https://img.badgesize.io/https://unpkg.com/eurostat-map/build/eurostatmap.min.js?compression=gzip&label=min%20%2B%20gzip" alt="size of the script tag bundle, minified and gzipped">
+  <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Feurostat.github.io%2Feurostat-map%2Fbuild%2Fbundle-size.json" alt="Gzipped size of the minified script-tag bundle on GitHub Pages">
   <img src="https://img.shields.io/npm/v/eurostat-map" alt="npm">
   <img src="https://img.shields.io/badge/license-EUPL-success" alt="license">
   <a href="http://www.awesomeofficialstatistics.org"><img src="https://awesome.re/mentioned-badge.svg" alt="Mentioned in Awesome Official Statistics"></a>
