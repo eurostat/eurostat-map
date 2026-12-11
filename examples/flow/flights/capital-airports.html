@@ -69,7 +69,8 @@
             }
 
             /* pale land, so that the calm routes stay visible and the red ones stand out */
-            svg[id^='map-'] .em-cntrg {
+            svg[id^='map-'] .em-cntrg,
+            svg[id^='map-'] .em-nutsrg {
                 fill: #efefef;
             }
 
@@ -162,7 +163,7 @@
             // ---- one colour scale and one width scale for all the maps, so that they can be compared ----
             // Few classes: the calm routes fade into the background, the routes with many empty seats stand out in red.
             const THRESHOLDS = [10, 15, 20, 25, 30]
-            const COLOURS = ['#c3c9d2', '#ead5cc', '#f6aa8f', '#ec6b4e', '#c92f22', '#86100f']
+            const COLOURS = ['#5f728a', '#ead5cc', '#f6aa8f', '#ec6b4e', '#c92f22', '#86100f']
             const classOf = (pct) => d3.bisect(THRESHOLDS, pct)
             const colourOf = (pct) => COLOURS[classOf(pct)]
             const allShares = hubs.flatMap((h) => h.routes.map((r) => r.emptyPct))
