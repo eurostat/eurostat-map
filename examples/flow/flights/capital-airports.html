@@ -67,13 +67,21 @@
                 position: relative;
             }
 
-            #grid .airport-code {
+            #grid .airport-code,
+            #grid .airport-passengers {
                 position: absolute;
                 top: 2px;
-                left: 2px;
                 color: #666;
                 font-size: 12px;
                 pointer-events: none;
+            }
+
+            #grid .airport-code {
+                left: 2px;
+            }
+
+            #grid .airport-passengers {
+                right: 2px;
             }
 
             #grid svg {
@@ -122,6 +130,8 @@
             const airports = data.airports.filter((airport) => euEftaCountries.has(airport.country))
             const airportByCode = new Map(airports.map((airport) => [airport.code, airport]))
             const fmt = (n) => Math.round(n).toLocaleString('en').replace(/,/g, ' ')
+            const compactNumber = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
+            const passengerLabel = (hub) => `${compactNumber.format(hub.passengers)} passengers`
 
             // the main airport of each capital city in the data (Bern, Luxembourg ... are not among the busiest airports)
             const CAPITALS = {
@@ -309,6 +319,7 @@
                             <span>${hub.emptyPct.toFixed()}% empty · ${hub.routes.length} routes</span>
                         </figcaption><div class="airport-map">
                             <svg id="map-${hub.code}"></svg><span class="airport-code">${hub.iata}</span>
+                            <span class="airport-passengers">${passengerLabel(hub)}</span>
                         </div>`
                         grid.appendChild(figure)
                         drawHub(hub, i, width, bounds)
@@ -432,6 +443,9 @@
                     nested.setAttribute('height', mapH)
                     poster.appendChild(nested)
                     poster.appendChild(svgEl('text', { x, y: y + CAPTION + 14, 'font-size': 13, fill: '#666' }, hub.iata))
+                    poster.appendChild(
+                        svgEl('text', { x: x + cellW, y: y + CAPTION + 14, 'font-size': 13, fill: '#666', 'text-anchor': 'end' }, passengerLabel(hub))
+                    )
                 })
 
                 const legend = legendSvg.cloneNode(true)
