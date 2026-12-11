@@ -45,6 +45,23 @@ jobs:
             - name: Build the bundles
               run: npm run build
 
+            - name: Measure the minified bundle for the README badge
+              run: |
+                  node <<'NODE'
+                  const { readFileSync, writeFileSync } = require('node:fs')
+                  const { gzipSync } = require('node:zlib')
+
+                  const bundle = readFileSync('build/eurostatmap.min.js')
+                  const sizeKiB = gzipSync(bundle).length / 1024
+                  const badge = {
+                      schemaVersion: 1,
+                      label: 'min + gzip (Pages)',
+                      message: `${sizeKiB.toFixed(1)} KiB`,
+                      color: 'blue',
+                  }
+                  writeFileSync('build/bundle-size.json', JSON.stringify(badge))
+                  NODE
+
             # Jekyll would copy them into the site
             - name: Remove the dependencies
               run: rm -rf node_modules
@@ -58,25 +75,8 @@ jobs:
                   source: ./
                   destination: ./_site
 
-            - name: Check that the examples will find the library
-              run: test -s _site/build/eurostatmap.min.js && test -s _site/build/eurostatmap.js && test -s _site/examples/index.html
-
-            - name: Measure the minified bundle for the README badge
-              run: |
-                  node <<'NODE'
-                  const { readFileSync, writeFileSync } = require('node:fs')
-                  const { gzipSync } = require('node:zlib')
-
-                  const bundle = readFileSync('_site/build/eurostatmap.min.js')
-                  const sizeKiB = gzipSync(bundle).length / 1024
-                  const badge = {
-                      schemaVersion: 1,
-                      label: 'min + gzip (Pages)',
-                      message: `${sizeKiB.toFixed(1)} KiB`,
-                      color: 'blue',
-                  }
-                  writeFileSync('_site/build/bundle-size.json', JSON.stringify(badge))
-                  NODE
+            - name: Check that the bundles, examples and badge were rendered
+              run: test -s _site/build/eurostatmap.min.js && test -s _site/build/eurostatmap.js && test -s _site/examples/index.html && test -s _site/build/bundle-size.json
 
             - name: Upload the site
               uses: actions/upload-pages-artifact@v5
