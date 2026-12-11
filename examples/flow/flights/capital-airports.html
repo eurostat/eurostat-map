@@ -52,7 +52,8 @@
                 border-bottom: 1px solid #ddd;
             }
 
-            #grid figcaption b {
+            #grid .airport-city {
+                display: block;
                 font-size: 15px;
             }
 
@@ -284,7 +285,10 @@
                     .sort(orders[settings.order])
                     .forEach((hub, i) => {
                         const figure = document.createElement('figure')
-                        figure.innerHTML = `<figcaption><b>${hub.city} (${hub.iata})</b><span>${hub.emptyPct.toFixed()}% empty · ${hub.routes.length} routes</span></figcaption><svg id="map-${hub.code}"></svg>`
+                        figure.innerHTML = `<figcaption>
+                            <div><b class="airport-city">${hub.city}</b><span class="airport-code">${hub.iata}</span></div>
+                            <span>${hub.emptyPct.toFixed()}% empty · ${hub.routes.length} routes</span>
+                        </figcaption><svg id="map-${hub.code}"></svg>`
                         grid.appendChild(figure)
                         drawHub(hub, i, width)
                     })
@@ -335,7 +339,7 @@
             /** One SVG with the maps in their current order (5 per row), the legend in the last cells and a header. */
             function buildPoster() {
                 const COLS = 5
-                const [W, MARGIN, GAP, HEADER, FOOTER, CAPTION] = [1600, 40, 14, 120, 50, 26]
+                const [W, MARGIN, GAP, HEADER, FOOTER, CAPTION] = [1600, 40, 14, 120, 50, 43]
                 const cellW = (W - 2 * MARGIN - (COLS - 1) * GAP) / COLS
                 const mapH = Math.round(cellW * 0.85)
                 const rowH = CAPTION + mapH + GAP
@@ -372,7 +376,10 @@
                     const original = figure.querySelector('svg')
                     const hub = hubs.find((h) => original.id === 'map-' + h.code)
                     poster.appendChild(
-                        svgEl('text', { x, y: y + 18, 'font-size': 17, 'font-weight': 'bold', fill: '#222' }, `${hub.city} (${hub.iata})`)
+                        svgEl('text', { x, y: y + 18, 'font-size': 17, 'font-weight': 'bold', fill: '#222' }, hub.city)
+                    )
+                    poster.appendChild(
+                        svgEl('text', { x, y: y + 34, 'font-size': 13, fill: '#666' }, hub.iata)
                     )
                     poster.appendChild(
                         svgEl(
