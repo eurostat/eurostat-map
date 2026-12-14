@@ -122,7 +122,7 @@ export const observeContainer = function (out) {
             lastWidth = width
             if (compact === lastCompact && !widthChanged) return
             lastCompact = compact
-            out.build()
+            out.build(true)
         }, 150)
     })
     observer.observe(host)

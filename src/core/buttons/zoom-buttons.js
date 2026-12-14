@@ -17,6 +17,7 @@ export const appendZoomButtons = (map) => {
     const svg = select('#' + map.svgId())
     const buttonSize = getButtonSize(map)
 
+    svg.selectAll(':scope > .em-zoom-buttons').remove() // appended again by every redraw
     const buttonGroup = svg.append('g').attr('class', 'em-zoom-buttons').style('pointer-events', 'all')
 
     if (map.zoomButtonsPosition_) {

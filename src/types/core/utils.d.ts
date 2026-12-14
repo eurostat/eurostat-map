@@ -70,11 +70,6 @@ export function getEstatDataURL(datasetCode: string, filters: any, lang?: string
 export function getURLParameterByName(name: string): string | null
 
 /**
- * Gets a URL parameter by name (alias).
- */
-export function getParameterByName(name: string): string | null
-
-/**
  * Checks if a map has a diverging color scheme.
  */
 export function checkIfDiverging(map: MapInstance): boolean
@@ -110,54 +105,14 @@ export function executeForAllInsets(
 ): void
 
 /**
- * Converts first letter of a string to uppercase.
- */
-export function upperCaseFirstLetter(string: string): string
-
-/**
- * Converts a string to lowercase except for first letters of words.
- */
-export function lowerCaseAllWordsExceptFirstLetters(string: string): string
-
-/**
  * Creates a download URL for an SVG element.
  */
 export function getDownloadURL(svgNode: SVGElement): string
 
 /**
- * Serializes an SVG element to a string.
- */
-export function serialize(svg: SVGElement): string
-
-/**
- * Rasterizes an SVG element to a canvas blob.
- */
-export function rasterize(svg: SVGElement): Promise<Blob>
-
-/**
- * Converts hex color to RGB object.
- */
-export function hexToRgb(hex: string): { r: number; g: number; b: number }
-
-/**
- * Blends multiple colors using multiply blending mode.
- */
-export function multiplyBlendMultipleHex(colors: string[]): string
-
-/**
- * Blends colors using average blending.
- */
-export function averageBlendHex(colors: string[]): string
-
-/**
  * Interpolates color intensity.
  */
 export function interpolateIntensity(baseColor: string, idx: number): string
-
-/**
- * Converts rectangle coordinates to an SVG path string.
- */
-export function convertRectanglesToPaths(x: number, y: number, width: number, height: number): string
 
 /**
  * Determines appropriate text color (black/white) for a given background color.

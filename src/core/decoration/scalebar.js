@@ -1,3 +1,4 @@
+import { setWindowListener } from '../utils'
 //types
 /** @typedef {import('../../types/core/MapInstance').MapInstance} MapInstance */
 
@@ -131,10 +132,8 @@ export const addScalebarToMap = function (out) {
 }
 
 function attachScalebarListener(out) {
-    if (out._scalebarListenerAttached) return
-    out._scalebarListenerAttached = true
-
-    window.addEventListener(
+    setWindowListener(
+        'scalebar',
         'estatmap:zoomed-' + out.svgId_,
         debounce(() => {
             if (!out.scalebar_ || out.gridCartogram_ || !out.svg_) return
@@ -152,18 +151,6 @@ export const updateScalebar = function (out) {
 
     out.svg().selectAll('.em-scalebar').remove()
     addScalebarToMap(out)
-}
-
-export const attachScalebarZoomListener = function (out) {
-    if (!out.scalebar_ || out.gridCartogram_) return
-    if (out._scalebarZoomListenerAttached) return
-
-    out._scalebarZoomListenerAttached = true
-
-    window.addEventListener(
-        'estatmap:zoomed-' + out.svgId_,
-        debounce(() => updateScalebar(out), out.scalebarDebounce_ ?? 10)
-    )
 }
 
 const niceScaleBarLength = function (scaleBarLength) {

@@ -3,6 +3,25 @@ import { select } from 'd3-selection'
 import { placeTooltip } from './placement'
 
 /**
+ * Tooltip HTML holds region names and data values, which may come from a file the page's author did not write.
+ * It is parsed where nothing runs, and what could run is taken out before it is shown.
+ * @param {string} html
+ * @returns {DocumentFragment}
+ */
+const inertContent = (html) => {
+    const template = document.createElement('template')
+    template.innerHTML = html
+    template.content.querySelectorAll('script, iframe, frame, object, embed, meta, link, base').forEach((node) => node.remove())
+    template.content.querySelectorAll('*').forEach((element) => {
+        for (const { name, value } of [...element.attributes]) {
+            // browsers ignore spaces and control characters inside "javascript:"
+            if (/^on/i.test(name) || /^javascript:/i.test(value.replace(/[\u0000-\u0020]/g, ''))) element.removeAttribute(name)
+        }
+    })
+    return template.content
+}
+
+/**
  * @param {*} config
  * @returns
  */
@@ -54,7 +73,7 @@ export const tooltip = function (config) {
         if (isMapMoving()) return // the map is being panned or zoomed under the pointer
         // Only update HTML if it actually changed - avoids expensive DOM operations
         if (html !== currentHtml) {
-            tooltip.html(html)
+            tooltip.node().replaceChildren(inertContent(html))
             currentHtml = html
             // Tooltip dimensions can change after HTML updates.
             refreshBoundsAndSize()

@@ -524,6 +524,15 @@ sign colours from claiming a second meaning. Label the dial with what it is comp
 - In this shell, heredocs/commands containing non-ASCII characters or quotes can fail with exit 127: write scripts with the
   Write tool and run them.
 
+## Async, listeners and HTML
+
+- A rebuild or `updateGeoData()` can overtake a download still in flight: `updateGeoMapTemplate` drops outdated results (`isOutdated`).
+- Window listeners go through `setWindowListener` (`core/utils.js`): maps are built again, and new maps reuse the svg.
+- Geometry downloads shared between maps are cloned for each extra waiter: centroids are projected in place.
+- Tooltip HTML is cleaned in `tooltip/tooltip.js` (data values come from files); inline event handlers in a tooltip do nothing.
+- A function moved to another file can lose its import without the bundler noticing: `npm run check:undefined-names` (in `type-check`).
+- Region hover handlers are attached when the fill transition ends: browser tests hover after it, or set `transitionDuration(0)`.
+
 ## Keep this file current for the next agent
 
 Different agents and sessions (potentially different providers entirely) work in this repo over

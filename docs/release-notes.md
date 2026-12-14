@@ -1,5 +1,25 @@
 # Release notes
 
+## Unreleased
+
+Fixes from a code audit.
+
+### Changed
+
+- **`onBuild` runs again after the rebuild which follows a change of the container's width** (it always did); that rebuild now draws the statistics already loaded instead of requesting them again.
+- **The tooltip removes script, event handler attributes and `javascript:` links from its HTML**, so a value from a data file cannot run code.
+
+### Fixes
+
+- `setFromURL()` threw on every page address, and `?time=` could not work.
+- A slow download of boundaries could overwrite the newer one asked for after it (e.g. quick changes of NUTS level).
+- Every `updateGeoData()` added another set of zoom buttons.
+- A minimap added a window listener at every build, and a new map in the same svg left the scalebar listener of the old one behind.
+- `ready()` never settled when `onBuild` threw; it now rejects and `onError` reports a `'render'` error.
+- A CSV cell holding only spaces read as 0 instead of no data; repeated regions in a CSV are now reported in the console.
+- `exportMapToSVG()` without a name saved `undefined.svg`.
+- Maps which start together share one download of each boundary file.
+
 ## 4.19.2
 
 Two label fixes and a leader line colour option. Everything from 4.19.1 keeps working.

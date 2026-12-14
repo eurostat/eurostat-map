@@ -1,5 +1,6 @@
 import { csv } from 'd3-fetch'
 import { projectToMap } from '../geo/proj4'
+import { setWindowListener } from '../utils'
 
 /** Radius of a place's dot and where its name starts from it, in screen pixels. */
 export const MARKER_OFFSET = { r: 2.2, dx: 4, dy: -3 }
@@ -9,8 +10,6 @@ const defaultPlacenamesURL = () =>
     window.location.hostname.includes('ec.europa.eu')
         ? 'https://ec.europa.eu/eurostat/cache/GISCO/pub/euronym/v3/UTF_LATIN/50/EUR.csv'
         : 'https://raw.githubusercontent.com/eurostat/euronym/main/pub/v3/UTF_LATIN/50/EUR.csv'
-
-const listeners = new Map() // svg id -> its zoom listener
 
 // Load once and store all labels
 export async function loadPlacenames(out, url = defaultPlacenamesURL()) {
@@ -30,11 +29,7 @@ export async function addPlacenameLabels(out) {
     appendPlacenameLabels(out)
 
     // Update on zoom/pan: one listener for each map's svg, however often it is built again
-    const event = 'estatmap:zoomend-' + out.svgId_
-    window.removeEventListener(event, listeners.get(out.svgId_))
-    const listener = (e) => updatePlacenameLabels(e.detail, e.detail.__lastTransform)
-    listeners.set(out.svgId_, listener)
-    window.addEventListener(event, listener)
+    setWindowListener('placenames', 'estatmap:zoomend-' + out.svgId_, (e) => updatePlacenameLabels(e.detail, e.detail.__lastTransform))
 }
 
 /**

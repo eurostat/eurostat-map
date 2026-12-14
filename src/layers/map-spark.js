@@ -774,9 +774,3 @@ registerLayerType('spark', 'overlay', decorateSparkLayer)
 registerLayerType('sparkline', 'overlay', decorateSparkLayer)
 registerLayerType('sparklines', 'overlay', decorateSparkLayer)
 
-export const getColorLegend = function (colorFun) {
-    colorFun = colorFun || interpolateYlOrRd
-    return function (ecl, numberOfClasses) {
-        return colorFun(ecl / (numberOfClasses - 1))
-    }
-}

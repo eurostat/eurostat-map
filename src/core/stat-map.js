@@ -1,5 +1,5 @@
 import { checkMapSetup } from './setup-check.js'
-import { executeForAllInsets } from './utils'
+import { executeForAllInsets, getURLParameterByName } from './utils'
 import { isCompact, observeContainer } from './layout-profile'
 import * as StatisticalData from './stat-data'
 import * as Legend from '../legend/legend'
@@ -56,7 +56,13 @@ export const createStatMap = function (config, withCenterPoints, mapType) {
         out._finalized_ = true
         // the title, subtitle and legend are drawn after the labels, so only now can collisions with them be judged
         hideCollidingLabels(out)
-        if (out.onBuild()) out.onBuild()(out)
+        // a callback that throws must not leave ready() waiting for ever
+        try {
+            if (out.onBuild()) out.onBuild()(out)
+        } catch (e) {
+            console.error('[eurostat-map] The onBuild callback failed:', e)
+            reportMapError(out, { type: 'render', message: e?.message || String(e), cause: e })
+        }
         out._readiness.succeed(out)
     }
 
@@ -215,7 +221,8 @@ export const createStatMap = function (config, withCenterPoints, mapType) {
      */
     out.filtersDefinitionFunction_ = undefined
     /**
-     * Callback fired once after the map has fully built (geo + stat data both loaded).
+     * Callback fired when the map has fully built (geo + stat data both loaded): after build(), and again after the
+     * rebuild which follows a change of the container's width.
      * Receives the map instance as its only argument.
      * @type {function(map: object): void | undefined}
      * @example
@@ -450,7 +457,8 @@ export const createStatMap = function (config, withCenterPoints, mapType) {
      *   .legend({ x: 10, y: 90 })
      *   .build()
      */
-    out.build = function () {
+    out.build = function (keepStats) {
+        // keepStats: the rebuild after a resize, which draws the statistics already loaded or on their way
         // RESET BUILD LIFECYCLE FLAGS
         out._geoDone_ = false
         out._statDone_ = false
@@ -493,7 +501,7 @@ export const createStatMap = function (config, withCenterPoints, mapType) {
         out.updateGeoData()
 
         //launch stat data retrieval
-        out.updateStatData()
+        if (!(keepStats === true && (out._loadingStatCount_ > 0 || isStatDataReady()))) out.updateStatData()
 
         return out
     }
@@ -690,6 +698,11 @@ export const createStatMap = function (config, withCenterPoints, mapType) {
             if (config) {
                 const statData = StatisticalData.statData(config)
                 out.statData(statKey, statData)
+                // the period asked for in the page address (setFromURL)
+                if (out._urlTime_) {
+                    statData.filters_ = { ...statData.filters_, time: out._urlTime_ }
+                    delete statData.filters_.lastTimePeriod
+                }
 
                 // detect remote on statData, not config
                 const isRemote = !!statData.eurostatDatasetCode_ || !!statData.csvURL_
@@ -840,20 +853,17 @@ export const createStatMap = function (config, withCenterPoints, mapType) {
         const opts = getURLParameters()
         if (opts.w) out.width(opts.w)
         if (opts.h) out.height(opts.h)
-        if (opts.x && opts.y) out.geoCenter([opts.x, opts.y])
-        if (opts.z) out.pixelSize(opts.z)
+        if (opts.x && opts.y) Object.assign(out.position_, { x: +opts.x, y: +opts.y })
+        if (opts.z) out.position_.z = +opts.z
         if (opts.s) out.scale(opts.s)
         if (opts.lvl) out.nutsLevel(opts.lvl)
-        if (opts.time) {
-            out.filters_.time = opts.time
-            delete out.filters_.lastTimePeriod
-        }
+        if (opts.time) out._urlTime_ = opts.time
         if (opts.proj) out.proj(opts.proj)
         if (opts.geo) out.geo(opts.geo)
         if (opts.ny) out.nutsYear(opts.ny)
         if (opts.language) out.language(opts.language)
         if (opts.sl) out.setLegendVisibility(true)
-        if (opts.numberOfClasses) out.numberOfClasses(+opts.numberOfClasses)
+        if (opts.numberOfClasses) out.numberOfClasses?.(+opts.numberOfClasses)
         return out
     }
 

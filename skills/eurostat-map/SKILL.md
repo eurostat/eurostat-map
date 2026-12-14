@@ -47,7 +47,7 @@ How it works:
 - Nothing is drawn until `.build()`. After changing a built map, call the narrowest update that
   covers the change (`updateStatData()`, `updateClassification()`, `updateStyle()`, `updateLegend()`)
   or `build()` again.
-- `.build()` starts async fetches. Use `await map.ready()` (or `.onBuild(fn)`) to run code once drawing is finished; it rejects if the data cannot be loaded.
+- `.build()` starts async fetches. Use `await map.ready()` (or `.onBuild(fn)`) to run code once drawing is finished; it rejects if the data cannot be loaded. `onBuild` runs again after the rebuild which follows a resize of the container.
 
 ## The model: `stat(...)` then `encoding(...)`
 

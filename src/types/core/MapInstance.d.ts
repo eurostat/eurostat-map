@@ -777,7 +777,8 @@ export interface MapInstance {
     onRegionClick(fn: (event: MouseEvent, regionId: string, props: RegionProperties) => void): this
 
     /**
-     * Callback fired once after the map has fully built (geo + stat data loaded).
+     * Callback fired when the map has fully built (geo + stat data loaded): after build(), and again after the rebuild
+     * which follows a change of the container's width.
      * Receives the map instance as its only argument.
      * @example map.onBuild(m => console.log('Map ready', m))
      */

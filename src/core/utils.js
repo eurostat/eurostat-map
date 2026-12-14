@@ -20,6 +20,19 @@ export function isMobile(breakpoint = MOBILE_BREAKPOINT, out) {
 //types
 /** @typedef {import('../types/core/MapInstance').MapInstance} MapInstance */
 
+const windowListeners = new Map()
+
+/**
+ * Listens on the window, replacing the listener registered earlier under the same key and event. A map built again,
+ * or a new map in the same svg, therefore never leaves a listener behind.
+ */
+export function setWindowListener(key, event, listener) {
+    const id = key + ' ' + event
+    window.removeEventListener(event, windowListeners.get(id))
+    windowListeners.set(id, listener)
+    window.addEventListener(event, listener)
+}
+
 // Ensures a <g> element with the specified class exists within the container.
 // If it exists, clears its contents; if not, creates it.
 export function ensureGroup(container, className) {
@@ -304,14 +317,21 @@ export const jsonstatToIndex = function (jsData, onChoice) {
  */
 export const csvToIndex = function (csvData, geoCol, valueCol) {
     const ind = {}
+    const repeated = new Set()
     for (let i = 0; i < csvData.length; i++) {
         const d = csvData[i]
-        const v = d[valueCol]
+        // trimmed: +' ' is 0, which would pass an empty cell off as a measured zero
+        const v = typeof d[valueCol] === 'string' ? d[valueCol].trim() : d[valueCol]
+        if (Object.prototype.hasOwnProperty.call(ind, d[geoCol])) repeated.add(d[geoCol])
         if (!v) {
             ind[d[geoCol]] = { value: ':', status: '' }
         } else {
             ind[d[geoCol]] = { value: isNaN(+v) ? v : +v, status: '' }
         }
+    }
+    if (repeated.size) {
+        const examples = [...repeated].slice(0, 5).join(', ')
+        console.warn(`[eurostat-map] The CSV has several rows for ${repeated.size} region(s) (${examples}): the last row of each is used.`)
     }
     return ind
 }
@@ -512,11 +532,6 @@ export const executeForAllInsets = function (insets, mainSvgId, functionToExecut
     }
 }
 
-export const upperCaseFirstLetter = (string) => `${string.slice(0, 1).toUpperCase()}${string.slice(1)}`
-
-export const lowerCaseAllWordsExceptFirstLetters = (string) =>
-    string.replaceAll(/\S*/g, (word) => `${word.slice(0, 1)}${word.slice(1).toLowerCase()}`)
-
 export function getDownloadURL(svgNode) {
     // Create XML header to ensure the SVG is recognized properly
     const xmlHeader = '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'
@@ -538,115 +553,6 @@ export function getDownloadURL(svgNode) {
     return svgUrl
 }
 
-// Rasterize function with additional error handling
-export function serialize(svg) {
-    const xmlns = 'http://www.w3.org/2000/xmlns/'
-    const xlinkns = 'http://www.w3.org/1999/xlink'
-    const svgns = 'http://www.w3.org/2000/svg'
-    const fragment = window.location.href + '#'
-    const walker = document.createTreeWalker(svg, NodeFilter.SHOW_ELEMENT, null, false)
-    while (walker.nextNode()) {
-        for (const attr of walker.currentNode.attributes) {
-            if (attr.value.includes(fragment)) {
-                attr.value = attr.value.replace(fragment, '#')
-            }
-        }
-    }
-    svg.setAttributeNS(xmlns, 'xmlns', svgns)
-    svg.setAttributeNS(xmlns, 'xmlns:xlink', xlinkns)
-    const serializer = new window.XMLSerializer()
-    const string = serializer.serializeToString(svg)
-    return new Blob([string], { type: 'image/svg+xml' })
-}
-
-// adapted from https://observablehq.com/@mbostock/saving-sv
-//svg to canvas blob promise
-export function rasterize(svg) {
-    let resolve, reject
-    const promise = new Promise((y, n) => ((resolve = y), (reject = n)))
-    const image = new Image()
-    image.onerror = reject
-    image.onload = () => {
-        const rect = svg.getBoundingClientRect()
-        const canvas = document.createElement('canvas')
-        canvas.width = rect.width
-        canvas.height = rect.height
-        const context = canvas.getContext('2d')
-        context.drawImage(image, 0, 0, rect.width, rect.height)
-        context.canvas.toBlob(resolve)
-    }
-    image.src = URL.createObjectURL(serialize(svg))
-    return promise
-}
-
-/**
- * Get a URL parameter by name.
- *
- * @param {string} name
- * @returns {string | null}
- */
-export function getParameterByName(name) {
-    name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]')
-    let regex = new RegExp('[\\?&]' + name + '=([^&#]*)'),
-        results = regex.exec(location.search)
-    return !results ? null : decodeURIComponent(results[1].replace(/\+/g, ' '))
-}
-
-export const hexToRgb = (hex) => {
-    hex = hex.replace('#', '')
-    if (hex.length === 3) {
-        hex = hex
-            .split('')
-            .map((h) => h + h)
-            .join('')
-    }
-    const int = parseInt(hex, 16)
-    return [(int >> 16) & 255, (int >> 8) & 255, int & 255]
-}
-
-//blends two colors using 'multiply' blending mode. Returns the blended color as an RGB string
-export const multiplyBlendMultipleHex = (colors) => {
-    // Convert hex color to RGB
-    const hexToRgb = (hex) => {
-        hex = hex.replace('#', '')
-        if (hex.length === 3) {
-            hex = hex
-                .split('')
-                .map((h) => h + h)
-                .join('')
-        }
-        const int = parseInt(hex, 16)
-        return [(int >> 16) & 255, (int >> 8) & 255, int & 255]
-    }
-
-    // Convert RGB to hex
-    const rgbToHex = ([r, g, b]) => `#${[r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('')}`
-
-    // Convert all hex colors to RGB arrays
-    const rgbColors = colors.map(hexToRgb)
-
-    // Initialize the result with the first color
-    let blended = [...rgbColors[0]]
-
-    // Sequentially multiply each color with the result
-    for (let i = 1; i < rgbColors.length; i++) {
-        blended = blended.map((v, idx) => Math.round((v / 255) * (rgbColors[i][idx] / 255) * 255))
-    }
-
-    // Return the blended color as a hex code
-    return rgbToHex(blended)
-}
-
-export function averageBlendHex(colors) {
-    const parsed = colors.map((c) => color(c).rgb())
-    const avg = {
-        r: parsed.reduce((sum, c) => sum + c.r, 0) / parsed.length,
-        g: parsed.reduce((sum, c) => sum + c.g, 0) / parsed.length,
-        b: parsed.reduce((sum, c) => sum + c.b, 0) / parsed.length,
-    }
-    return `rgb(${avg.r},${avg.g},${avg.b})`
-}
-
 /**
  * interpolateIntensity
  *
@@ -662,21 +568,6 @@ export function interpolateIntensity(baseColor, idx) {
     const f = idx / 2 // 0, 0.5, 1
     const c = color(baseColor)
     return c.brighter(1.5 - f).formatHex() // make low brighter
-}
-
-// convert rect attributes into an SVG path string
-// used for workaround whereby clipPaths which use rect elements do not work in adobe illustrator
-export const convertRectanglesToPaths = function (x, y, width, height) {
-    var x = parseFloat(x, 10)
-    var y = parseFloat(y, 10)
-    var width = parseFloat(width, 10)
-    var height = parseFloat(height, 10)
-
-    if (x < 0 || y < 0 || width < 0 || height < 0) {
-        return ''
-    }
-
-    return 'M' + x + ',' + y + 'L' + (x + width) + ',' + y + ' ' + (x + width) + ',' + (y + height) + ' ' + x + ',' + (y + height) + 'z'
 }
 
 export const getTextColorForBackground = function (backgroundColor) {

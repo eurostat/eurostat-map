@@ -4,9 +4,7 @@ import assert from 'node:assert/strict'
 import {
     adjustDuplicateThresholds,
     applyNiceNumbers,
-    averageBlendHex,
     centerDivergingColorFunction,
-    convertRectanglesToPaths,
     csvToIndex,
     formatRawValue,
     fromCategoryEcl,
@@ -14,15 +12,11 @@ import {
     getEstatDataURL,
     getEstatRestDataURLBase,
     getTextColorForBackground,
-    hexToRgb,
     interpolateIntensity,
     jsonstatToIndex,
-    lowerCaseAllWordsExceptFirstLetters,
-    multiplyBlendMultipleHex,
     roundToNiceNumber,
     spaceAsThousandSeparator,
     toCategoryEcl,
-    upperCaseFirstLetter,
 } from '../../../src/core/utils.js'
 
 describe('number formatting', () => {
@@ -44,15 +38,6 @@ describe('number formatting', () => {
 })
 
 describe('string helpers', () => {
-    it('upperCaseFirstLetter only touches the first character', () => {
-        assert.equal(upperCaseFirstLetter('hello world'), 'Hello world')
-        assert.equal(upperCaseFirstLetter(''), '')
-    })
-
-    it('lowerCaseAllWordsExceptFirstLetters turns upper case into title case', () => {
-        assert.equal(lowerCaseAllWordsExceptFirstLetters('HELLO WORLD'), 'Hello World')
-    })
-
     it('category ecl round-trips a raw value and ignores other ecl values', () => {
         assert.equal(fromCategoryEcl(toCategoryEcl('no railway lines')), 'no railway lines')
         assert.equal(fromCategoryEcl('3'), undefined)
@@ -100,6 +85,14 @@ describe('stat indexing', () => {
         })
     })
 
+    it('csvToIndex reads a cell of spaces as no data, not as zero, and warns about repeated regions', (t) => {
+        const warn = t.mock.method(console, 'warn', () => {})
+        const rows = [{ geo: 'FR', value: '  ' }, { geo: 'DE', value: ' 3 ' }, { geo: 'DE', value: '4' }]
+        assert.deepEqual(csvToIndex(rows, 'geo', 'value'), { FR: { value: ':', status: '' }, DE: { value: 4, status: '' } })
+        assert.equal(warn.mock.callCount(), 1)
+        assert.match(warn.mock.calls[0].arguments[0], /DE/)
+    })
+
     it('csvToIndex keeps a "0" cell as the value 0', () => {
         assert.deepEqual(csvToIndex([{ geo: 'ES', value: '0' }], 'geo', 'value'), { ES: { value: 0, status: '' } })
     })
@@ -136,26 +129,8 @@ describe('stat indexing', () => {
 })
 
 describe('colours', () => {
-    it('hexToRgb reads 6 and 3 digit hex codes, with or without #', () => {
-        assert.deepEqual(hexToRgb('#ffffff'), [255, 255, 255])
-        assert.deepEqual(hexToRgb('#fff'), [255, 255, 255])
-        assert.deepEqual(hexToRgb('1a2b3c'), [26, 43, 60])
-    })
-
-    it('multiplyBlendMultipleHex: white is neutral, black absorbs, greys darken', () => {
-        assert.equal(multiplyBlendMultipleHex(['#ffffff', '#336699']), '#336699')
-        assert.equal(multiplyBlendMultipleHex(['#336699', '#000000']), '#000000')
-        assert.equal(multiplyBlendMultipleHex(['#808080', '#808080']), '#404040')
-        assert.equal(multiplyBlendMultipleHex(['#336699']), '#336699')
-    })
-
-    it('averageBlendHex averages each channel', () => {
-        assert.equal(averageBlendHex(['#000000', '#ffffff']), 'rgb(127.5,127.5,127.5)')
-        assert.equal(averageBlendHex(['#102030']), 'rgb(16,32,48)')
-    })
-
     it('interpolateIntensity makes lower classes lighter than higher ones', () => {
-        const lightness = (hex) => hexToRgb(hex).reduce((a, b) => a + b, 0)
+        const lightness = (hex) => [1, 3, 5].reduce((sum, i) => sum + parseInt(hex.slice(i, i + 2), 16), 0)
         const [low, mid, high] = [0, 1, 2].map((i) => interpolateIntensity('#336699', i))
         assert.ok(lightness(low) > lightness(mid) && lightness(mid) > lightness(high))
         assert.match(high, /^#[0-9a-f]{6}$/)
@@ -207,16 +182,6 @@ describe('geometry helpers', () => {
                 ],
             },
         })
-    })
-
-    it('convertRectanglesToPaths draws the rectangle as a closed path', () => {
-        assert.equal(convertRectanglesToPaths(1, 2, 10, 20), 'M1,2L11,2 11,22 1,22z')
-        assert.equal(convertRectanglesToPaths('1', '2', '10', '20'), 'M1,2L11,2 11,22 1,22z')
-    })
-
-    it('convertRectanglesToPaths returns nothing for a negative position or size', () => {
-        assert.equal(convertRectanglesToPaths(-1, 2, 10, 20), '')
-        assert.equal(convertRectanglesToPaths(1, 2, -10, 20), '')
     })
 })
 

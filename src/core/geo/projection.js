@@ -1,4 +1,4 @@
-import { getApproxCurrentGeoBbox, getBBOXAsGeoJSON, getParameterByName } from '../utils'
+import { getApproxCurrentGeoBbox, getBBOXAsGeoJSON, getURLParameterByName } from '../utils'
 import { geoIdentity, geoPath } from 'd3-geo'
 import { geoRobinson } from 'd3-geo-projection'
 
@@ -110,9 +110,9 @@ const getPixelSizeToFitBbox = function (map, center) {
 
 /** Get x,y,z elements from URL and assign them to the view. */
 const setViewFromURL = function (map) {
-    const x = getParameterByName('x'),
-        y = getParameterByName('y'),
-        z = getParameterByName('z')
+    const x = getURLParameterByName('x'),
+        y = getURLParameterByName('y'),
+        z = getURLParameterByName('z')
     if (x != null && x != undefined && !isNaN(+x)) map.position_.x = +x
     if (y != null && y != undefined && !isNaN(+y)) map.position_.y = +y
     if (z != null && z != undefined && !isNaN(+z)) map.position_.z = +z

@@ -11,6 +11,7 @@ import { get, set } from 'idb-keyval'
 
 //helpers for when indexedDB is not supported
 const memCache = new Map()
+const pending = new Map() // url -> the request under way
 const TTL_MS = 24 * 60 * 60 * 1000 // 24h
 function canUseIDB() {
     if (typeof window === 'undefined') return false
@@ -88,10 +89,13 @@ export const Geometries = function (map, withCenterPoints) {
     /**
      * Retrieves and parses 'default' geo data (for NUTS or World maps)
      */
-    out.getDefaultGeoData = function (geo, filterGeometriesFunction, nutsLevel) {
+    out.getDefaultGeoData = function (geo, filterGeometriesFunction, nutsLevel, isOutdated = () => false) {
         const promises = out.getDefaultGeoDataPromise()
         return Promise.all(promises)
             .then((results) => {
+                // a newer request has been made: this one must not overwrite what it brought
+                if (isOutdated()) return null
+
                 // Pass the owning map/inset as a 2nd argument so a caller injecting custom point
                 // data (e.g. non-NUTS centroids merged into the centroids geometry, as with the
                 // mushroom ports maps) can tell main-map calls from inset calls via map?.isInset,
@@ -133,6 +137,7 @@ export const Geometries = function (map, withCenterPoints) {
                 return filtered
             })
             .catch((err) => {
+                if (isOutdated()) return null
                 return Promise.reject(err)
             })
     }
@@ -153,7 +158,7 @@ export const Geometries = function (map, withCenterPoints) {
             return path
         }
 
-        const fetchWithCache = async (url) => {
+        const loadWithCache = async (url) => {
             const cacheKey = `geojson-cache:${url}`
 
             // 1) In-memory cache (fastest)
@@ -182,6 +187,13 @@ export const Geometries = function (map, withCenterPoints) {
             await safeSetIDB(cacheKey, record) // best-effort; ignore failures
 
             return data
+        }
+
+        // maps which start together share one request; each still gets its own objects, which it projects in place
+        const fetchWithCache = (url) => {
+            if (pending.has(url)) return pending.get(url).then((data) => structuredClone(data))
+            pending.set(url, loadWithCache(url).finally(() => pending.delete(url)))
+            return pending.get(url)
         }
 
         if (!map || !map.nuts2jsonBaseURL_) {

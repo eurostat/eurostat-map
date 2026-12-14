@@ -40,7 +40,7 @@ export interface GeometriesClass {
     getRegionFeatures(): any[]
 
     /** Fetches default geographic data from NUTS2JSON */
-    getDefaultGeoData(geo: string, filterFunction: any, nutsLevel: number | string): Promise<any[]>
+    getDefaultGeoData(geo: string, filterFunction: any, nutsLevel: number | string, isOutdated?: () => boolean): Promise<any[] | null>
     /** Returns the array of NUTS2JSON fetch promises used by getDefaultGeoData(). */
     getDefaultGeoDataPromise(): Promise<any>[]
     /** Returns true once default geo data (or user geometries) has loaded for this map and every inset. */

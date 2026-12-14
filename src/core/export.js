@@ -114,7 +114,7 @@ export const exportMapToSVG = function (out, filename) {
     // Create a download link and trigger download
     const downloadLink = document.createElement('a')
     downloadLink.href = svgUrl
-    downloadLink.download = filename + '.svg' || 'eurostatmap.svg'
+    downloadLink.download = (filename || 'eurostatmap') + '.svg'
     document.body.appendChild(downloadLink)
     downloadLink.click()
     document.body.removeChild(downloadLink)

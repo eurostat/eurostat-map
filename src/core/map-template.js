@@ -401,6 +401,11 @@ const drawBackgroundMap = function (out) {
  */
 export const updateGeoMapTemplate = function (callback, map, root = map) {
     if (!callback) console.warn('⚠️ map.updateGeoMapTemplate called without callback function!')
+    // A later request (main map and insets alike, counted on the main map) makes the downloads of this one outdated.
+    if (map === root) root._geoLoad_ = (root._geoLoad_ || 0) + 1
+    const load = root._geoLoad_
+    const isOutdated = () => load !== root._geoLoad_
+
     // Erase previous data
     map.Geometries.defaultGeoData = null
     map.Geometries.allNUTSGeoData = null
@@ -416,10 +421,11 @@ export const updateGeoMapTemplate = function (callback, map, root = map) {
     } else {
         // use default
         let loaded = false // tells a failed download from an error while drawing
-        map.Geometries.getDefaultGeoData(map.geo_, map.filterGeometriesFunction_, map.nutsLevel_)
-            .then(() => {
+        map.Geometries.getDefaultGeoData(map.geo_, map.filterGeometriesFunction_, map.nutsLevel_, isOutdated)
+            .then((data) => {
                 loaded = true
-                map.buildMapTemplate()
+                // outdated: nothing to draw, but the callback still counts this request as finished
+                if (data) map.buildMapTemplate()
 
                 // Execute callback if defined
                 if (callback) callback()

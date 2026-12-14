@@ -2,6 +2,7 @@ import { geoOrthographic, geoPath } from 'd3-geo'
 import { feature } from 'topojson-client'
 import { json } from 'd3-fetch'
 import proj4 from './geo/proj4-lite'
+import { setWindowListener } from './utils'
 
 //types
 /** @typedef {import('../types/core/MapInstance').MapInstance} MapInstance */
@@ -30,13 +31,15 @@ export const appendMinimap = (map) => {
     }
 
     // Listen for zoom/pan events
-    window.addEventListener(
+    setWindowListener(
+        'minimap',
         'estatmap:zoomed-' + map.svgId_,
         debounce((e) => onMiniUpdate(e.detail), map.minimap_?.debounce || 3)
     )
 }
 
 const onMiniUpdate = (map) => {
+    if (!map._minimapGlobe) return
     applyMinimapRotation(map)
     applyMinimapScale(map)
     map._minimapGlobe.selectAll('path').attr('d', map._minimapPath)
