@@ -1,4 +1,4 @@
-import { select, selectAll } from 'd3-selection'
+import { select } from 'd3-selection'
 import { scaleLinear } from 'd3-scale'
 import { axisLeft, axisBottom } from 'd3-axis'
 import { line } from 'd3-shape'
@@ -419,14 +419,14 @@ export const legend = function (map, config) {
 
     function highlightSparkByColor(color) {
         if (!color) return
-        selectAll('.spark-line-segment, .spark-bar').style('opacity', function () {
+        out.map.svg().selectAll('.spark-line-segment, .spark-bar').style('opacity', function () {
             const c = this.getAttribute('data-spark-color')
             return c === color ? 1 : 0.15
         })
     }
 
     function unhighlightSparkColors() {
-        selectAll('.spark-line-segment, .spark-bar').style('opacity', null)
+        out.map.svg().selectAll('.spark-line-segment, .spark-bar').style('opacity', null)
     }
 
     /**

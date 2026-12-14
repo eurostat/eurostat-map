@@ -26,6 +26,13 @@ Fixes from a code audit.
 - Errors and `NaN`s with unusual data: a continuous colour scheme of one value, a mushroom or proportional symbol map without any data, flow nodes of another NUTS level than the map's.
 - Zoom and swipe comparison listeners piled up with every rebuild.
 
+- Flow maps: a link to a mistyped node id logged SVG errors; the node is now reported and left out. A place without flows crashed the value labels, and flow labels were repeated at every redraw.
+- Maps of ports and other points reported that none of the data's region ids was on the map.
+- Legends: a largest or smallest aggregate was written "(undefined)"; `maxMin: false`, `noData: false` and `noDataText` were ignored by several legends; symbol size legends kept the old values after new data (and showed `NaN` for a single value); a subtitle needed a title; a continuous legend of constant data showed `NaN`.
+- Legend hover: insets highlighted the wrong class of a histogram or nothing in a continuous legend, sparkline legends highlighted other maps on the page, and bivariate maps restored outdated colours.
+- Pattern fill overlays piled up with every redraw.
+- A trivariate map with one part equal to zero in every region showed no colour at all.
+
 ## 4.19.2
 
 Two label fixes and a leader line colour option. Everything from 4.19.1 keeps working.

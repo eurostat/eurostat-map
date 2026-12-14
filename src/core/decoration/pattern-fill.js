@@ -7,6 +7,9 @@ export function applyPatternFill(map, configs = []) {
         configs = [configs]
     }
 
+    // a redraw replaces the overlays of the last one
+    map.svg().selectAll('.pattern-fill-overlay').remove()
+
     let defs = map.svg().select('defs')
     if (defs.empty()) {
         defs = map.svg().append('defs')

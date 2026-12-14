@@ -89,24 +89,15 @@ export function drawSizeLegend(out, baseX, baseY) {
         // for custom paths
         map.customSymbols = { nodeHeights: 0 } // save some custom settings for buildCustomSVGItem
 
-        // if user doesnt define values for legend manually
-        if (!out.sizeLegend.values) {
-            out.sizeLegend.values = [domain[1], domain[0]] // default to min and max values
-        }
+        // the min and max of the data, unless the caller chose the values (not kept: the data can change)
+        const values = out.sizeLegend.values || [domain[1], domain[0]]
 
         const labelFormatter =
             out.sizeLegend?.labelFormatter ||
-            formatLegendValues(out.sizeLegend.values, out._sizeDataValues, map.legend_?.sizeLegend?.decimals)
+            formatLegendValues(values, out._sizeDataValues, map.legend_?.sizeLegend?.decimals)
 
-        let length = out.sizeLegend.values.length
-        if (!length || length < 2) {
-            console.warn('eurostat-map: sizeLegend.values length must be at least 2')
-            length = 2
-        }
-        for (let i = 1; i < length + 1; i++) {
-            // define class number
-            // define raw value
-            const val = out.sizeLegend.values[i - 1]
+        for (let i = 1; i <= values.length; i++) {
+            const val = values[i - 1]
             // calculate shape size
             const symbolSize = map.classifierSize_(val)
 
@@ -268,7 +259,7 @@ function buildBarsItem(out, value, symbolSize, index, labelFormatter) {
 
     // label (to the right, vertically centered)
     const labelX = x + map.psBarWidth_ + out.sizeLegend.labelOffsets.x
-    const labelY = symbolSize / 2 + out.sizeLegend.labelOffsets.y
+    const labelY = symbolSize / 2 + (out.sizeLegend.labelOffsets.y || 0)
 
     itemContainer.append('text').attr('class', 'em-legend-label').attr('dy', '0.35em').attr('x', labelX).attr('y', labelY).text(labelFormatter(value))
 

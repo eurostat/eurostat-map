@@ -14,6 +14,11 @@ test('the regions of every level of a mixed NUTS map are on the map', () => {
     assert.deepEqual([...regionIds({ Geometries: { geoJSONs } })].sort(), ['BE', 'BE1', 'BE10', 'CH'])
 })
 
+test('a place which only has a centroid, such as a port, is on the map', () => {
+    const Geometries = { geoJSONs: {}, _allCentroidsFeatures: [{ properties: { id: 'NL00NLRTM' } }] }
+    assert.ok(regionIds({ Geometries }).has('NL00NLRTM'))
+})
+
 test('region ids that match are counted, and ISO spellings get the NUTS one as a suggestion', () => {
     const onMap = new Set(['EL', 'EL30', 'UK', 'FR'])
     assert.deepEqual(compareRegionIds(['FR', 'GR', 'GR30', 'gb', 'XX'], onMap), {

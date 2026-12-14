@@ -30,7 +30,7 @@ const zoomed = (settings, k) =>
     k === 1 ? settings : { ...settings, width: settings.width * k, headWidth: settings.headWidth * k, headLength: settings.headLength * k }
 
 export function buildSpikeLegend(out) {
-    const map = out.map
+    const map = out.layer // the settings are the layer's own
 
     // SVG path for a spike
     // arrow symbols share this legend: a row of upward symbols, each with its value below

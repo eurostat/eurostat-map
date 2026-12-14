@@ -404,9 +404,11 @@ export function addFlowValueLabels(out, svg) {
     let labelsContainer = existing.empty() ? svg.append('g').attr('id', 'em-labels') : existing
     // Filter the nodes
     const nodes = out.flowGraph_.nodes
-    const filteredNodes = nodes.filter((node) => node.targetLinks && node.sourceLinks.length === 0)
+    // only places which receive and send nothing on; a node without any link has no side to put its label on
+    const filteredNodes = nodes.filter((node) => node.targetLinks?.length && node.sourceLinks.length === 0)
     // create or reuse container
     const container = ensureGroup(labelsContainer, 'em-flow-labels')
+    container.selectAll('*').remove() // a redraw replaces them
 
     // out is the flow layer; _statLabelFormatter is set on the map itself (during render),
     // so read it off out.map rather than out (see addLabelsToMap).
@@ -479,6 +481,7 @@ export function addFlowNodeLabels(out, stats) {
     let labelsContainer = zoomGroup.select('#em-labels')
     if (labelsContainer.empty()) labelsContainer = zoomGroup.append('g').attr('id', 'em-labels').attr('class', 'em-labels')
     const container = ensureGroup(labelsContainer, 'em-flow-node-labels')
+    container.selectAll('*').remove() // a redraw replaces them
 
     const nodeById = out._nodeById || new Map()
     const labelled = [...stats]

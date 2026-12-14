@@ -159,7 +159,7 @@ export const legend = function (map, config) {
                 : drawHorizontalFlowWidthLegend(out, baseX, baseY + out.flowWidthLegend.marginTop)
         }
 
-        const flowWidthLegendHeight = out.flowWidthLegend ? out._flowWidthContainer.node().getBBox().height : 0
+        const flowWidthLegendHeight = (out.flowWidthLegend && out._flowWidthContainer?.node().getBBox().height) || 0
 
         // node size legend
         if (out.nodeSizeLegend && map.flowNodes_ && map._nodeSizeScale) {

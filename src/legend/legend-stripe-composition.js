@@ -133,7 +133,7 @@ export const legend = function (map, config) {
             i++
         }
 
-        if (config.noData) {
+        if (config.noData && out.noData) {
             const y = legendTitlePadding + (config.title ? out.titleFontSize : 0) + i * (config.shapeHeight + config.shapePadding) + out.boxPadding
 
             const container = out._colorLegendContainer.append('g').attr('class', 'em-no-data-legend').attr('transform', `translate(0,${y})`)

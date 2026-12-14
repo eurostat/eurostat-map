@@ -119,7 +119,7 @@ export const legend = function (map, config) {
                 }
                 for (let p in out[key]) {
                     //override each property in size and color legend configs
-                    if (config[key][p] !== undefined) {
+                    if (config[key]?.[p] !== undefined) {
                         out[key][p] = config[key][p]
                     }
                 }

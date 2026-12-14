@@ -211,6 +211,7 @@ export const decorateBivariateChoroplethLayer = function (out, config) {
                 regions.each(function () {
                     const sel = select(this)
                     sel.attr('fill___', sel.style('fill'))
+                    sel.attr('data-fill', null) // the colour a legend hover restores: that of the last draw
                 })
 
                 addMouseEventsToRegions(map, regions)

@@ -44,9 +44,8 @@ export function drawCircleSizeLegend(out, container, values, sizeScale, title, t
         const max = domain[1]
 
         // If min is 0, replace with the smallest non-zero value
-        if (min === 0 && sizeScale._values?.length) {
-            min = Math.min(...sizeScale._values.filter((v) => v > 0))
-        }
+        const positive = min === 0 ? sizeScale._values?.filter((v) => v > 0) : undefined
+        if (positive?.length) min = Math.min(...positive)
 
         values = [max, min]
     }

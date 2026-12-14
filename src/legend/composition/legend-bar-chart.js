@@ -64,7 +64,7 @@ export const legend = function (map, config) {
         shapeHeight: 20,
         shapePadding: 1,
         noData: true,
-        noDataText: 'No data',
+        noDataText: undefined, // default: the legend's noDataText
     }
 
     // ── Config override ──────────────────────────────────────────────────────
@@ -448,12 +448,12 @@ export const legend = function (map, config) {
         }
 
         // No-data swatch
-        if (cfg.noData) {
+        if (cfg.noData && out.noData) {
             const y = cfg.titlePadding + (cfg.title ? out.titleFontSize : 0) + i * (cfg.shapeHeight + cfg.shapePadding) + out.boxPadding
 
             const container = out._colorLegendContainer.append('g').attr('class', 'em-no-data-legend').attr('transform', `translate(0, ${y})`)
 
-            out.appendNoDataLegend(container, out.noDataText, highlightRegions, unhighlightRegions)
+            out.appendNoDataLegend(container, cfg.noDataText || out.noDataText, highlightRegions, unhighlightRegions)
         }
     }
 

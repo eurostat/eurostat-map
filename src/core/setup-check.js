@@ -54,6 +54,8 @@ export const regionIds = function (map) {
     const { mixed, ...geometries } = map.Geometries?.geoJSONs || {}
     add(Object.values(geometries))
     add(Object.values(mixed || {}))
+    // places which only symbols have (e.g. ports added to the centroids), with no area of their own
+    add(map.Geometries?._allCentroidsFeatures || [])
     return ids
 }
 

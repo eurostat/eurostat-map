@@ -69,7 +69,8 @@ function applyMaxMinHighlightPs(map, id) {
 export function resolveMaxMin(out, config, { classifier, labelFormatter, topEcl, bottomEcl }) {
     const map = out.map
     const stat = out.getColorStats(out)
-    if (!(out.maxMin || config.maxMin) || !stat?.getMin || !stat?.getMax) return null
+    // (a proportional symbol map has its own setting under colorLegend)
+    if (!(config.maxMin ?? out.maxMin) || !stat?.getMin || !stat?.getMax) return null
     const globalMin = stat.getMin()
     const globalMax = stat.getMax()
     if (!Number.isFinite(globalMin) || !Number.isFinite(globalMax)) return null
@@ -84,8 +85,9 @@ export function resolveMaxMin(out, config, { classifier, labelFormatter, topEcl,
         const allFeatures = map.Geometries.getAllRegionFeatures()
         const minFeature = allFeatures.find((f) => f.properties.id === minRegionId)
         const maxFeature = allFeatures.find((f) => f.properties.id === maxRegionId)
-        if (minFeature) minRegion = minFeature.properties?.na || minRegionId
-        if (maxFeature) maxRegion = maxFeature.properties?.na || maxRegionId
+        // (the id of a region which is not on the map, such as an aggregate)
+        minRegion = minFeature?.properties?.na || minRegionId
+        maxRegion = maxFeature?.properties?.na || maxRegionId
     }
 
     // A top or bottom class holding a single value already shows that value as its threshold label, so the

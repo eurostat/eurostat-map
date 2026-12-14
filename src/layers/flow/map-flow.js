@@ -464,6 +464,7 @@ function prepareFlowGraph(out) {
     // if nodes in the graph dont have coordinates specified by the user then use nuts2json centroids instead
     addCoordinatesToGraph(out)
     projectAllNodeCoordinates(out)
+    leaveOutUnplacedNodes(out)
     calculateNodeTotals(out.flowGraph_)
     computeNodeLinks(out)
     if (out.flowTopLocations_) computeTopFlowLocations(out) // compute top locations based on user-selected type
@@ -547,29 +548,16 @@ function computeTopFlowLocations(out) {
 function addCoordinatesToGraph(out) {
     // deliberately unprojected: gives the centroid in the feature's own (pre-projection) coordinate space
     const rawPath = geoPath()
+    const { centroidsFeatures, _allCentroidsFeatures } = out.Geometries
+    const centroidOf = (features, id) => features?.find((feature) => feature.properties.id == id)?.geometry.coordinates
     out.flowGraph_.nodes.forEach((node) => {
-        if (typeof node.x !== 'number' || typeof node.y !== 'number') {
-            // a node of another NUTS level than the map shows is found among the centroids of all levels
-            const elsewhere = () => out.Geometries._allCentroidsFeatures?.find((feature) => node.id == feature.properties.id)
-            if (out.Geometries.centroidsFeatures) {
-                const centroid = out.Geometries.centroidsFeatures.find((feature) => {
-                    return node.id == feature.properties.id
-                }) || elsewhere()
-                if (centroid) {
-                    const [x, y] = centroid.geometry.coordinates
-                    node.x = x
-                    node.y = y
-                } else {
-                    console.error('could not find coordinates for', node.id)
-                }
-            } else {
-                const features = out.Geometries.getRegionFeatures?.()
-                const feature = features?.find((f) => f.properties.id === node.id)
-                const [x, y] = feature ? rawPath.centroid(feature) : (elsewhere()?.geometry.coordinates ?? [])
-                node.x = x
-                node.y = y
-            }
-        }
+        if (typeof node.x === 'number' && typeof node.y === 'number') return
+        // the shown level's centroid, else the middle of its area, else (a node of another NUTS level) any level's centroid
+        const region = !centroidsFeatures && out.Geometries.getRegionFeatures?.()?.find((f) => f.properties.id === node.id)
+        const coordinates = centroidOf(centroidsFeatures, node.id) ?? (region ? rawPath.centroid(region) : centroidOf(_allCentroidsFeatures, node.id))
+        if (!coordinates) return console.error('could not find coordinates for', node.id)
+        node.x = coordinates[0]
+        node.y = coordinates[1]
     })
 }
 
@@ -584,6 +572,17 @@ function projectAllNodeCoordinates(out) {
         node.x = screenCoords[0]
         node.y = screenCoords[1]
     }
+}
+
+// A node without coordinates (a mistyped id, say: it is reported in the console) cannot be drawn, nor can its links.
+// The layer draws the rest; the caller's graph is left as it is.
+function leaveOutUnplacedNodes(out) {
+    const { nodes, links } = out.flowGraph_
+    const placed = nodes.filter((node) => Number.isFinite(node.x) && Number.isFinite(node.y))
+    if (placed.length === nodes.length) return
+    const ids = new Set(placed.map((node) => node.id))
+    const has = (end) => ids.has(end?.id ?? end)
+    out.flowGraph_ = { ...out.flowGraph_, nodes: placed, links: links.filter((link) => has(link.source) && has(link.target)) }
 }
 
 export function computeNodeLinks(out) {

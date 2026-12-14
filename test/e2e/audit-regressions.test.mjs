@@ -275,3 +275,114 @@ for (const [name, code, routes] of [
         assert.equal(await page.evaluate(() => [...document.querySelectorAll('svg text')].filter((text) => /NaN|undefined/.test(text.textContent)).length), 0)
     })
 }
+
+for (const settings of [`{}`, `{ type: 'sankey' }`, `{ edgeBundling: true }`]) {
+    test(`a flow to a mistyped node id draws the rest without SVG errors ${settings}`, async (t) => {
+        const page = await open(t)
+        const messages = []
+        page.on('console', (message) => message.type() === 'error' && !/Failed to load resource/.test(message.text()) && messages.push(message.text()))
+        await page.evaluate((settings) => {
+            const flowSettings = new Function(`return ${settings}`)()
+            window.graph = {
+                nodes: [{ id: 'ZZ' }, { id: 'DE' }, { id: 'FR' }],
+                links: [{ source: 'ZZ', target: 'DE', value: 10 }, { source: 'FR', target: 'DE', value: 3 }],
+            }
+            eurostatmap.map('flow').nutsLevel(0).insets(false).flowGraph(window.graph).flowSettings(flowSettings).legend({}).build()
+        }, settings)
+        await page.locator('.em-flow-container path').first().waitFor({ state: 'attached' })
+        await wait(500)
+        assert.deepEqual(messages, ['could not find coordinates for ZZ'])
+        assert.equal(await page.evaluate(() => window.graph.links.length), 2, 'the given graph is not changed')
+        assert.equal(await page.evaluate(() => [...document.querySelectorAll('#map *')].filter((el) => [...el.attributes].some((a) => /NaN/.test(a.value))).length), 0)
+    })
+}
+
+test('flow labels are not repeated by a redraw, and a place without flows has no value label', async (t) => {
+    const page = await open(t)
+    await page.evaluate(() => {
+        window.map = eurostatmap
+            .map('flow')
+            .nutsLevel(0)
+            .insets(false)
+            .flowGraph({ nodes: [{ id: 'FR' }, { id: 'DE' }, { id: 'RS' }], links: [{ source: 'FR', target: 'DE', value: 3 }] })
+            .flowSettings({ nodes: true, nodeLabels: true })
+            .labels({ values: true })
+            .build()
+    })
+    const count = () => page.evaluate(() => [document.querySelectorAll('.em-flow-node-label text').length, document.querySelectorAll('.em-flow-label text').length])
+    await page.locator('.em-flow-node-label text').first().waitFor({ state: 'attached' })
+    await wait(500)
+    const first = await count()
+    await page.evaluate(() => window.map.updateStyle())
+    await wait(500)
+    assert.deepEqual(await count(), first)
+    assert.equal(first[1], 1)
+})
+
+test('a symbol size legend follows new data, and a switched-off max/min stays off', async (t) => {
+    const page = await open(t)
+    await page.evaluate(() => {
+        window.map = eurostatmap
+            .map('proportionalSymbol')
+            .nutsLevel(0)
+            .insets(false)
+            .stat('size', { customData: { FR: 10, DE: 20 } })
+            .stat('color', { customData: { FR: 1, DE: 2 } })
+            .psSettings({ shape: 'square' })
+            .legend({ colorLegend: { maxMin: false } })
+            .transitionDuration(0)
+            .build()
+    })
+    const labels = page.locator('.em-size-legend-item text')
+    await labels.first().waitFor({ state: 'attached' })
+    await wait(300)
+    assert.deepEqual(await labels.allTextContents(), ['20', '10'])
+    assert.equal(await page.locator('.em-legend-label-max').count(), 0)
+    await page.evaluate(() => {
+        window.map.statData('size').setData({ FR: 300, DE: 700 })
+        window.map.updateStatValues()
+    })
+    await wait(500)
+    assert.deepEqual(await labels.allTextContents(), ['700', '300'])
+})
+
+test('a part that is zero everywhere still colours the trivariate map', async (t) => {
+    const page = await open(t)
+    await page.evaluate(() => {
+        eurostatmap
+            .map('trivariateChoropleth')
+            .stat('v1', { customData: { FR: 1, DE: 3 } })
+            .stat('v2', { customData: { FR: 2, DE: 1 } })
+            .stat('v3', { customData: { FR: 0, DE: 0 } })
+            .nutsLevel(0)
+            .insets(false)
+            .transitionDuration(0)
+            .build()
+    })
+    await page.locator('#em-nutsrg-FR').waitFor({ state: 'attached' })
+    await wait(500)
+    const [fr, de] = await page.evaluate(() => ['FR', 'DE'].map((id) => getComputedStyle(document.getElementById('em-nutsrg-' + id)).fill))
+    assert.notEqual(fr, de, 'both regions have a colour of their own')
+})
+
+test('hatching is not repeated by a redraw', async (t) => {
+    const page = await open(t)
+    await page.evaluate(() => {
+        window.map = eurostatmap
+            .map('choropleth')
+            .stat('v', { customData: { FR: 1, DE: 3 } })
+            .encoding('fill', { stat: 'v' })
+            .patternFill({ regionIds: ['FR'] })
+            .nutsLevel(0)
+            .insets(false)
+            .transitionDuration(0)
+            .build()
+    })
+    await page.locator('.pattern-fill-overlay').first().waitFor({ state: 'attached' })
+    await wait(300)
+    const overlays = () => page.locator('.pattern-fill-overlay').count()
+    const first = await overlays()
+    await page.evaluate(() => window.map.updateStyle())
+    await wait(300)
+    assert.equal(await overlays(), first)
+})

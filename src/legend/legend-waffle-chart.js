@@ -39,7 +39,7 @@ export const legend = function (map, config) {
         shapeHeight: 20, //the height of the legend box elements
         shapePadding: 1, //the distance between consecutive legend box elements
         noData: true, //show no data
-        noDataText: 'No data', //no data label text
+        noDataText: undefined, // default: the legend's noDataText
     }
 
     out._sizeLegendHeight = 0
@@ -202,7 +202,7 @@ export const legend = function (map, config) {
         })
 
         //'no data' legend box
-        if (config.noData) {
+        if (config.noData && out.noData) {
             let sizeLegendHeight = 0
             if (out._sizeLegendContainer) {
                 sizeLegendHeight = out._sizeLegendContainer.node().getBBox().height
@@ -215,7 +215,7 @@ export const legend = function (map, config) {
                 i * (config.shapeHeight + config.shapePadding)
 
             const container = out.lgg.append('g').attr('class', 'em-no-data-legend').attr('transform', `translate(${out.boxPadding},${y})`)
-            out.appendNoDataLegend(container, out.noDataText, highlightRegions, unhighlightRegions)
+            out.appendNoDataLegend(container, config.noDataText || out.noDataText, highlightRegions, unhighlightRegions)
         }
     }
 

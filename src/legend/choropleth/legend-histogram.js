@@ -226,7 +226,7 @@ export const createHistogramLegend = (out, baseX, baseY, classPrefix = 'em-legen
         const reversedIndex = colors.length - 1 - parseInt(ecl, 10)
         highlightRegions(out.map, reversedIndex)
         if (out.map.insetTemplates_) {
-            executeForAllInsets(out.map.insetTemplates_, out.map.svgId, highlightRegions, ecl)
+            executeForAllInsets(out.map.insetTemplates_, out.map.svgId, highlightRegions, reversedIndex)
         }
     }
 

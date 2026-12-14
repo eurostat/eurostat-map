@@ -224,6 +224,9 @@ export const decorateTrivariateChoroplethLayer = function (out, config) {
     function classifyTernary(filtered) {
         out._ternaryCenter_ = out.ternarySettings_.meanCentering && out._ternaryData_.length > 0 ? CompositionUtils.centre(out._ternaryData_) : [1 / 3, 1 / 3, 1 / 3]
 
+        // a part that is zero in every region has no mean to centre on
+        if (!out._ternaryCenter_.every((share) => share > 0)) out._ternaryCenter_ = [1 / 3, 1 / 3, 1 / 3]
+
         const corners = out.ternarySettings_.colors
 
         const colors = out.ternarySettings_.sextant

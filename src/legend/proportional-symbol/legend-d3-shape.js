@@ -7,7 +7,7 @@ import { symbol } from 'd3-shape'
  * @return {d3.shape || SVG}
  */
 function getShape(out) {
-    const map = out.map
+    const map = out.layer // the settings are the layer's own
     let shape
     if (map.psCustomSVG_) {
         shape = map.psCustomSVG_
@@ -37,7 +37,7 @@ function getShape(out) {
  * @param {number} symbolSize the size of the symbol item
  */
 export function buildD3SymbolItem(out, value, symbolSize, index, labelFormatter) {
-    const map = out.map
+    const map = out.layer // the settings are the layer's own
 
     // Initialize running Y cursor for stacking
     if (out.sizeLegend._cursorY == null) {

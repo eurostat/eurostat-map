@@ -30,7 +30,7 @@ export const legend = function (map, config) {
         shapeHeight: 20,
         shapePadding: 1,
         noData: true,
-        noDataText: 'No data',
+        noDataText: undefined, // default: the legend's noDataText
     }
 
     out.timeLegend = {
@@ -234,7 +234,7 @@ export const legend = function (map, config) {
             i++
         }
 
-        if (config.noData) {
+        if (config.noData && out.noData) {
             const y =
                 sizeLegendHeight +
                 out.colorLegend.marginTop +
@@ -243,7 +243,7 @@ export const legend = function (map, config) {
                 i * config.shapeHeight +
                 i * config.shapePadding
             const container = out.lgg.append('g').attr('class', 'em-no-data-legend').attr('transform', `translate(${out.boxPadding},${y})`)
-            out.appendNoDataLegend(container, out.noDataText, highlightCoxcombWedges, unhighlightCoxcombWedges)
+            out.appendNoDataLegend(container, config.noDataText || out.noDataText, highlightCoxcombWedges, unhighlightCoxcombWedges)
         }
     }
 

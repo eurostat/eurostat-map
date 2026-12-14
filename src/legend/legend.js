@@ -323,14 +323,15 @@ export const legend = function (map) {
 
     out.addSubtitle = function () {
         if (out.subtitle) {
-            const titlesContainer = out.lgg.select('#em-legend-titles')
+            let titlesContainer = out.lgg.select('#em-legend-titles')
+            if (titlesContainer.empty()) titlesContainer = out.lgg.append('g').attr('id', 'em-legend-titles') // no title
             let titleFontSize = getFontSizeFromClass('em-legend-title')
             let subtitleFontSize = getFontSizeFromClass('em-legend-subtitle')
             titlesContainer
                 .append('text')
                 .attr('class', 'em-legend-subtitle')
                 .attr('x', out.boxPadding)
-                .attr('y', out.boxPadding + titleFontSize + subtitleFontSize + 3) // 3px padding after title
+                .attr('y', out.boxPadding + (out.title ? titleFontSize + 3 : 0) + subtitleFontSize) // 3px padding after title
                 .html(out.subtitle)
         }
     }

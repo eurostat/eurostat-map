@@ -7,6 +7,7 @@ import { format } from 'd3-format'
 import { getChoroplethLabelFormatter } from './choropleth/legend-choropleth'
 import { highlightRegions, unhighlightRegions } from './legend'
 import { getCentroidsGroup } from '../core/geo/centroids'
+import { executeForAllInsets } from '../core/utils'
 //types
 /** @typedef {import('../types/core/MapInstance').MapInstance} MapInstance */
 
@@ -246,13 +247,12 @@ function generateTickValues(domain, count, transform = (x) => x) {
     return Array.from({ length: count }, (_, i) => transform(start + (i / (count - 1)) * (end - start)))
 }
 
+/** Where a value lies along the gradient, from 0 to 1. Half way where the values are all the same. */
 function computeNormalizedTickPosition(val, domain) {
-    if (domain.length === 3) {
-        const [d0, d1, d2] = domain
-        return val < d1 ? (0.5 * (val - d0)) / (d1 - d0) : 0.5 + (0.5 * (val - d1)) / (d2 - d1)
-    } else {
-        return (val - domain[0]) / (domain[1] - domain[0])
-    }
+    const along = (from, to) => (to === from ? 0.5 : (val - from) / (to - from))
+    if (domain.length !== 3) return along(domain[0], domain[1])
+    const [d0, d1, d2] = domain
+    return val < d1 ? 0.5 * along(d0, d1) : 0.5 + 0.5 * along(d1, d2)
 }
 
 function drawLowHighLabels(out, width, height, isVertical) {
@@ -352,7 +352,7 @@ function getUnHighlightFunction(map) {
 
 function highlightPsSymbols(map, rawVal, out) {
     const halfSpan = getHighlightHalfSpan(map, out)
-    const allSymbols = getCentroidsGroup(map).selectAll('[ecl]')
+    const allSymbols = getCentroidsGroup(map.activeLayer?.() || map).selectAll('[ecl]')
 
     allSymbols.each(function () {
         const symbol = select(this)
@@ -380,8 +380,8 @@ function highlightPsSymbols(map, rawVal, out) {
     })
 }
 
-function unhighlightPsSymbols(map, out) {
-    const allSymbols = getCentroidsGroup(map).selectAll('[ecl]')
+function unhighlightPsSymbols(map) {
+    const allSymbols = getCentroidsGroup(map.activeLayer?.() || map).selectAll('[ecl]')
 
     // Restore all to default opacity
     allSymbols.each(function () {
@@ -402,15 +402,7 @@ function addMouseEvents(rect, out, legendLength, isVertical) {
 
     function valueToPixel(rawVal) {
         const t_val = map.valueTransform_ ? map.valueTransform_(rawVal) : rawVal
-        const uDomain = getUntransformedDomain(map)
-        let t
-        if (uDomain.length === 3) {
-            const [d0, d1, d2] = uDomain
-            t = t_val < d1 ? (0.5 * (t_val - d0)) / (d1 - d0) : 0.5 + (0.5 * (t_val - d1)) / (d2 - d1)
-        } else {
-            t = (t_val - uDomain[0]) / (uDomain[1] - uDomain[0])
-        }
-        t = Math.max(0, Math.min(1, t))
+        const t = Math.max(0, Math.min(1, computeNormalizedTickPosition(t_val, getUntransformedDomain(map))))
         return isVertical ? (1 - t) * legendLength + titlePadding : t * legendLength
     }
 
@@ -516,10 +508,12 @@ function addMouseEvents(rect, out, legendLength, isVertical) {
         }
 
         highlightFunction(map, rawVal, out)
+        if (map.insetTemplates_) executeForAllInsets(map.insetTemplates_, map.svgId_, (inset) => highlightFunction(inset, rawVal, out))
     })
 
     rect.on('mouseout', function () {
         container.selectAll('.em-hover-line, .em-hover-tick, .em-hover-label, .em-hover-band').remove()
         unhighlightFunction(map)
+        if (map.insetTemplates_) executeForAllInsets(map.insetTemplates_, map.svgId_, unhighlightFunction)
     })
 }
