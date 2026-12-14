@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
-import { ORIGIN, routeFixtures, topology } from '../helpers/synthetic-nuts.mjs'
+import { ORIGIN, jsonstat, routeFixtures, topology } from '../helpers/synthetic-nuts.mjs'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
 const HOST = '<div id="host" style="width:900px"><svg id="map"></svg></div>'
@@ -165,3 +165,113 @@ test('maps which start together share one geometry download, and SVG export has 
     await page.evaluate(() => window.map.exportMapToSVG())
     assert.equal((await download).suggestedFilename(), 'eurostatmap.svg')
 })
+
+test('a sparkline redraw follows the new data, on the insets too', async (t) => {
+    const page = await open(t)
+    await page.evaluate(() => {
+        window.map = eurostatmap.map('sparkline').nutsLevel(0).insets(true).transitionDuration(0)
+        window.map.statSpark({ customData: { FR: { a: 1, b: 2 }, DE: { a: 3, b: 4 }, RS: { a: -5, b: 5 } } }).build()
+    })
+    const charts = () =>
+        page.evaluate(() => {
+            const all = [...document.querySelectorAll('.em-sparkline-chart')]
+            const main = all.filter((chart) => !chart.closest('.em-inset')).map((chart) => chart.parentNode.id)
+            const insets = new Set(all.map((chart) => chart.closest('.em-inset')?.id).filter(Boolean))
+            return { main: main.sort(), insets: insets.size, tallest: Math.max(...all.map((chart) => chart.getBBox().height)) }
+        })
+    await page.waitForFunction(() => document.querySelectorAll('.em-inset .em-sparkline-chart').length)
+    const first = await charts()
+    assert.deepEqual(first.main, ['spark_DE', 'spark_FR', 'spark_RS'], 'a series which sums to zero is drawn')
+    assert.ok(first.insets > 1, 'every inset has its own charts')
+    await page.evaluate(() => window.map.sparklineData({ FR: { a: 100, b: 200 }, DE: { a: ':', b: ':' }, RS: { a: 3, b: 3 } }).updateStatValues())
+    await wait(300)
+    const next = await charts()
+    assert.deepEqual(next.main, ['spark_FR', 'spark_RS'], 'the chart of a region without data is gone')
+    assert.ok(next.tallest <= 25, `the scale follows the data (tallest chart ${next.tallest}px)`)
+})
+
+for (const type of ['bar', 'waffle', 'pie']) {
+    test(`a ${type} map redraws without piling up charts, on the insets too`, async (t) => {
+        const page = await open(t)
+        await page.evaluate((type) => {
+            window.map = eurostatmap
+                .map(type)
+                .nutsLevel(0)
+                .insets(true)
+                .stat('a', { customData: { FR: 1, DE: 2, RS: 3 } })
+                .stat('b', { customData: { FR: 3, DE: 2, RS: 1 } })
+                .encoding('composition', { stats: ['a', 'b'] })
+                .transitionDuration(0)
+                .build()
+        }, type)
+        const chart = `.${type === 'pie' ? 'piechart' : type + 'chart'}`
+        const count = () =>
+            page.evaluate((chart) => {
+                const inInset = [...document.querySelectorAll('.em-inset ' + chart)]
+                return { all: document.querySelectorAll(chart).length, insets: new Set(inInset.map((c) => c.closest('.em-inset').id)).size }
+            }, chart)
+        await page.waitForFunction((chart) => document.querySelectorAll('.em-inset ' + chart).length, chart)
+        await wait(300)
+        const colours = await page.evaluate((chart) => new Set([...document.querySelector(chart).querySelectorAll('rect, path')].map((part) => part.getAttribute('fill'))).size, chart)
+        assert.equal(colours, 2, 'each part has its own colour, without any being asked for')
+        const first = await count()
+        assert.ok(first.insets > 1, 'every inset has its own charts')
+        await page.evaluate(() => window.map.updateStatValues())
+        await wait(300)
+        assert.deepEqual(await count(), first)
+    })
+}
+
+test('a stripe map redraw shows the new stripes', async (t) => {
+    const page = await open(t)
+    await page.evaluate(() => {
+        window.map = eurostatmap
+            .map('stripe')
+            .nutsLevel(0)
+            .insets(false)
+            .stat('a', { customData: { FR: 1 } })
+            .stat('b', { customData: { FR: 3 } })
+            .encoding('composition', { stats: ['a', 'b'] })
+            .transitionDuration(0)
+            .build()
+    })
+    const widths = () =>
+        page.evaluate(() => {
+            const id = /#([^")]+)/.exec(document.querySelector('#em-nutsrg-FR').style.fill)[1]
+            const same = document.querySelectorAll(`[id="${id}"]`)
+            return { patterns: same.length, stripes: [...document.getElementById(id).querySelectorAll('rect[code]')].map((r) => +r.getAttribute('width')) }
+        })
+    await page.waitForFunction(() => document.querySelector('#em-nutsrg-FR')?.style.fill.includes('url'))
+    await wait(300)
+    const before = await widths()
+    await page.evaluate(() => {
+        window.map.statData('a').setData({ FR: 3 })
+        window.map.statData('b').setData({ FR: 1 })
+        window.map.updateStatValues()
+    })
+    await wait(300)
+    const next = await widths()
+    assert.equal(next.patterns, 1)
+    assert.deepEqual(next.stripes, [...before.stripes].reverse())
+})
+
+const NODES = `[{ id: 'FR' }, { id: 'DE' }, { id: 'RS' }]`
+const nothing = (page) => page.route(/dissemination\/statistics/, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...jsonstat(route.request().url()), value: {} }) }))
+
+for (const [name, code, routes] of [
+    ['a continuous choropleth of one value', `map('choropleth').nutsLevel(0).stat({ customData: { FR: 7, DE: 7 } }).colorSchemeType('continuous').legend({})`],
+    ['a mushroom map without data', `map('mushroom').stat('v1', { eurostatDatasetCode: 'x' }).stat('v2', { eurostatDatasetCode: 'y' }).legend({})`, nothing],
+    ['a symbol map without data', `map('proportionalSymbol').stat('size', { eurostatDatasetCode: 'x' }).stat('color', { eurostatDatasetCode: 'y' }).legend({})`, nothing],
+    ['a flow between countries on a NUTS 2 map', `map('flow').nutsLevel(2).flowGraph({ nodes: ${NODES}, links: [{ source: 'FR', target: 'DE', value: 10 }] }).legend({})`],
+]) {
+    test(`${name} draws without errors or NaN`, async (t) => {
+        const page = await open(t, { routes })
+        const messages = []
+        page.on('console', (message) => message.type() === 'error' && !/no values matched|Failed to load resource/.test(message.text()) && messages.push(message.text()))
+        await page.evaluate((code) => new Function('map', `window.map = ${code}.insets(true).transitionDuration(0).build()`)(eurostatmap.map), code)
+        await page.waitForFunction(() => document.querySelector('#em-nutsrg path'))
+        await wait(1000)
+        assert.deepEqual(messages, [])
+        assert.equal(await page.evaluate(() => [...document.querySelectorAll('svg text')].filter((text) => /NaN|undefined/.test(text.textContent)).length), 0)
+    })
+}

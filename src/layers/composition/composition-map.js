@@ -223,7 +223,8 @@ export const applyClassificationToMap = function (map, out, getAnchors, totalCod
  * @param {string} otherText - Label for the 'other' slice
  */
 export const ensureCategoryColors = function (out, totalCodeKey, otherColor, otherText) {
-    if (!out.catColors_) {
+    // (encoding('composition', { stats }) without a fill leaves an empty set of colours)
+    if (!out.catColors_ || !Object.keys(out.catColors_).length) {
         out.catColors({})
         for (let i = 0; i < out.statCodes_.length; i++) {
             out.catColors_[out.statCodes_[i]] = DEFAULT_CATEGORICAL_COLORS[i % DEFAULT_CATEGORICAL_COLORS.length]

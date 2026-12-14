@@ -225,11 +225,14 @@ export const decorateStripeLayer = function (out, config) {
 
                 if (out.stripeSettings_.gradient) return appendStripeGradient(map, id, composition)
 
-                // Build an SVG <pattern> for this region
+                // Build an SVG <pattern> for this region, in place of the one from an earlier draw: two with one id
+                // would leave the old stripes on screen
+                const patternId = `em-stripe-pattern-${out.svgId_}-${id}`
+                map.svg().select('#' + patternId).remove()
                 const patt = map
                     .svg()
                     .append('pattern')
-                    .attr('id', 'pattern_' + id)
+                    .attr('id', patternId)
                     .attr('x', '0')
                     .attr('y', '0')
                     .attr('width', out.stripeWidth())
@@ -278,7 +281,7 @@ export const decorateStripeLayer = function (out, config) {
                     x += dx
                 }
 
-                return 'url(#pattern_' + id + ')'
+                return `url(#${patternId})`
             })
             .attr('nd', function (d) {
                 return !_getComposition(d.properties.id) ? 'nd' : ''

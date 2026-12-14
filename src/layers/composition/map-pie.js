@@ -640,6 +640,7 @@ export const decoratePieLayer = function (out, config) {
         regionIds.forEach((regionId) => {
             const node = map.svg().select('#pie_' + regionId)
             if (node.empty()) return
+            node.selectAll('.em-pie').remove() // also when the region has lost its data
 
             const comp = _getComposition(regionId)
             if (!comp) return
@@ -653,8 +654,6 @@ export const decoratePieLayer = function (out, config) {
                 rawValue: (+value || 0) * total,
             }))
             if (!data.length) return
-
-            node.selectAll('.em-pie').remove()
 
             const bbox = _getGridCellShapeBBox(node)
             const anchor = getGridCartogramChartAnchor(out, bbox)

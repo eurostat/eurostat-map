@@ -314,18 +314,22 @@ export const decorateBarLayer = function (out, config) {
         return !!widthStat || !!out.statMeta_?.width || !!out.statData('width')?.hasData?.()
     }
 
+    // the statistic holding a category's height: the dataset with the categories, or, where each category is a
+    // statistic of its own (encoding('composition', { stats })), the one of that name
+    const _getHeightStat = (code) => _getPrimaryCategoricalStatName() ?? code
+
     function _getChannelStatKey(channel, code) {
-        const fallbackStat = channel === 'height' ? _getPrimaryCategoricalStatName() : channel
+        const fallbackStat = channel === 'height' ? _getHeightStat(code) : channel
         return out.getEncodingStatKey(channel, code, fallbackStat)
     }
 
     function _getHeightValue(regionId, code) {
-        const value = out.getEncodingValue('height', regionId, code, _getPrimaryCategoricalStatName())
+        const value = out.getEncodingValue('height', regionId, code, _getHeightStat(code))
         return value != null && !isNaN(value) && value !== ':' ? +value : 0
     }
 
     function _getRawHeightValue(regionId, code) {
-        return out.getEncodingValue('height', regionId, code, _getPrimaryCategoricalStatName())
+        return out.getEncodingValue('height', regionId, code, _getHeightStat(code))
     }
 
     function _getWidthValue(regionId, code) {
@@ -534,6 +538,9 @@ export const decorateBarLayer = function (out, config) {
             const s = getCentroidsGroup(map)
             if (!s) return
 
+            // the charts of an earlier draw go first, or they would pile up under the new ones
+            s.selectAll('g.em-centroid > g.em-bar').remove()
+
             s.selectAll('g.em-centroid')
                 .append('g')
                 .attr('class', 'em-bar')
@@ -542,8 +549,8 @@ export const decorateBarLayer = function (out, config) {
                     return 'bar_' + rg.properties.id
                 })
 
-            const selector = getRegionsSelector(out)
-            const regions = out.svg().selectAll(selector)
+            const selector = getRegionsSelector(map)
+            const regions = map.svg().selectAll(selector)
 
             applyCompositionRegionDataFill(
                 regions,
@@ -558,9 +565,9 @@ export const decorateBarLayer = function (out, config) {
             }
 
             if (out.barSettings_.type === 'grouped') {
-                addGroupedBarChartsToMap(regionFeatures)
+                addGroupedBarChartsToMap(map, regionFeatures)
             } else {
-                addBarChartsToMap(regionFeatures)
+                addBarChartsToMap(map, regionFeatures)
             }
 
             addMouseEventsToRegions(regions, out)
@@ -656,7 +663,7 @@ export const decorateBarLayer = function (out, config) {
         return rects
     }
 
-    function addBarChartsToMap(regionFeatures) {
+    function addBarChartsToMap(map, regionFeatures) {
         const settings = getResponsiveBarSettings()
         regionFeatures.forEach((region) => {
             const regionId = region.properties.id
@@ -666,7 +673,7 @@ export const decorateBarLayer = function (out, config) {
             const total = _getRegionTotal(regionId)
             const totalWidth = out.classifierSize_(total)
 
-            const chartNode = out
+            const chartNode = map
                 .svg()
                 .select('#bar_' + regionId)
                 .append('g')
@@ -701,11 +708,10 @@ export const decorateBarLayer = function (out, config) {
         regionIds.forEach((regionId) => {
             const node = out.svg().select('#bar_' + regionId)
             if (node.empty()) return
+            node.selectAll('.em-bar-chart').remove() // also when the region has lost its data
 
             const comp = _getComposition(regionId)
             if (!comp) return
-
-            node.selectAll('.em-bar-chart').remove()
 
             const bbox = node.node().getBBox()
             const anchor = getGridCartogramChartAnchor(out, bbox)
@@ -829,14 +835,14 @@ export const decorateBarLayer = function (out, config) {
         return rects
     }
 
-    function addGroupedBarChartsToMap(regionFeatures) {
+    function addGroupedBarChartsToMap(map, regionFeatures) {
         const settings = getResponsiveBarSettings()
         regionFeatures.forEach((region) => {
             const regionId = region.properties.id
             const segments = buildGroupedSegments(regionId, null) // ← null: no bbox in centroid mode
             if (!segments) return
 
-            const chartNode = out
+            const chartNode = map
                 .svg()
                 .select('#bar_' + regionId)
                 .append('g')
@@ -871,12 +877,11 @@ export const decorateBarLayer = function (out, config) {
         regionIds.forEach((regionId) => {
             const node = out.svg().select('#bar_' + regionId)
             if (node.empty()) return
+            node.selectAll('.em-bar-chart').remove() // also when the region has lost its data
 
             const bbox = _getGridCellShapeBBox(node)
             const segments = buildGroupedSegments(regionId, bbox) // ← pass it in
             if (!segments) return
-
-            node.selectAll('.em-bar-chart').remove()
 
             const anchor = getGridCartogramChartAnchor(out, bbox)
 
@@ -1001,7 +1006,7 @@ export const decorateBarLayer = function (out, config) {
             const rawValue = _getRawHeightValue(regionId, code)
             const isMissing = _isMissingTooltipValue(rawValue)
             const numericValue = isMissing ? null : +rawValue
-            const unitText = out.getEncodingUnitText('height', code, _getPrimaryCategoricalStatName())
+            const unitText = out.getEncodingUnitText('height', code, _getHeightStat(code))
             const valueText = _formatTooltipValue(rawValue, unitText)
             const labelPrefix = showCategoryLabels ? `${_getCategoryLabel(code)}: ` : ''
             if (isMissing) {

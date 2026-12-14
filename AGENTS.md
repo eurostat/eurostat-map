@@ -533,6 +533,12 @@ sign colours from claiming a second meaning. Label the dial with what it is comp
 - A function moved to another file can lose its import without the bundler noticing: `npm run check:undefined-names` (in `type-check`).
 - Region hover handlers are attached when the fill transition ends: browser tests hover after it, or set `transitionDuration(0)`.
 
+## Redraws and insets (map type code)
+
+- `applyStyleToMap(map)` runs for the main map and for each inset, again at every data change. Look elements up with `map.svg()`, never
+  `out.svg()` (a region on both gets the main map's element), and remove what the previous draw added before appending.
+- A scale or cache computed from data has to be recomputed with new data; keep only what the caller set.
+
 ## Keep this file current for the next agent
 
 Different agents and sessions (potentially different providers entirely) work in this repo over

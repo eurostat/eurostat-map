@@ -255,6 +255,7 @@ function samplePathByLength(d, samples = 48) {
     tmp.setAttribute('d', d)
     const L = tmp.getTotalLength()
     const pts = []
+    if (!L) return pts // a route to a node without coordinates: asking an empty path for a point throws
     for (let i = 0; i <= samples; i++) {
         const p = tmp.getPointAtLength((L * i) / samples)
         pts.push([p.x, p.y])
@@ -266,6 +267,7 @@ function samplePathByLength(d, samples = 48) {
 // `extraPad` makes the polygon uniformly thicker (used for outlines).
 export function taperedPolygonForLink(link, pathFn, { startRatio = 0.25, samples = 48, minStartWidth = 1.5, pointedTip = false } = {}, extraPad = 0) {
     const center = samplePathByLength(pathFn(link), samples)
+    if (!center.length) return ''
 
     // tangents → unit normals
     const normals = []

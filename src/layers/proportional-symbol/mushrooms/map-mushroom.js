@@ -194,13 +194,11 @@ export const decorateMushroomLayer = function (out, config) {
             })
         }
 
-        if (!values.length) return out
-
-        const maxVal = max(values) || 0
+        const maxVal = max(values) || 0 // (no value at all: every half has no size)
 
         out._mushroomScale_ = scaleSqrt()
             .domain([0, maxVal])
-            .range([getResponsiveSymbolSize(out.mushroomMinSize_, 2), getResponsiveSymbolSize(out.mushroomMaxSize_, 5)])
+            .range(values.length ? [getResponsiveSymbolSize(out.mushroomMinSize_, 2), getResponsiveSymbolSize(out.mushroomMaxSize_, 5)] : [0, 0])
 
         return out
     }

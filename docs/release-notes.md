@@ -19,6 +19,12 @@ Fixes from a code audit.
 - A CSV cell holding only spaces read as 0 instead of no data; repeated regions in a CSV are now reported in the console.
 - `exportMapToSVG()` without a name saved `undefined.svg`.
 - Maps which start together share one download of each boundary file.
+- Sparkline maps: insets had no charts; the y scale stayed that of the first data; a region which lost its data kept its chart; a series summing to zero was not drawn.
+- Bar and waffle maps drew new charts over the old ones at every redraw. Bar charts were missing from insets.
+- Bar maps whose parts are separate statistics (`encoding('composition', { stats })`) drew nothing, and such parts without a `fill` were all grey on any composition map.
+- Stripe maps kept the old stripes after the data changed, and two maps on a page could share patterns.
+- Errors and `NaN`s with unusual data: a continuous colour scheme of one value, a mushroom or proportional symbol map without any data, flow nodes of another NUTS level than the map's.
+- Zoom and swipe comparison listeners piled up with every rebuild.
 
 ## 4.19.2
 

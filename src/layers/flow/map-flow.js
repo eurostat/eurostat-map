@@ -549,10 +549,12 @@ function addCoordinatesToGraph(out) {
     const rawPath = geoPath()
     out.flowGraph_.nodes.forEach((node) => {
         if (typeof node.x !== 'number' || typeof node.y !== 'number') {
+            // a node of another NUTS level than the map shows is found among the centroids of all levels
+            const elsewhere = () => out.Geometries._allCentroidsFeatures?.find((feature) => node.id == feature.properties.id)
             if (out.Geometries.centroidsFeatures) {
                 const centroid = out.Geometries.centroidsFeatures.find((feature) => {
                     return node.id == feature.properties.id
-                })
+                }) || elsewhere()
                 if (centroid) {
                     const [x, y] = centroid.geometry.coordinates
                     node.x = x
@@ -563,7 +565,7 @@ function addCoordinatesToGraph(out) {
             } else {
                 const features = out.Geometries.getRegionFeatures?.()
                 const feature = features?.find((f) => f.properties.id === node.id)
-                const [x, y] = rawPath.centroid(feature)
+                const [x, y] = feature ? rawPath.centroid(feature) : (elsewhere()?.geometry.coordinates ?? [])
                 node.x = x
                 node.y = y
             }

@@ -197,6 +197,9 @@ export const decorateWaffleLayer = function (out, config) {
             const s = getCentroidsGroup(map)
             if (!s) return
 
+            // the charts of an earlier draw go first, or they would pile up under the new ones
+            s.selectAll('g.em-centroid > g.em-waffle').remove()
+
             s.selectAll('g.em-centroid')
                 .append('g')
                 .attr('class', 'em-waffle')
@@ -356,11 +359,10 @@ export const decorateWaffleLayer = function (out, config) {
         regionIds.forEach((regionId) => {
             const node = map.svg().select('#waffle_' + regionId)
             if (node.empty()) return
+            node.selectAll('.em-waffle').remove() // also when the region has lost its data
 
             const comp = _getComposition(regionId)
             if (!comp) return
-
-            node.selectAll('.em-waffle').remove()
 
             const bbox = node.node().getBBox()
             const anchor = getGridCartogramChartAnchor(out, bbox)

@@ -38,6 +38,12 @@ function defineColorClassifier(layer) {
             .filter((v) => v !== ':' && v !== '')
             .map(Number)
             .filter(Number.isFinite)
+    // no number at all: one class and no breaks (as on a choropleth), not breaks of NaN in the legend
+    if (layer.psClassificationMethod_ !== 'threshold' && !numbers().length) {
+        layer._classCount = 1
+        layer.classifierColor(scaleThreshold().domain([]).range([0]))
+        return
+    }
     //use suitable classification type for colouring
     if (layer.psClassificationMethod_ === 'quantile') {
         //https://github.com/d3/d3-scale#quantile-scales

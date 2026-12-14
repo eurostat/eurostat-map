@@ -42,13 +42,15 @@ export function swipeCompare(map, options) {
     copy.style.pointerEvents = 'none'
     // a region hovered shows its highlight on the other colours too, where they lie over the first
     const copies = [...copy.querySelectorAll('path')]
+    const listeners = new AbortController() // taken off again with the comparison
     originals.forEach((path, i) => {
         const other = copies[i]
         if (!other) return
         other.style.pointerEvents = 'none'
         const rest = other.style.fill
-        path.addEventListener('mouseover', () => map.tooltip_?.omitRegions?.includes(path.__data__?.properties?.id) || (other.style.fill = map.hoverColor_))
-        path.addEventListener('mouseout', () => (other.style.fill = rest))
+        const { signal } = listeners
+        path.addEventListener('mouseover', () => map.tooltip_?.omitRegions?.includes(path.__data__?.properties?.id) || (other.style.fill = map.hoverColor_), { signal })
+        path.addEventListener('mouseout', () => (other.style.fill = rest), { signal })
     })
     const clipId = `${id}-swipe-clip`
     const clip = select(copy.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'clipPath')).attr('id', clipId).attr('class', 'em-swipe-clip')
@@ -103,7 +105,7 @@ export function swipeCompare(map, options) {
     knob.append('circle').attr('r', KNOB)
     knob.append('path').attr('class', 'em-swipe-arrows').attr('d', 'M-5,-8 L-13,0 L-5,8 M5,-8 L13,0 L5,8')
 
-    const state = { position: options.position ?? 0.5, rect, rightRect, divider, knob, copy }
+    const state = { position: options.position ?? 0.5, rect, rightRect, divider, knob, copy, listeners }
     map.__swipe = state
     const move = (position) => {
         state.position = Math.max(0, Math.min(1, position))
@@ -148,6 +150,7 @@ export function updateSwipeCompare(map) {
 }
 
 export function removeSwipeCompare(map) {
+    map.__swipe?.listeners.abort()
     delete map.__swipe
     const svg = map.svg_?.node?.()
     svg?.querySelectorAll('[data-swiped]').forEach((node) => {

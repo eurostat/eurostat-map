@@ -326,7 +326,6 @@ export const decorateSparkLayer = function (out, config) {
      */
     const getSparkData = function (id) {
         const comp = []
-        let sum = 0
 
         for (let i = 0; i < out._statDates.length; i++) {
             const date = out._statDates[i]
@@ -338,10 +337,9 @@ export const decorateSparkLayer = function (out, config) {
             }
 
             comp.push({ date, value: s.value })
-            sum += s.value
         }
 
-        if (sum == 0) return undefined
+        if (!comp.length) return undefined
 
         // Annotate with year-on-year percentage change
         for (let i = 1; i < comp.length; i++) {
@@ -385,7 +383,8 @@ export const decorateSparkLayer = function (out, config) {
         yMin -= padding
         yMax += padding
 
-        out.sparkYScale_ = out.sparkYScale_ || scaleLinear().domain([yMin, yMax])
+        // follows the data, unless the caller put their own scale here
+        if (!out.sparkYScale_ || out.sparkYScale_ === out._autoYScale) out.sparkYScale_ = out._autoYScale = scaleLinear().domain([yMin, yMax])
 
         return out
     }
@@ -421,7 +420,7 @@ export const decorateSparkLayer = function (out, config) {
             nutsIds.push(rg.properties.id)
             return 'spark_' + rg.properties.id
         })
-        addSparkLinesToMap(nutsIds)
+        addSparkLinesToMap(map, nutsIds)
         addMouseEventsToRegions(map)
         return map
     }
@@ -436,9 +435,9 @@ export const decorateSparkLayer = function (out, config) {
     function addMouseEventsToRegions(map) {
         let regions
         if (map.gridCartogram_) {
-            regions = out.svg().selectAll('#em-grid-container .em-grid-cell .em-grid-shape')
+            regions = map.svg().selectAll('#em-grid-container .em-grid-cell .em-grid-shape')
         } else {
-            regions = out.svg().selectAll(getRegionsSelector(map))
+            regions = map.svg().selectAll(getRegionsSelector(map))
         }
 
         // In mixed-NUTS views, upper layers with no stat values can sit above data-bearing
@@ -473,7 +472,8 @@ export const decorateSparkLayer = function (out, config) {
 
     // ── Sparkline rendering ──────────────────────────────────────────────────
 
-    function addSparkLinesToMap(ids) {
+    // `map` is the main map or one inset: a region may be drawn on both, so it is looked up in that one's svg
+    function addSparkLinesToMap(map, ids) {
         const offsets = { ...(out.sparkLineOffsets_ || { x: 0, y: 0 }) }
         const sharedOffset = getGridCartogramChartOffset(out)
         offsets.x += sharedOffset.x
@@ -488,11 +488,10 @@ export const decorateSparkLayer = function (out, config) {
         }
 
         ids.forEach((nutsid) => {
-            const node = out.svg().select('#spark_' + nutsid)
+            const node = map.svg().select('#spark_' + nutsid)
+            node.selectAll('.em-sparkline-chart').remove() // also when the region has lost its data
             const data = getSparkData(nutsid)
             if (!data) return
-
-            node.selectAll('.em-sparkline-chart').remove()
 
             const g = node.append('g').attr('class', 'em-sparkline-chart').style('pointer-events', 'none')
 

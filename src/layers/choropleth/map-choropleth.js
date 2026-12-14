@@ -755,7 +755,8 @@ export const getColorFunction = function (colorFunction, colorArray, schemeType 
     if (schemeType === 'continuous') {
         return function (value, domain = [0, 1]) {
             const t = (value - domain[0]) / (domain[1] - domain[0])
-            return colorFunction(Math.min(Math.max(t, 0), 1))
+            // (0 / 0 where every value is the same: the middle colour)
+            return colorFunction(Number.isNaN(t) ? 0.5 : Math.min(Math.max(t, 0), 1))
         }
     }
 
@@ -904,7 +905,8 @@ function getContinuousColor(value, layer) {
         t = (transformed - d0) / (d1 - d0)
     }
 
-    return colorFn(Math.min(Math.max(t, 0), 1))
+    // (0 / 0 where every value is the same: the middle colour)
+    return colorFn(Number.isNaN(t) ? 0.5 : Math.min(Math.max(t, 0), 1))
 }
 
 registerLayerType('choropleth', 'base', decorateChoroplethLayer)

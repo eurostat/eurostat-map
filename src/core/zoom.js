@@ -176,7 +176,8 @@ export const defineGeographicZoom = function (map) {
     svg.call(map.__zoomBehavior)
     // The tooltip put away while the map moved is not shown again by a tap on the same place: the browser sends no new
     // hover to what it still takes to be under the finger. The tap does it.
-    svg.node().addEventListener('click', (event) => {
+    // (named, so that the next build of a map on this svg replaces it)
+    svg.on('click.em-tooltip', (event) => {
         if (!map.__tooltipPutAway || isMapMoving()) return
         map.__tooltipPutAway = false
         if (event.target?.__data__) event.target.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: event.clientX, clientY: event.clientY }))
