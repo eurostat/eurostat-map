@@ -6,6 +6,7 @@ import { executeForAllInsets, getFontSizeFromClass } from '../../core/utils'
 import { getChoroplethLabelFormatter, getThresholds } from './legend-choropleth'
 import { highlightRegions, unhighlightRegions } from '../legend'
 import { formatSizeLabel } from '../legend-utils'
+import { isAggregate } from '../../core/stat-data'
 
 /**
  * @param {string} [classPrefix] - Class prefix for the rendered elements. Defaults to 'em-legend'
@@ -251,8 +252,10 @@ function getData(out) {
     // Only the ps ranked bar chart's `out` exposes getSizeStats (see ranked-bar-chart.js) - real
     // legends and non-ps ranked bar charts fall back to weight undefined, i.e. a plain +1 count.
     const sizeStat = map._mapType === 'ps' && typeof out.getSizeStats === 'function' ? out.getSizeStats(out) : null
-    return Object.entries(statData._data_).map(([id, item]) => ({
-        colorValue: item.value,
-        weight: sizeStat?.get(id)?.value,
-    }))
+    return Object.entries(statData._data_)
+        .filter(([id]) => !isAggregate(id))
+        .map(([id, item]) => ({
+            colorValue: item.value,
+            weight: sizeStat?.get(id)?.value,
+        }))
 }

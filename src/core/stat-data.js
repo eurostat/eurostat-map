@@ -9,6 +9,9 @@ const EUROSTAT_API_DOWN_MESSAGE =
     'The Eurostat data service is currently unavailable, possibly for maintenance (announced on ec.europa.eu/eurostat). Please try again later.'
 const OFFLINE_MESSAGE = 'No internet connection: the statistical data could not be loaded.'
 
+/** Whether a code is a total over several countries (EU27_2020, EA20, EEA30_2007, EFTA) rather than a place. */
+export const isAggregate = (id) => /^(EU|EA|EEA|EFTA)($|[\d_])/.test(id)
+
 /** Build an error whose message can be shown to the end user as it is. */
 const userFacingError = function (message, cause) {
     const err = new Error(message)
@@ -238,10 +241,14 @@ export const statData = function (config) {
         return Object.values(out._data_).some((d) => Number.isFinite(+d.value))
     }
 
+    /** The entries of places: a total such as EU27_2020 is not one, and would distort classes, sizes and max/min. */
+    const placeEntries = () => Object.entries(out._data_).filter(([id]) => !isAggregate(id))
+    const placeStats = () => placeEntries().map(([, s]) => s)
+
     /** Return all stat values as an array. This can be used to classify the values. */
     out.getArray = function () {
         if (out.hasData()) {
-            return Object.values(out._data_)
+            return placeStats()
                 .map((s) => s.value)
                 .filter((s) => s == 0 || s)
         }
@@ -257,7 +264,7 @@ export const statData = function (config) {
     }
     /** The values that are numbers (not ':', empty or other text). */
     const numericValues = () =>
-        Object.values(out._data_)
+        placeStats()
             .map((s) => s.value)
             .filter((v) => v !== '' && v !== null && v !== ':' && Number.isFinite(Number(v)))
             .map(Number)
@@ -278,8 +285,7 @@ export const statData = function (config) {
         if (out.hasNumericData()) {
             let maxVal = -Infinity
             let maxRegion = null
-            for (const regionId in out._data_) {
-                const s = out._data_[regionId]
+            for (const [regionId, s] of placeEntries()) {
                 const val = s.value
                 if (val != null && val !== ':' && val > maxVal) {
                     maxVal = val
@@ -294,8 +300,7 @@ export const statData = function (config) {
         if (out.hasNumericData()) {
             let minVal = Infinity
             let minRegion = null
-            for (const regionId in out._data_) {
-                const s = out._data_[regionId]
+            for (const [regionId, s] of placeEntries()) {
                 const val = s.value
                 if (val != null && val !== ':' && val < minVal) {
                     minVal = val

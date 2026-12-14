@@ -1,7 +1,7 @@
 import { afterEach, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { statData } from '../../../src/core/stat-data.js'
+import { isAggregate, statData } from '../../../src/core/stat-data.js'
 
 describe('statData values', () => {
     // set()/setData() must tell a stat object {value, status} from a bare value by its `value` key,
@@ -280,5 +280,16 @@ describe('statData remote retrieval (Eurostat API)', () => {
     it('reports the status of a non-JSON client error', async () => {
         const { message } = await retrieve(async () => response(404, 'Not Found', 'Not Found'))
         assert.match(message, /404 Not Found/)
+    })
+})
+
+describe('aggregates', () => {
+    it('are not counted among the places', () => {
+        for (const id of ['EU', 'EU27_2020', 'EA', 'EA20', 'EEA30_2007', 'EFTA']) assert.ok(isAggregate(id), id)
+        for (const id of ['EE', 'EE00A', 'EL', 'ES11', 'FR', 'UK']) assert.ok(!isAggregate(id), id)
+        const sd = statData().setData({ EU27_2020: 100, EA20: 0, FR: 5, EE: 2 })
+        assert.deepEqual(sd.getArray(), [5, 2])
+        assert.deepEqual([sd.getMin(), sd.getMax(), sd.getMinRegionId(), sd.getMaxRegionId()], [2, 5, 'EE', 'FR'])
+        assert.equal(sd.getValue('EU27_2020'), 100)
     })
 })

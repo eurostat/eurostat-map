@@ -5,6 +5,7 @@ import { select } from 'd3-selection'
 import { TricoloreViz } from '../../lib/tricolore/src'
 import { executeForAllInsets, getLegendRegionsSelector } from '../../core/utils'
 import { drawVennLegend } from './legend-venn'
+import { appendPatternFillLegend } from '../legend-pattern-fill'
 //types
 /** @typedef {import('../../types/core/MapInstance').MapInstance} MapInstance */
 /** @typedef {import('../../types/legend/TrivariateLegendConfig').TrivariateLegendConfig} TrivariateLegendConfig */
@@ -57,6 +58,12 @@ export const legend = function (map, /** @type {TrivariateLegendConfig} */ confi
 
         if (out.layer.vennSettings_) drawVennLegend(out)
         else drawTricoloreLegend()
+
+        if (out.map.patternFill_) {
+            const drawn = out.lgg.node().getBBox()
+            const items = out.lgg.append('g').attr('class', 'pattern-fill-legend')
+            appendPatternFillLegend(out, items.attr('transform', `translate(${out.getBaseX()},${drawn.y + drawn.height})`))
+        }
 
         out.setBoxDimension()
         return out
@@ -324,7 +331,7 @@ function describeColourCell(map, color) {
     const target = normalizeColor(color)
     const matching = map.svg_
         .selectAll(getLegendRegionsSelector(map))
-        .selectAll('[ecl]')
+        .selectAll('[ecl]:not(.pattern-fill-overlay)')
         .filter(function () {
             return normalizeColor(select(this).attr('fill___')) === target
         })

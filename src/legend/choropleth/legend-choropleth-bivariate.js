@@ -214,7 +214,7 @@ export const legend = function (map, config) {
         arrowDefs
             .append('marker')
             .attr('viewBox', `0 0 ${out.arrowWidth} ${out.arrowHeight}`)
-            .attr('id', 'arrowhead')
+            .attr('id', 'em-bivariate-arrowhead')
             .attr('class', 'em-bivariate-arrowhead')
             .attr('refX', 0)
             .attr('refY', out.arrowHeight / 2)
@@ -229,7 +229,7 @@ export const legend = function (map, config) {
         arrowDefs
             .append('marker')
             .attr('viewBox', `0 0 ${out.arrowWidth} ${out.arrowHeight}`)
-            .attr('id', 'arrowhead-start')
+            .attr('id', 'em-bivariate-arrowhead-start')
             .attr('class', 'em-bivariate-arrowhead')
             .attr('refX', out.arrowWidth)
             .attr('refY', out.arrowHeight / 2)
@@ -722,8 +722,8 @@ export const legend = function (map, config) {
                         [spans.xEnd, out._xAxisArrowY],
                     ])
                 )
-                .attr('marker-start', hasBidirectionalArrow('x') ? 'url(#arrowhead-start)' : null)
-                .attr('marker-end', 'url(#arrowhead)')
+                .attr('marker-start', hasBidirectionalArrow('x') ? 'url(#em-bivariate-arrowhead-start)' : null)
+                .attr('marker-end', 'url(#em-bivariate-arrowhead)')
         }
 
         // Y axis arrow
@@ -738,8 +738,8 @@ export const legend = function (map, config) {
                         [out._yAxisArrowX, spans.yEnd],
                     ])
                 )
-                .attr('marker-start', hasBidirectionalArrow('y') ? 'url(#arrowhead-start)' : null)
-                .attr('marker-end', 'url(#arrowhead)')
+                .attr('marker-start', hasBidirectionalArrow('y') ? 'url(#em-bivariate-arrowhead-start)' : null)
+                .attr('marker-end', 'url(#em-bivariate-arrowhead)')
         }
     }
 

@@ -32,6 +32,9 @@ Fixes from a code audit.
 - Legend hover: insets highlighted the wrong class of a histogram or nothing in a continuous legend, sparkline legends highlighted other maps on the page, and bivariate maps restored outdated colours.
 - Pattern fill overlays piled up with every redraw.
 - A trivariate map with one part equal to zero in every region showed no colour at all.
+- Trivariate maps ignored `patternFill()`.
+- Totals in the data, such as `EU27_2020` or `EA20`, counted as places: they stretched class breaks, continuous colour scales and symbol sizes, added a count to histograms and could be written as the largest or smallest value.
+- A diverging legend and a bivariate legend on one page shared the arrowhead marker id. The markers are now `em-divergence-arrowhead` and `em-bivariate-arrowhead`.
 
 ## 4.19.2
 

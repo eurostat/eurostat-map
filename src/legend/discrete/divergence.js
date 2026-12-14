@@ -92,7 +92,7 @@ export function drawDivergingLine(out, y, config, scaleTopY, scaleBottomY, range
         // Add arrowhead marker definition
         const defs = container.append('defs')
         defs.append('marker')
-            .attr('id', 'arrowhead')
+            .attr('id', 'em-divergence-arrowhead')
             .attr('markerWidth', markerHeight)
             .attr('markerHeight', markerHeight)
             .attr('refX', 0)
@@ -110,7 +110,7 @@ export function drawDivergingLine(out, y, config, scaleTopY, scaleBottomY, range
             .attr('y1', y)
             .attr('x2', directionLineX)
             .attr('y2', y - upLength)
-            .attr('marker-end', 'url(#arrowhead)')
+            .attr('marker-end', 'url(#em-divergence-arrowhead)')
 
         // Downward line with arrowhead
         container
@@ -120,7 +120,7 @@ export function drawDivergingLine(out, y, config, scaleTopY, scaleBottomY, range
             .attr('y1', bottomY)
             .attr('x2', directionLineX)
             .attr('y2', bottomY + downLength)
-            .attr('marker-end', 'url(#arrowhead)')
+            .attr('marker-end', 'url(#em-divergence-arrowhead)')
 
         // Labels for the upward and downward arrows: either beside the arrow (default) or
         // above/below its head, starting at the arrow's x position ('stacked'); either near
@@ -267,7 +267,7 @@ export function drawHorizontalDivergence(out, config, c) {
 
         const defs = container.append('defs')
         defs.append('marker')
-            .attr('id', 'arrowhead')
+            .attr('id', 'em-divergence-arrowhead')
             .attr('markerWidth', markerHeight)
             .attr('markerHeight', markerHeight)
             .attr('refX', 0)
@@ -298,7 +298,7 @@ export function drawHorizontalDivergence(out, config, c) {
             .attr('y1', yEnd)
             .attr('x2', from - leftLen)
             .attr('y2', yEnd)
-            .attr('marker-end', 'url(#arrowhead)')
+            .attr('marker-end', 'url(#em-divergence-arrowhead)')
         container
             .append('line')
             .attr('class', 'em-legend-diverging-line')
@@ -306,7 +306,7 @@ export function drawHorizontalDivergence(out, config, c) {
             .attr('y1', yEnd)
             .attr('x2', to + rightLen)
             .attr('y2', yEnd)
-            .attr('marker-end', 'url(#arrowhead)')
+            .attr('marker-end', 'url(#em-divergence-arrowhead)')
 
         if (!atExtremes) {
             if (stacked) {

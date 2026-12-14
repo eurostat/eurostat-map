@@ -6,6 +6,7 @@ import { buildSingleLayerMap } from '../../core/stat-map'
 import { registerLayerType } from '../../core/layer-registry'
 import * as TrivariateLegend from '../../legend/choropleth/legend-choropleth-trivariate'
 import { getRegionsSelector, executeForAllInsets, getTextColorForBackground, spaceAsThousandSeparator } from '../../core/utils'
+import { applyPatternFill } from '../../core/decoration/pattern-fill'
 import { ColorMapping, tricoloreSextant, CompositionUtils } from '../../lib/tricolore/src'
 import { parseVennValue, vennMask, vennPalette } from './venn-utils'
 //types
@@ -306,6 +307,9 @@ export const decorateTrivariateChoroplethLayer = function (out, config) {
                 })
                 // Set up mouse events
                 addMouseEventsToRegions(map, regions)
+
+                // after the transition, so that the overlays are copies of the styled regions
+                if (out.patternFill_) applyPatternFill(map, out.patternFill_)
 
                 // update font color for grid cartograms (contrast)
                 if (out.gridCartogram_) {
