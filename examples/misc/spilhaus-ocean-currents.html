@@ -210,7 +210,7 @@
                         const part = line.slice(Math.max(0, i - n), i + n + 1)
                         return [d3.mean(part, (p) => p[0]), d3.mean(part, (p) => p[1])]
                     })
-                    ridge = smooth(smooth(ridge, 3), 3)
+                    ridge = smooth(smooth(smooth(ridge, 3), 3), 3)
                     const area = cells.length * G * G
                     const maxFont = Math.max(9, Math.min(17, 5 + Math.sqrt(area) / 11))
                     const text = continents[k].name.toUpperCase()
@@ -231,7 +231,7 @@
                         }
                         if (!bestRun || bestRun.length < natural * 1.05) continue
                         // wider apart on a long stretch, but never more than half a letter
-                        const spacing = Math.max(0.04, Math.min(0.5, (bestRun.length * 0.82 - natural) / (text.length * font)))
+                        const spacing = Math.max(0.1, Math.min(0.5, (bestRun.length * 0.82 - natural) / (text.length * font)))
                         const textLength = natural + spacing * font * text.length
                         // the stretch of the run under the text, centred
                         const start = (bestRun.length - textLength) / 2
