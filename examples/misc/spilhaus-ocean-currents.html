@@ -3,7 +3,7 @@
     <head>
         <title>Sea surface temperature and currents on a Spilhaus map</title>
         <meta charset="UTF-8" />
-        <meta name="description" content="Real ocean data on a Spilhaus map: NOAA sea surface temperature and NASA OSCAR currents, drawn on your own grid, land and projection." />
+        <meta name="description" content="Real ocean data on a Spilhaus map: NASA OSCAR currents drawn as arrows coloured by NOAA sea surface temperature, on your own geometry and projection." />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <style>
             body {
@@ -15,21 +15,13 @@
                 stroke-width: 0.4px;
             }
             .sea {
-                fill: #f1f2f4; /* shows where the sea surface temperature has no value (near coasts and ice) */
+                fill: #f1f2f4;
                 stroke: none;
             }
-            .cells {
-                stroke: none;
-                shape-rendering: crispEdges; /* no hairlines between neighbouring cells */
-            }
-            .currents {
-                fill: none;
-                stroke: #1f2933;
-                stroke-opacity: 0.8;
-                stroke-linecap: round;
-                stroke-linejoin: round;
+            .arrows {
+                stroke: #fff;
+                stroke-width: 0.3px;
                 vector-effect: non-scaling-stroke;
-                pointer-events: none;
             }
         </style>
     </head>
@@ -57,70 +49,39 @@
                 fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then((r) => r.json()),
             ]).then(([data, world]) => {
                 const land = topojson.feature(world, world.objects.land)
-                const half = data.sstStep / 2
-                const clampLat = (lat) => Math.max(-90, Math.min(90, lat))
-
-                // one square cell per sea surface temperature sample (ocean only: the data has no value over land). Rings run clockwise.
-                const cells = data.sst.map(([lat, lon]) => ({
-                    type: 'Feature',
-                    properties: { id: `${lat}/${lon}` },
-                    geometry: {
-                        type: 'Polygon',
-                        coordinates: [
-                            [
-                                [lon - half, clampLat(lat - half)],
-                                [lon - half, clampLat(lat + half)],
-                                [lon + half, clampLat(lat + half)],
-                                [lon + half, clampLat(lat - half)],
-                                [lon - half, clampLat(lat - half)],
-                            ],
-                        ],
-                    },
-                }))
-                const sstById = Object.fromEntries(data.sst.map(([lat, lon, sst]) => [`${lat}/${lon}`, sst]))
-
-                // one arrow per current vector (u east, v north, m/s): a shaft of 4 degrees per m/s and two barbs
-                const degPerMs = 4
-                const arrows = data.currents.map(([lat, lon, u, v]) => {
+                // one filled arrow per current vector (u east, v north, m/s), coloured by the sea surface temperature at its tail.
+                // The arrow is a polygon in lon/lat degrees: it points the way the water flows and is longer where it flows faster.
+                const arrows = data.currents.map(([lat, lon, u, v, sst], i) => {
+                    const speed = Math.hypot(u, v)
+                    const length = 2.4 + 5 * Math.min(speed, 1.2) // degrees
+                    const dir = Math.atan2(v, u)
                     const cosLat = Math.max(0.2, Math.cos((lat * Math.PI) / 180))
-                    const at = (e, n) => [lon + e / cosLat, lat + n] // east/north offsets in degrees to lon/lat
-                    const tip = [u * degPerMs, v * degPerMs]
-                    const barb = (angle) => {
-                        const c = Math.cos(angle)
-                        const s = Math.sin(angle)
-                        return [tip[0] - 0.35 * (tip[0] * c - tip[1] * s), tip[1] - 0.35 * (tip[0] * s + tip[1] * c)]
-                    }
-                    const a = Math.PI / 7
-                    return {
-                        type: 'Feature',
-                        properties: { speed: Math.hypot(u, v) },
-                        geometry: {
-                            type: 'MultiLineString',
-                            coordinates: [
-                                [at(0, 0), at(...tip)],
-                                [at(...barb(a)), at(...tip), at(...barb(-a))],
-                            ],
-                        },
-                    }
+                    const head = 0.45 * length
+                    const hw = 0.42 // half width of the shaft, 3x for the head
+                    // points in (along, across) the arrow, from its tail
+                    const shape = [[0, -hw], [length - head, -hw], [length - head, -3 * hw], [length, 0], [length - head, 3 * hw], [length - head, hw], [0, hw]]
+                    let ring = shape.map(([x, y]) => {
+                        const e = x * Math.cos(dir) - y * Math.sin(dir)
+                        const n = x * Math.sin(dir) + y * Math.cos(dir)
+                        return [lon + e / cosLat, lat + n]
+                    })
+                    ring.push(ring[0])
+                    const feature = { type: 'Feature', properties: { id: String(i) }, geometry: { type: 'Polygon', coordinates: [ring] } }
+                    if (d3.geoArea(feature) > 2 * Math.PI) ring.reverse() // d3 wants clockwise rings
+                    return feature
                 })
+                const sstById = Object.fromEntries(data.currents.map(([, , , , sst], i) => [String(i), sst]))
 
                 eurostatmap
                     .map('choropleth')
                     .width(size + 260)
                     .height(size + 100)
                     .title('Sea surface temperature and surface currents')
-                    .subtitle(`Spilhaus map, ${data.date}. Arrows: surface currents (the longest are 1 m/s)`)
+                    .subtitle(`Spilhaus map, ${data.date}. Arrows: surface currents, longer when faster, coloured by temperature`)
                     .geometries([
                         { id: 'sea', class: 'sea', features: [{ type: 'Feature', geometry: { type: 'Sphere' } }] },
-                        { id: 'cells', class: 'cells', statisticalRegions: true, features: cells },
+                        { id: 'arrows', class: 'arrows', statisticalRegions: true, features: arrows },
                         { id: 'land', class: 'land', features: land.features },
-                        {
-                            id: 'currents',
-                            class: 'currents',
-                            features: arrows,
-                            // a faster current is a heavier line
-                            onEach: (elements) => elements.attr('stroke-width', (d) => 0.5 + 1.6 * Math.min(1, d.properties.speed)),
-                        },
                     ])
                     .projectionFunction(projection)
                     .zoomExtent([1, 8])
@@ -128,7 +89,7 @@
                     .encoding('fill', { stat: 'sst' })
                     .classificationMethod('threshold')
                     .thresholds([0, 5, 10, 15, 20, 24, 27, 29])
-                    .colors(['#c9d6ea', '#a8c4e0', '#8bc1d4', '#a6d8c1', '#d4e8a8', '#f5e68c', '#f8c46e', '#f09a55', '#e06a4a'])
+                    .colors(['#2c5aa0', '#4a8cc4', '#7fbad6', '#a9d6c0', '#d6e88f', '#f3d65a', '#f5a742', '#e8692f', '#b8301f'])
                     .legend({ title: 'Sea surface temperature (°C)', x: size, y: 120, decimals: 0 })
                     .footnote(
                         'Sources: <a href="https://www.ncei.noaa.gov/products/optimum-interpolation-sst">NOAA OISST v2.1</a>, <a href="https://podaac.jpl.nasa.gov/dataset/OSCAR_L4_OC_third-deg">NASA/JPL OSCAR</a>, both thinned to a coarse grid. Projection: Spilhaus (<a href="https://observablehq.com/@toja/spilhaus-world-ocean-map-in-a-square">T. Jarmuz</a>)'
