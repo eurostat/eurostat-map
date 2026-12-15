@@ -3,7 +3,7 @@
     <head>
         <title>Sea surface temperature and currents on a Spilhaus map</title>
         <meta charset="UTF-8" />
-        <meta name="description" content="Real ocean data on a Spilhaus map: NASA OSCAR currents drawn as arrows coloured by NOAA sea surface temperature, on your own geometry and projection." />
+        <meta name="description" content="Real ocean data on a Spilhaus map: NASA OSCAR currents drawn as streamlines coloured by NOAA sea surface temperature, on your own geometry and projection." />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <style>
             body {
@@ -18,28 +18,39 @@
                 fill: #f1f2f4;
                 stroke: none;
             }
-            .em-label-continents {
-                fill: #5d574b;
-                font-size: 12px;
-                font-weight: 700;
-                letter-spacing: 2px;
-            }
-            .em-label-continents-sm {
-                fill: #5d574b;
-                font-size: 9.5px;
-                font-weight: 700;
-                letter-spacing: 1px;
-            }
-            .em-label-continents-xs {
-                fill: #5d574b;
-                font-size: 8px;
-                font-weight: 700;
-                letter-spacing: 0.5px;
-            }
-            .arrows {
+            .streamlines {
                 stroke: #fff;
                 stroke-width: 0.3px;
                 vector-effect: non-scaling-stroke;
+            }
+            .equator {
+                fill: none;
+                stroke: #5d574b;
+                stroke-width: 1px;
+                stroke-dasharray: 1 4;
+                stroke-linecap: round;
+                vector-effect: non-scaling-stroke;
+                pointer-events: none;
+            }
+            .em-label-continents,
+            .em-label-continents-sm,
+            .em-label-continents-xs,
+            .em-label-equator {
+                fill: #5d574b;
+                font-weight: 700;
+            }
+            .em-label-continents {
+                font-size: 12px;
+                letter-spacing: 2px;
+            }
+            .em-label-continents-sm,
+            .em-label-equator {
+                font-size: 9.5px;
+                letter-spacing: 1px;
+            }
+            .em-label-continents-xs {
+                font-size: 8px;
+                letter-spacing: 0.5px;
             }
         </style>
     </head>
@@ -51,71 +62,61 @@
         <script src="https://cdn.jsdelivr.net/npm/d3-geo@3"></script>
         <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
         <script src="spilhaus/spilhaus-projection.js"></script>
+        <script src="spilhaus/streamlines.js"></script>
         <script>
             const size = 800
-            // continent labels: a nominal lon/lat and how far (px) the label may move from it
-            const continents = [
-                ['North America', -108, 61, 90],
-                ['South America', -60, -15, 90],
-                ['Europe', 15, 50, 60],
-                ['Africa', 20, 5, 60],
-                ['Asia', 90, 50, 120],
-                ['Australia', 134, -25, 60],
-                ['Antarctica', 80, -85, 60],
-            ]
+            const mapLeft = 20
+            const mapTop = 110
             const mapRight = size - 20
             const mapBottom = size + 80
-            const legendBox = [size - 175, 110, size, 345] // x0, y0, x1, y1 of the legend, which labels must not touch
-            // text sizes to try, largest first (each has a CSS class): small continents get smaller labels
-            const labelSizes = [
-                { font: 12, spacing: 2, class: 'continents', landShare: 1 },
-                { font: 9.5, spacing: 1, class: 'continents-sm', landShare: 1 },
-                { font: 8, spacing: 0.5, class: 'continents-xs', landShare: 1 },
-                // last resort for a small continent: the text turned upright
-                { font: 9.5, spacing: 1, class: 'continents-sm', landShare: 1, rotate: -90 },
-                { font: 8, spacing: 0.5, class: 'continents-xs', landShare: 1, rotate: -90 },
-            ]
-
             // the Spilhaus projection is a D3 projection: the map takes it as it is, so it also sets the size of the square
             const projection = spilhausSquare().fitExtent(
                 [
-                    [20, 100],
-                    [size - 20, size + 80],
+                    [mapLeft, mapTop - 10],
+                    [mapRight, mapBottom],
                 ],
                 { type: 'Sphere' }
             )
+
+            // continent labels: a nominal lon/lat, how far (px) the label may move from it, and which lon/lat count as that
+            // continent (rough boxes: land is one piece from Africa to Asia, so the shape alone cannot tell them apart)
+            const continents = [
+                { name: 'North America', at: [-108, 61], reach: 110, is: (lon, lat) => lon > -170 && lon < -50 && lat > 7 },
+                { name: 'South America', at: [-60, -15], reach: 90, is: (lon, lat) => lon > -82 && lon < -34 && lat < 12.5 && lat > -56 },
+                { name: 'Europe', at: [15, 50], reach: 80, is: (lon, lat) => lon > -11 && lon < 40 && lat > 37.5 },
+                { name: 'Africa', at: [20, 5], reach: 70, is: (lon, lat) => lon > -18 && lon < 52 && lat < 37 && lat > -35 && (lon < 34.5 || lat < 12.5) },
+                { name: 'Asia', at: [90, 50], reach: 130, is: (lon, lat) => lat > 5 && ((lon > 34.5 && lat > 12.5) || lon > 52) && !(lon < 40 && lat > 37.5) },
+                { name: 'Australia', at: [134, -25], reach: 60, margin: 0, is: (lon, lat) => lon > 112 && lon < 155 && lat > -44 && lat < -10 },
+                { name: 'Antarctica', at: [80, -85], reach: 70, is: (lon, lat) => lat < -62 },
+            ]
+            // text sizes to try, largest first (each has a CSS class): small continents get smaller labels
+            const labelSizes = [
+                { font: 12, spacing: 2, class: 'continents' },
+                { font: 9.5, spacing: 1, class: 'continents-sm' },
+                { font: 8, spacing: 0.5, class: 'continents-xs' },
+                // last resort for a small continent: the text turned upright
+                { font: 9.5, spacing: 1, class: 'continents-sm', rotate: -90 },
+                { font: 8, spacing: 0.5, class: 'continents-xs', rotate: -90 },
+            ]
+            const textWidth = (text, s) => text.length * (s.font * 0.78 + s.spacing) + 4
 
             Promise.all([
                 fetch('spilhaus/spilhaus-ocean-data.json').then((r) => r.json()), // see spilhaus/fetch-data.mjs
                 fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json').then((r) => r.json()),
             ]).then(([data, world]) => {
                 const land = topojson.feature(world, world.objects.land)
-                // one filled arrow per current vector (u east, v north, m/s), coloured by the sea surface temperature at its tail.
-                // The arrow is a polygon in lon/lat degrees: it points the way the water flows and is longer where it flows faster.
-                const arrows = data.currents.map(([lat, lon, u, v, sst], i) => {
-                    const speed = Math.hypot(u, v)
-                    const length = 2.4 + 5 * Math.min(speed, 1.2) // degrees
-                    const dir = Math.atan2(v, u)
-                    const cosLat = Math.max(0.2, Math.cos((lat * Math.PI) / 180))
-                    const head = 0.45 * length
-                    const hw = 0.42 // half width of the shaft, 3x for the head
-                    // points in (along, across) the arrow, from its tail
-                    const shape = [[0, -hw], [length - head, -hw], [length - head, -3 * hw], [length, 0], [length - head, 3 * hw], [length - head, hw], [0, hw]]
-                    let ring = shape.map(([x, y]) => {
-                        const e = x * Math.cos(dir) - y * Math.sin(dir)
-                        const n = x * Math.sin(dir) + y * Math.cos(dir)
-                        return [lon + e / cosLat, lat + n]
-                    })
-                    ring.push(ring[0])
-                    const feature = { type: 'Feature', properties: { id: String(i), lat, lon, speed, sst }, geometry: { type: 'Polygon', coordinates: [ring] } }
-                    if (d3.geoArea(feature) > 2 * Math.PI) ring.reverse() // d3 wants clockwise rings
-                    return feature
-                })
-                const sstById = Object.fromEntries(data.currents.map(([, , , , sst], i) => [String(i), sst]))
 
-                // put each label on land: the nearest spot to its nominal place where the whole text box is on land,
-                // inside the map and clear of the legend and of the other labels
-                // (land is drawn once on an off-screen canvas, then looked up by pixel)
+                // ---- the data: streamlines of the OSCAR currents (slow water left out), coloured by the temperature
+                const streamlines = oceanStreamlines(data, { minSpeed: 0.1 })
+                const sstById = Object.fromEntries(streamlines.map((f) => [f.properties.id, f.properties.sst]))
+
+                // ---- the equator: a dotted line, drawn on top of the land
+                const equator = {
+                    type: 'Feature',
+                    geometry: { type: 'LineString', coordinates: d3.range(-180, 181, 1).map((lon) => [lon, 0]) },
+                }
+
+                // ---- labels. Land is drawn once on an off-screen canvas, then looked up by pixel
                 const canvas = document.createElement('canvas')
                 canvas.width = size
                 canvas.height = size + 80
@@ -124,48 +125,103 @@
                 d3.geoPath(projection, ctx)(land)
                 ctx.fill()
                 const onLand = (x, y) => ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data[3] > 0
-                const placed = []
+                const placed = [] // boxes [x0, y0, x1, y1] of the labels so far
+                const hits = (box, q, margin) => box[2] + margin > q[0] && box[0] - margin < q[2] && box[3] + margin > q[1] && box[1] - margin < q[3]
+                const legendBox = [size - 300, mapTop, size, mapTop + 185] // x0, y0, x1, y1 of the legend, which labels must not touch
+
+                // each continent label: the nearest spot to its nominal place where the whole text box is on land, on that
+                // continent, inside the map and clear of the legend and of the other labels
                 const continentLabels = continents
-                    .map(([text, lon, lat, reach]) => {
-                        const label = text.toUpperCase()
-                        const [nx, ny] = projection([lon, lat])
-                        for (const size of labelSizes) {
-                            const length = label.length * (size.font * 0.78 + size.spacing) + 4
-                            const w = size.rotate ? size.font + 3 : length
-                            const h = size.rotate ? length : size.font + 3
+                    .map(({ name, at, reach, is, margin = 1 }) => {
+                        const text = name.toUpperCase()
+                        const [nx, ny] = projection(at)
+                        for (const s of labelSizes) {
+                            const length = textWidth(text, s)
+                            const w = s.rotate ? s.font + 3 : length
+                            const h = s.rotate ? length : s.font + 3
                             let best
-                            for (let y = 110 + h / 2; y <= mapBottom - h / 2; y += 3) {
-                                for (let x = 20 + w / 2; x <= mapRight - w / 2; x += 3) {
+                            for (let y = mapTop + h / 2; y <= mapBottom - h / 2; y += 3) {
+                                for (let x = mapLeft + w / 2; x <= mapRight - w / 2; x += 3) {
                                     const d = Math.hypot(x - nx, y - ny)
                                     if (d > reach || (best && d >= best.d)) continue
                                     const box = [x - w / 2, y - h / 2, x + w / 2, y + h / 2]
-                                    if (box[2] > legendBox[0] && box[0] < legendBox[2] && box[3] > legendBox[1] && box[1] < legendBox[3]) continue
-                                    if (placed.some((q) => box[2] + 6 > q[0] && box[0] - 6 < q[2] && box[3] + 6 > q[1] && box[1] - 6 < q[3])) continue
-                                    let total = 0
-                                    let land = 0
-                                    for (let sy = box[1]; sy <= box[3]; sy += 3) for (let sx = box[0]; sx <= box[2]; sx += 4) (total++, onLand(sx, sy) && land++)
-                                    if (land >= total * size.landShare) best = { x, y, d, box }
+                                    if (hits(box, legendBox, 0) || placed.some((q) => hits(box, q, 6))) continue
+                                    let ok = true
+                                    // (the text plus a margin of 1px, 0 for the smallest continent, must be on land)
+                                    for (let sy = box[1] - margin; ok && sy <= box[3] + margin; sy += 2) {
+                                        for (let sx = box[0] - margin; ok && sx <= box[2] + margin; sx += 3) {
+                                            const lonLat = onLand(sx, sy) && projection.invert([sx, sy])
+                                            ok = !!lonLat && is(lonLat[0], lonLat[1])
+                                        }
+                                    }
+                                    if (ok) best = { x, y, d, box }
                                 }
                             }
                             if (best) {
                                 placed.push(best.box)
-                                const [x, y] = projection.invert([best.x, best.y])
-                                return { text: label, x, y, class: size.class, rotate: size.rotate }
+                                const [lon, lat] = projection.invert([best.x, best.y])
+                                return { text, x: lon, y: lat, class: s.class, rotate: s.rotate }
                             }
                         }
                     })
                     .filter(Boolean)
+
+                // the equator label: along the line, on the longest stretch of land that is free of other labels
+                const equatorLabel = (() => {
+                    const s = labelSizes[1]
+                    const text = 'EQUATOR'
+                    const length = textWidth(text, s)
+                    const px = d3.range(-180, 180.01, 0.25).map((lon) => ({ lon, p: projection([lon, 0]) }))
+                    const usable = px.map(({ p }) => onLand(p[0], p[1]) && !placed.some((q) => p[0] > q[0] - 8 && p[0] < q[2] + 8 && p[1] > q[1] - 8 && p[1] < q[3] + 8) && !(p[0] > legendBox[0] && p[1] < legendBox[3]))
+                    let best
+                    for (let i = 0; i < px.length; i++) {
+                        if (!usable[i]) continue
+                        let j = i
+                        // a run of usable points that is one smooth stretch of the line (no jump across the map edge)
+                        while (j + 1 < px.length && usable[j + 1] && Math.hypot(px[j + 1].p[0] - px[j].p[0], px[j + 1].p[1] - px[j].p[1]) < 5) j++
+                        const run = px.slice(i, j + 1)
+                        const runLength = run.reduce((acc, q, k) => (k ? acc + Math.hypot(q.p[0] - run[k - 1].p[0], q.p[1] - run[k - 1].p[1]) : 0), 0)
+                        if (runLength >= length + 16 && (!best || runLength > best.runLength)) best = { run, runLength }
+                        i = j
+                    }
+                    if (!best) return null
+                    const mid = best.run[Math.floor(best.run.length / 2)]
+                    const a = best.run[Math.max(0, Math.floor(best.run.length / 2) - 8)].p
+                    const b = best.run[Math.min(best.run.length - 1, Math.floor(best.run.length / 2) + 8)].p
+                    let angle = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
+                    if (angle > 90) angle -= 180
+                    if (angle < -90) angle += 180
+                    return { text, x: mid.lon, y: 0, class: 'equator', rotate: angle }
+                })()
+
+                // ---- the key of the line width: how fast the water flows
+                const pxPerDegree = Math.hypot(...projection([80, -60]).map((v, i) => v - projection([80, -61])[i])) // near the middle of the map
+                const speedKey = [0.2, 0.5, 1].map((speed) => ({
+                    label: `${speed} m/s`,
+                    draw: (swatch, { width, height }) => {
+                        // the same shape as a streamline: it grows towards its head, which is an arrow tip
+                        const hw = oceanStreamlines.halfWidth(speed) * pxPerDegree
+                        const tip = Math.min(width, hw * 3.2)
+                        const neck = width - tip
+                        const mid = height / 2
+                        swatch
+                            .append('path')
+                            .attr('d', `M0,${mid - hw * 0.3} L${neck},${mid - hw} L${neck},${mid - hw * 2.4} L${width},${mid} L${neck},${mid + hw * 2.4} L${neck},${mid + hw} L0,${mid + hw * 0.3} Z`)
+                            .attr('fill', '#7d7d7d')
+                    },
+                }))
 
                 eurostatmap
                     .map('choropleth')
                     .width(size)
                     .height(size + 100)
                     .title('Sea surface temperature and surface currents')
-                    .subtitle(`Spilhaus map, ${data.date}. Arrows: surface currents, longer when faster, coloured by temperature`)
+                    .subtitle(`Spilhaus map, ${data.date}. Streamlines follow the currents (water slower than 0.1 m/s is left out)`)
                     .geometries([
                         { id: 'sea', class: 'sea', features: [{ type: 'Feature', geometry: { type: 'Sphere' } }] },
-                        { id: 'arrows', class: 'arrows', statisticalRegions: true, features: arrows },
+                        { id: 'streamlines', class: 'streamlines', statisticalRegions: true, features: streamlines },
                         { id: 'land', class: 'land', features: land.features },
+                        { id: 'equator', class: 'equator', features: [equator] },
                     ])
                     .projectionFunction(projection)
                     .zoomExtent([1, 8])
@@ -174,19 +230,27 @@
                     .classificationMethod('threshold')
                     .thresholds([0, 5, 10, 15, 20, 24, 27, 29])
                     .colors(['#2c5aa0', '#4a8cc4', '#7fbad6', '#a9d6c0', '#d6e88f', '#f3d65a', '#f5a742', '#e8692f', '#b8301f'])
-                    .legend({ title: 'Temperature (°C)', x: size - 165, y: 116, shapeHeight: 17, noData: false, decimals: 0 })
-                    .labels({
-                        labels: continentLabels,
-                        backgrounds: false,
-                        halos: false,
+                    .legend({
+                        title: 'Temperature (°C)',
+                        x: size - 290,
+                        y: mapTop + 6,
+                        orientation: 'horizontal',
+                        width: 255,
+                        shapeWidth: 30,
+                        shapeHeight: 14,
+                        noData: false,
+                        decimals: 0,
+                        extraTitle: 'Current speed',
+                        extraItems: speedKey,
                     })
+                    .labels({ labels: [...continentLabels, ...(equatorLabel ? [equatorLabel] : [])], backgrounds: false, halos: false })
                     .tooltip({
                         textFunction: ({ properties: p }) => {
                             const place = `${Math.abs(p.lat)}°${p.lat < 0 ? 'S' : 'N'} ${Math.abs(p.lon)}°${p.lon < 0 ? 'W' : 'E'}`
-                            return `<div class="em-tooltip-bar"><b>Sea at ${place}</b></div>
+                            return `<div class="em-tooltip-bar"><b>Current near ${place}</b></div>
                                 <div class="em-tooltip-text"><table class="em-tooltip-table"><tbody>
                                     <tr><td>Temperature</td><td>${p.sst.toFixed(1)} °C</td></tr>
-                                    <tr><td>Current</td><td>${p.speed.toFixed(2)} m/s</td></tr>
+                                    <tr><td>Speed</td><td>${p.speed.toFixed(2)} m/s</td></tr>
                                 </tbody></table></div>`
                         },
                     })

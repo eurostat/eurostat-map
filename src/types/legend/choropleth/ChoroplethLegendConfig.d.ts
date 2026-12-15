@@ -1,11 +1,21 @@
 import type { LegendConfig } from '../LegendConfig'
 import type { HistogramLegendConfig } from './HistogramLegendConfig'
+import type { ExtraLegendItem } from '../../core/ExtraLegendItem'
 
 /**
  * Configuration for choropleth map legends.
  * Supports discrete, continuous, diverging, and histogram legend variants.
  */
 export interface ChoroplethLegendConfig extends LegendConfig {
+    /**
+     * Extra rows below the legend, for marks the colour legend does not explain (such as the width of custom geometry).
+     * `draw` receives a d3 selection of a `<g>` one swatch big and draws the swatch into it.
+     */
+    extraItems?: ExtraLegendItem[]
+
+    /** Title above the `extraItems`. */
+    extraTitle?: string
+
     /** Padding between the legend title and the legend body in pixels. @default 5 */
     titlePadding?: number
 

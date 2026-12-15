@@ -2,6 +2,7 @@
 import { select } from 'd3-selection'
 import * as Legend from '../legend'
 import { appendPatternFillLegend } from '../legend-pattern-fill'
+import { appendExtraItems } from '../legend-extra-items'
 import { createHistogramLegend } from './legend-histogram'
 import { createContinuousLegend } from '../legend-continuous'
 import { drawDiscreteLegend, buildDiscreteLabelFormatter, resolveDecimals } from '../legend-discrete'
@@ -141,6 +142,9 @@ export const legend = function (map, config = {}) {
                     .attr('transform', `translate(${out.getBaseX()}, ${legendHeight + out.boxPadding + 5})`)
                 appendPatternFillLegend(out, patternContainer)
             }
+
+            // Custom items (extraItems) BELOW everything else: a title and one row per item
+            if (out.extraItems?.length) appendExtraItems(out)
 
             // Set legend box dimensions
             out.setBoxDimension()

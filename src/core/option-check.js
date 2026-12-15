@@ -41,6 +41,8 @@ export const LEGEND_OPTIONS = [
     'curveX',
     'curveY',
     'decimals',
+    'extraItems',
+    'extraTitle',
     'decorate',
     'divergingArrowLength',
     'divergingLineLength',
