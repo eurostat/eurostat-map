@@ -191,7 +191,14 @@
                     const sxx = d3.sum(pts, (p) => (p[0] - mx) ** 2)
                     const syy = d3.sum(pts, (p) => (p[1] - my) ** 2)
                     const sxy = d3.sum(pts, (p) => (p[0] - mx) * (p[1] - my))
-                    const theta = 0.5 * Math.atan2(2 * sxy, sxx - syy)
+                    const pca = 0.5 * Math.atan2(2 * sxy, sxx - syy)
+                    // the ridge across an axis at this angle: the cell of greatest clearance in each slice, smoothed
+                    // so that the text bends gently
+                    const smooth = (line, n) => line.map((_, i) => {
+                        const part = line.slice(Math.max(0, i - n), i + n + 1)
+                        return [d3.mean(part, (p) => p[0]), d3.mean(part, (p) => p[1])]
+                    })
+                    const ridgeAlong = (theta) => {
                     const ux = Math.cos(theta)
                     const uy = Math.sin(theta)
                     const bins = new Map()
@@ -204,24 +211,39 @@
                         if (!b || cl > b.cl) bins.set(t, { x, y, cl })
                     })
                     const ts = [...bins.keys()].sort((a, b) => a - b)
-                    let ridge = ts.map((t) => [bins.get(t).x, bins.get(t).y])
-                    // smooth the ridge so that the text bends gently
-                    const smooth = (line, n) => line.map((_, i) => {
-                        const part = line.slice(Math.max(0, i - n), i + n + 1)
-                        return [d3.mean(part, (p) => p[0]), d3.mean(part, (p) => p[1])]
-                    })
-                    ridge = smooth(smooth(smooth(ridge, 3), 3), 3)
+                    const ridge = ts.map((t) => [bins.get(t).x, bins.get(t).y])
+                    return smooth(smooth(smooth(ridge, 3), 3), 3)
+                    }
                     const area = cells.length * G * G
                     const maxFont = Math.max(9, Math.min(17, 5 + Math.sqrt(area) / 11))
                     const text = continents[k].name.toUpperCase()
-                    for (let font = maxFont; font >= 7; font -= 0.5) {
+                    // horizontal text reads best: first look for a label that is nearly level, along the long axis or one of
+                    // a few flatter ones (a tall continent like South America then gets a smaller, level name), and only if
+                    // that leaves the letters tiny let the text climb steeply along the continent
+                    const flat = [0, -0.35, 0.35, -0.7, 0.7]
+                    const attempts = [
+                        { axes: [pca, ...flat], tilt: 0.7, minFont: 8.5 },
+                        { axes: [pca, ...flat], tilt: 0.7, minFont: 7 },
+                        { axes: [pca, ...flat], tilt: 2, minFont: 7 },
+                    ]
+                    for (const { axes, tilt, minFont } of attempts) {
+                        const ridges = axes.map(ridgeAlong)
+                        for (let font = maxFont; font >= minFont; font -= 0.5) {
+                            for (const ridge of ridges) {
+                                const r = fitOnRidge(ridge, font, tilt)
+                                if (r) return r
+                            }
+                        }
+                    }
+                    return null
+                    function fitOnRidge(ridge, font, tilt) {
                         const need = font * 0.55 + 1.5 // clearance the letters need on each side of the line
                         const natural = textWidth(text, font, 0)
                         // runs of the ridge that are wide enough and unbroken
                         let i = 0
                         let bestRun
                         while (i < ridge.length) {
-                            if (clearAt(...ridge[i]) < need) { i++; continue }
+                            if (clearAt(...ridge[i]) < need) { i++; continue } // (a loop continue, kept)
                             let j = i
                             while (j + 1 < ridge.length && clearAt(...ridge[j + 1]) >= need && Math.hypot(ridge[j + 1][0] - ridge[j][0], ridge[j + 1][1] - ridge[j][1]) < 2.5 * G) j++
                             const run = ridge.slice(i, j + 1)
@@ -229,7 +251,7 @@
                             if (!bestRun || length > bestRun.length) bestRun = { run, length }
                             i = j + 1
                         }
-                        if (!bestRun || bestRun.length < natural * 1.05) continue
+                        if (!bestRun || bestRun.length < natural * 1.05) return null
                         // wider apart on a long stretch, but never more than half a letter
                         const spacing = Math.max(0.1, Math.min(0.5, (bestRun.length * 0.82 - natural) / (text.length * font)))
                         const textLength = natural + spacing * font * text.length
@@ -241,7 +263,7 @@
                             if (n) along += Math.hypot(p[0] - bestRun.run[n - 1][0], p[1] - bestRun.run[n - 1][1])
                             if (along >= start - G && along <= start + textLength + G) line.push(p)
                         })
-                        if (line.length < 2) continue
+                        if (line.length < 2) return null
                         // the letters must stay on the continent: check both sides of the line, along its whole length
                         const onSides = line.every((p, n) => {
                             const q = line[Math.max(0, n - 1)]
@@ -250,12 +272,14 @@
                             const h = font * 0.5 + 1
                             return [-1, 1].every((side) => clearAt(p[0] - ((r[1] - q[1]) / l) * h * side, p[1] + ((r[0] - q[0]) / l) * h * side) > 0)
                         })
-                        if (!onSides) continue
+                        if (!onSides) return null
                         // read left to right
                         if (line[0][0] > line[line.length - 1][0]) line.reverse()
+                        const first = line[0]
+                        const last = line[line.length - 1]
+                        if (Math.abs(Math.atan2(last[1] - first[1], last[0] - first[0])) > tilt) return null
                         return { text, font, spacing, line }
                     }
-                    return null
                 }
                 const continentLabels = continents
                     .map((_, k) => {
