@@ -23,14 +23,20 @@
                 stroke-width: 0.3px;
                 vector-effect: non-scaling-stroke;
             }
-            .equator {
+            .equator,
+            .equator-casing {
                 fill: none;
-                stroke: #5d574b;
-                stroke-width: 1px;
-                stroke-dasharray: 1 4;
-                stroke-linecap: round;
+                stroke: #2b2820;
+                stroke-width: 1.6px;
+                stroke-dasharray: 5 4;
                 vector-effect: non-scaling-stroke;
                 pointer-events: none;
+            }
+            .equator-casing {
+                stroke: #fff;
+                stroke-opacity: 0.85;
+                stroke-width: 3.6px;
+                stroke-dasharray: none;
             }
             .em-label-continents,
             .em-label-continents-sm,
@@ -38,6 +44,9 @@
             .em-label-equator {
                 fill: #5d574b;
                 font-weight: 700;
+            }
+            .em-label-equator {
+                fill: #2b2820;
             }
             .em-label-continents {
                 font-size: 12px;
@@ -191,7 +200,10 @@
                     let angle = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
                     if (angle > 90) angle -= 180
                     if (angle < -90) angle += 180
-                    return { text, x: mid.lon, y: 0, class: 'equator', rotate: angle }
+                    // sit just above the line, not on it, so the dashes do not run through the letters
+                    const r = (angle * Math.PI) / 180
+                    const [lon, lat] = projection.invert([mid.p[0] + Math.sin(r) * 9, mid.p[1] - Math.cos(r) * 9])
+                    return { text, x: lon, y: lat, class: 'equator', rotate: angle }
                 })()
 
                 // ---- the key of the line width: how fast the water flows
@@ -221,6 +233,7 @@
                         { id: 'sea', class: 'sea', features: [{ type: 'Feature', geometry: { type: 'Sphere' } }] },
                         { id: 'streamlines', class: 'streamlines', statisticalRegions: true, features: streamlines },
                         { id: 'land', class: 'land', features: land.features },
+                        { id: 'equator-casing', class: 'equator-casing', features: [equator] },
                         { id: 'equator', class: 'equator', features: [equator] },
                     ])
                     .projectionFunction(projection)
