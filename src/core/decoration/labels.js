@@ -34,6 +34,27 @@ const geographicLabelColorsByClass = (map) =>
 // ─── Public API ──────────────────────────────────────────────────────────────
 
 /**
+ * A label with `path` is set along that line (points in the same coordinates as its x, y), so it can follow the shape of
+ * what it names. Both the label and its halo read the same hidden path, kept in the halo group.
+ */
+const labelPathId = (map, labels, d) => `em-label-path-${map.svgId_}-${labels.indexOf(d)}`
+const labelPathD = (map, d) => 'M' + d.path.map((p) => map._projection(p).join(',')).join('L')
+/** Puts the text of a label in its element: plain, or along its path (centred on it, with the line through the letters' middle). */
+function setLabelText(el, map, labels, d) {
+    if (!d.path) return el.text(d.text)
+    el.attr('dy', '0.35em')
+        .style('text-anchor', 'middle')
+        .style('font-size', d.fontSize ? `${d.fontSize}px` : null)
+        .style('letter-spacing', d.letterSpacing != null ? `${d.letterSpacing}em` : null)
+        .attr('font-size', d.fontSize ?? null)
+        .append('textPath')
+        .attr('href', '#' + labelPathId(map, labels, d))
+        .attr('startOffset', '50%')
+        .text(d.text)
+    return el
+}
+
+/**
  * @function addLabelsToMap
  * @param map eurostatmap map instance
  * @param zg zoomgroup (d3 selection of zoomable elements)
@@ -68,6 +89,18 @@ export const addLabelsToMap = function (map, zg) {
               labelsArray.filter((d) => !d.background)
             : labelsArray.filter((d) => d.class === 'seas')
 
+        // the lines that labels with a `path` are set along
+        halog
+            .selectAll('path.em-label-path')
+            .data(labelsArray.filter((d) => d.path))
+            .enter()
+            .append('path')
+            .attr('class', 'em-label-path')
+            .attr('id', (d) => labelPathId(map, labelsArray, d))
+            .attr('d', (d) => labelPathD(map, d))
+            .style('fill', 'none')
+            .style('stroke', 'none')
+
         if (haloLabels.length) {
             halog
                 .selectAll('text')
@@ -76,19 +109,21 @@ export const addLabelsToMap = function (map, zg) {
                 .append('text')
                 .attr('id', (d) => 'em-label-halo-' + d.text.replace(/\s+/g, '-'))
                 .attr('class', (d) => 'em-label-halo em-label-halo-' + d.class)
-                .attr('x', (d) => (d.rotate ? 0 : map._projection([d.x, d.y])[0]))
-                .attr('y', (d) => (d.rotate ? 0 : map._projection([d.x, d.y])[1]))
+                .attr('x', (d) => (d.rotate || d.path ? 0 : map._projection([d.x, d.y])[0]))
+                .attr('y', (d) => (d.rotate || d.path ? 0 : map._projection([d.x, d.y])[1]))
                 .attr('dx', (d) => d.dx ?? null)
                 .attr('dy', (d) => d.dy ?? -7)
                 .style('text-anchor', (d) => d.anchor ?? null)
                 .attr('transform', (d) => {
-                    if (d.rotate) {
+                    if (d.rotate && !d.path) {
                         const [x, y] = map._projection([d.x, d.y])
                         return `translate(${x},${y}) rotate(${d.rotate})`
                     }
                     return 'rotate(0)'
                 })
-                .text((d) => d.text)
+                .each(function (d) {
+                    setLabelText(select(this), map, labelsArray, d)
+                })
 
             // Keep the halo legible against a custom label colour, same reasoning as the stat
             // label halo fix - a light label colour needs a dark halo and vice versa. Must be
@@ -109,6 +144,7 @@ export const addLabelsToMap = function (map, zg) {
             .append('g')
             .attr('class', 'em-geographic-label')
             .attr('transform', (d) => {
+                if (d.path) return null // its text is set along a path in map coordinates
                 const [x, y] = map._projection([d.x, d.y])
                 return `translate(${x},${y})${d.rotate ? ` rotate(${d.rotate})` : ''}`
             })
@@ -122,7 +158,9 @@ export const addLabelsToMap = function (map, zg) {
             .attr('dx', (d) => d.dx ?? null)
             .attr('dy', (d) => d.dy ?? -7)
             .style('text-anchor', (d) => d.anchor ?? null)
-            .text((d) => d.text)
+            .each(function (d) {
+                setLabelText(select(this), map, labelsArray, d)
+            })
 
         // a dot on the location the label names
         labelItems

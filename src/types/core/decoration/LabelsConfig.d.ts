@@ -25,7 +25,16 @@ export interface Label {
      * with it, to its top right with `anchor: 'start'` or else to its middle.
      */
     follow?: string
+    /** Letter spacing in pixels; in em for a label with `path`. */
     letterSpacing?: number
+    /**
+     * Set the label along this line instead of on a point: points `[x, y]` in the same coordinates as `x` and `y`
+     * (give those as a point on the line, e.g. its middle). The text is centred on the line, which it follows, so a
+     * continent or a river can be named along its shape. The label then scales with the map when it is zoomed.
+     */
+    path?: [number, number][]
+    /** Font size in pixels, for a label with `path`. */
+    fontSize?: number
     /** Country code, when this label represents a country. */
     cc?: string
 }

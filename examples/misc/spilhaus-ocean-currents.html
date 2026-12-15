@@ -38,28 +38,22 @@
                 stroke-width: 3.6px;
                 stroke-dasharray: none;
             }
+            /* continent and equator names: bold, widely spaced capitals (sizes and spacing are set per label), with a halo */
             .em-label-continents,
-            .em-label-continents-sm,
-            .em-label-continents-xs,
             .em-label-equator {
-                fill: #5d574b;
+                fill: #4d483d;
                 font-weight: 700;
+                opacity: 1;
+            }
+            .em-label-halo-continents,
+            .em-label-halo-equator {
+                stroke: #f3f0e8;
+                stroke-width: 3px;
+                stroke-linejoin: round;
+                opacity: 0.9;
             }
             .em-label-equator {
                 fill: #2b2820;
-            }
-            .em-label-continents {
-                font-size: 12px;
-                letter-spacing: 2px;
-            }
-            .em-label-continents-sm,
-            .em-label-equator {
-                font-size: 9.5px;
-                letter-spacing: 1px;
-            }
-            .em-label-continents-xs {
-                font-size: 8px;
-                letter-spacing: 0.5px;
             }
         </style>
     </head>
@@ -87,27 +81,19 @@
                 { type: 'Sphere' }
             )
 
-            // continent labels: a nominal lon/lat, how far (px) the label may move from it, and which lon/lat count as that
-            // continent (rough boxes: land is one piece from Africa to Asia, so the shape alone cannot tell them apart)
+            // continent labels: which lon/lat count as which continent (rough boxes: land is one piece from Africa to Asia, so
+            // the shape alone cannot tell them apart). Each label is then set along the middle of its continent's shape
             const continents = [
-                { name: 'North America', at: [-108, 61], reach: 110, is: (lon, lat) => lon > -170 && lon < -50 && lat > 7 },
-                { name: 'South America', at: [-60, -15], reach: 90, is: (lon, lat) => lon > -82 && lon < -34 && lat < 12.5 && lat > -56 },
-                { name: 'Europe', at: [15, 50], reach: 80, is: (lon, lat) => lon > -11 && lon < 40 && lat > 37.5 },
-                { name: 'Africa', at: [20, 5], reach: 70, is: (lon, lat) => lon > -18 && lon < 52 && lat < 37 && lat > -35 && (lon < 34.5 || lat < 12.5) },
-                { name: 'Asia', at: [90, 50], reach: 130, is: (lon, lat) => lat > 5 && ((lon > 34.5 && lat > 12.5) || lon > 52) && !(lon < 40 && lat > 37.5) },
-                { name: 'Australia', at: [134, -25], reach: 60, margin: 0, is: (lon, lat) => lon > 112 && lon < 155 && lat > -44 && lat < -10 },
-                { name: 'Antarctica', at: [80, -85], reach: 70, is: (lon, lat) => lat < -62 },
+                { name: 'North America', is: (lon, lat) => lon > -170 && lon < -50 && lat > 7 },
+                { name: 'South America', is: (lon, lat) => lon > -82 && lon < -34 && lat < 12.5 && lat > -56 },
+                { name: 'Europe', is: (lon, lat) => lon > -11 && lon < 40 && lat > 37.5 },
+                { name: 'Africa', is: (lon, lat) => lon > -18 && lon < 52 && lat < 37 && lat > -35 && (lon < 34.5 || lat < 12.5) },
+                { name: 'Asia', is: (lon, lat) => lat > 5 && ((lon > 34.5 && lat > 12.5) || lon > 52) && !(lon < 40 && lat > 37.5) },
+                { name: 'Australia', is: (lon, lat) => lon > 112 && lon < 155 && lat > -44 && lat < -10 },
+                { name: 'Antarctica', is: (lon, lat) => lat < -62 },
             ]
-            // text sizes to try, largest first (each has a CSS class): small continents get smaller labels
-            const labelSizes = [
-                { font: 12, spacing: 2, class: 'continents' },
-                { font: 9.5, spacing: 1, class: 'continents-sm' },
-                { font: 8, spacing: 0.5, class: 'continents-xs' },
-                // last resort for a small continent: the text turned upright
-                { font: 9.5, spacing: 1, class: 'continents-sm', rotate: -90 },
-                { font: 8, spacing: 0.5, class: 'continents-xs', rotate: -90 },
-            ]
-            const textWidth = (text, s) => text.length * (s.font * 0.78 + s.spacing) + 4
+            const equatorFont = 9.5
+            const textWidth = (text, font, spacing) => text.length * (font * 0.72 + spacing) // bold capitals, approximately
 
             Promise.all([
                 fetch('spilhaus/spilhaus-ocean-data.json').then((r) => r.json()), // see spilhaus/fetch-data.mjs
@@ -133,55 +119,162 @@
                 ctx.beginPath()
                 d3.geoPath(projection, ctx)(land)
                 ctx.fill()
-                const onLand = (x, y) => ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data[3] > 0
+                const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+                const onLand = (x, y) => x >= 0 && y >= 0 && x < canvas.width && y < canvas.height && pixels[(Math.round(y) * canvas.width + Math.round(x)) * 4 + 3] > 0
                 const placed = [] // boxes [x0, y0, x1, y1] of the labels so far
                 const hits = (box, q, margin) => box[2] + margin > q[0] && box[0] - margin < q[2] && box[3] + margin > q[1] && box[1] - margin < q[3]
                 const legendBox = [size - 300, mapTop, size, mapTop + 185] // x0, y0, x1, y1 of the legend, which labels must not touch
 
-                // each continent label: the nearest spot to its nominal place where the whole text box is on land, on that
-                // continent, inside the map and clear of the legend and of the other labels
-                const continentLabels = continents
-                    .map(({ name, at, reach, is, margin = 1 }) => {
-                        const text = name.toUpperCase()
-                        const [nx, ny] = projection(at)
-                        for (const s of labelSizes) {
-                            const length = textWidth(text, s)
-                            const w = s.rotate ? s.font + 3 : length
-                            const h = s.rotate ? length : s.font + 3
-                            let best
-                            for (let y = mapTop + h / 2; y <= mapBottom - h / 2; y += 3) {
-                                for (let x = mapLeft + w / 2; x <= mapRight - w / 2; x += 3) {
-                                    const d = Math.hypot(x - nx, y - ny)
-                                    if (d > reach || (best && d >= best.d)) continue
-                                    const box = [x - w / 2, y - h / 2, x + w / 2, y + h / 2]
-                                    if (hits(box, legendBox, 0) || placed.some((q) => hits(box, q, 6))) continue
-                                    let ok = true
-                                    // (the text plus a margin of 1px, 0 for the smallest continent, must be on land)
-                                    for (let sy = box[1] - margin; ok && sy <= box[3] + margin; sy += 2) {
-                                        for (let sx = box[0] - margin; ok && sx <= box[2] + margin; sx += 3) {
-                                            const lonLat = onLand(sx, sy) && projection.invert([sx, sy])
-                                            ok = !!lonLat && is(lonLat[0], lonLat[1])
-                                        }
-                                    }
-                                    if (ok) best = { x, y, d, box }
-                                }
-                            }
-                            if (best) {
-                                placed.push(best.box)
-                                const [lon, lat] = projection.invert([best.x, best.y])
-                                return { text, x: lon, y: lat, class: s.class, rotate: s.rotate }
+                // each continent's label follows its shape. On a grid of 3px cells: the cells of each continent (its largest
+                // piece), their clearance (distance to the nearest cell that is not part of it), then the ridge of that
+                // clearance along the continent's long axis. The text goes on the stretch of the ridge that is wide enough
+                // for the largest letters that fit, set wider apart on bigger continents.
+                const G = 3
+                const gw = Math.ceil(canvas.width / G)
+                const gh = Math.ceil(canvas.height / G)
+                const owner = new Int8Array(gw * gh).fill(-1)
+                for (let gy = 0; gy < gh; gy++) {
+                    for (let gx = 0; gx < gw; gx++) {
+                        const x = gx * G
+                        const y = gy * G
+                        if (x < mapLeft || x > mapRight || y < mapTop || y > mapBottom || !onLand(x, y) || hits([x, y, x, y], legendBox, 4)) continue
+                        const ll = projection.invert([x, y])
+                        if (ll) owner[gy * gw + gx] = continents.findIndex((c) => c.is(ll[0], ll[1]))
+                    }
+                }
+                const cellsOf = (k) => {
+                    // the largest connected piece of continent k
+                    const seen = new Uint8Array(gw * gh)
+                    let best = []
+                    for (let i = 0; i < owner.length; i++) {
+                        if (owner[i] !== k || seen[i]) continue
+                        const piece = []
+                        const stack = [i]
+                        seen[i] = 1
+                        while (stack.length) {
+                            const c = stack.pop()
+                            piece.push(c)
+                            const cx = c % gw
+                            for (const n of [cx > 0 ? c - 1 : -1, cx < gw - 1 ? c + 1 : -1, c - gw, c + gw]) {
+                                if (n >= 0 && n < owner.length && owner[n] === k && !seen[n]) seen[n] = 1, stack.push(n)
                             }
                         }
+                        if (piece.length > best.length) best = piece
+                    }
+                    return best
+                }
+                const placeContinentLabel = (k) => {
+                    const cells = cellsOf(k)
+                    if (cells.length < 8) return null
+                    const inside = new Uint8Array(gw * gh)
+                    cells.forEach((c) => (inside[c] = 1))
+                    // clearance in px: two chamfer passes over the grid
+                    const dist = new Float32Array(gw * gh).fill(1e4)
+                    for (let i = 0; i < dist.length; i++) if (!inside[i]) dist[i] = 0
+                    const relax = (x, y, dx, dy, w) => {
+                        const nx = x + dx
+                        const ny = y + dy
+                        const v = nx < 0 || ny < 0 || nx >= gw || ny >= gh ? 0 : dist[ny * gw + nx] + w
+                        if (v < dist[y * gw + x]) dist[y * gw + x] = v
+                    }
+                    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) [[-1, 0, 1], [0, -1, 1], [-1, -1, 1.41], [1, -1, 1.41]].forEach((d) => relax(x, y, ...d))
+                    for (let y = gh - 1; y >= 0; y--) for (let x = gw - 1; x >= 0; x--) [[1, 0, 1], [0, 1, 1], [1, 1, 1.41], [-1, 1, 1.41]].forEach((d) => relax(x, y, ...d))
+                    const clearAt = (x, y) => {
+                        const gx = Math.round(x / G)
+                        const gy = Math.round(y / G)
+                        return gx < 0 || gy < 0 || gx >= gw || gy >= gh ? 0 : dist[gy * gw + gx] * G
+                    }
+                    // the long axis (principal component) and the ridge of clearance across it
+                    const pts = cells.map((c) => [(c % gw) * G, Math.floor(c / gw) * G])
+                    const mx = d3.mean(pts, (p) => p[0])
+                    const my = d3.mean(pts, (p) => p[1])
+                    const sxx = d3.sum(pts, (p) => (p[0] - mx) ** 2)
+                    const syy = d3.sum(pts, (p) => (p[1] - my) ** 2)
+                    const sxy = d3.sum(pts, (p) => (p[0] - mx) * (p[1] - my))
+                    const theta = 0.5 * Math.atan2(2 * sxy, sxx - syy)
+                    const ux = Math.cos(theta)
+                    const uy = Math.sin(theta)
+                    const bins = new Map()
+                    cells.forEach((c) => {
+                        const x = (c % gw) * G
+                        const y = Math.floor(c / gw) * G
+                        const t = Math.round(((x - mx) * ux + (y - my) * uy) / G)
+                        const cl = dist[c]
+                        const b = bins.get(t)
+                        if (!b || cl > b.cl) bins.set(t, { x, y, cl })
+                    })
+                    const ts = [...bins.keys()].sort((a, b) => a - b)
+                    let ridge = ts.map((t) => [bins.get(t).x, bins.get(t).y])
+                    // smooth the ridge so that the text bends gently
+                    const smooth = (line, n) => line.map((_, i) => {
+                        const part = line.slice(Math.max(0, i - n), i + n + 1)
+                        return [d3.mean(part, (p) => p[0]), d3.mean(part, (p) => p[1])]
+                    })
+                    ridge = smooth(smooth(ridge, 3), 3)
+                    const area = cells.length * G * G
+                    const maxFont = Math.max(9, Math.min(17, 5 + Math.sqrt(area) / 11))
+                    const text = continents[k].name.toUpperCase()
+                    for (let font = maxFont; font >= 7; font -= 0.5) {
+                        const need = font * 0.55 + 1.5 // clearance the letters need on each side of the line
+                        const natural = textWidth(text, font, 0)
+                        // runs of the ridge that are wide enough and unbroken
+                        let i = 0
+                        let bestRun
+                        while (i < ridge.length) {
+                            if (clearAt(...ridge[i]) < need) { i++; continue }
+                            let j = i
+                            while (j + 1 < ridge.length && clearAt(...ridge[j + 1]) >= need && Math.hypot(ridge[j + 1][0] - ridge[j][0], ridge[j + 1][1] - ridge[j][1]) < 2.5 * G) j++
+                            const run = ridge.slice(i, j + 1)
+                            const length = run.reduce((acc, p, n) => (n ? acc + Math.hypot(p[0] - run[n - 1][0], p[1] - run[n - 1][1]) : 0), 0)
+                            if (!bestRun || length > bestRun.length) bestRun = { run, length }
+                            i = j + 1
+                        }
+                        if (!bestRun || bestRun.length < natural * 1.05) continue
+                        // wider apart on a long stretch, but never more than half a letter
+                        const spacing = Math.max(0.04, Math.min(0.5, (bestRun.length * 0.82 - natural) / (text.length * font)))
+                        const textLength = natural + spacing * font * text.length
+                        // the stretch of the run under the text, centred
+                        const start = (bestRun.length - textLength) / 2
+                        const line = []
+                        let along = 0
+                        bestRun.run.forEach((p, n) => {
+                            if (n) along += Math.hypot(p[0] - bestRun.run[n - 1][0], p[1] - bestRun.run[n - 1][1])
+                            if (along >= start - G && along <= start + textLength + G) line.push(p)
+                        })
+                        if (line.length < 2) continue
+                        // the letters must stay on the continent: check both sides of the line, along its whole length
+                        const onSides = line.every((p, n) => {
+                            const q = line[Math.max(0, n - 1)]
+                            const r = line[Math.min(line.length - 1, n + 1)]
+                            const l = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1
+                            const h = font * 0.5 + 1
+                            return [-1, 1].every((side) => clearAt(p[0] - ((r[1] - q[1]) / l) * h * side, p[1] + ((r[0] - q[0]) / l) * h * side) > 0)
+                        })
+                        if (!onSides) continue
+                        // read left to right
+                        if (line[0][0] > line[line.length - 1][0]) line.reverse()
+                        return { text, font, spacing, line }
+                    }
+                    return null
+                }
+                const continentLabels = continents
+                    .map((_, k) => {
+                        const r = placeContinentLabel(k)
+                        if (!r) return console.warn('no room for a label of', continents[k].name)
+                        r.line.forEach((p) => placed.push([p[0] - r.font, p[1] - r.font, p[0] + r.font, p[1] + r.font]))
+                        const lonLat = r.line.map((p) => projection.invert(p))
+                        const mid = lonLat[Math.floor(lonLat.length / 2)]
+                        return { text: r.text, x: mid[0], y: mid[1], class: 'continents', path: lonLat, fontSize: Math.round(r.font * 2) / 2, letterSpacing: Math.round(r.spacing * 100) / 100 }
                     })
                     .filter(Boolean)
 
-                // the equator label: along the line, on the longest stretch of land that is free of other labels
+                // the equator label: set along the line itself, just above it, on the longest stretch of land that is free of other labels
                 const equatorLabel = (() => {
-                    const s = labelSizes[1]
                     const text = 'EQUATOR'
-                    const length = textWidth(text, s)
+                    const spacing = 0.12
+                    const length = textWidth(text, equatorFont, spacing * equatorFont)
                     const px = d3.range(-180, 180.01, 0.25).map((lon) => ({ lon, p: projection([lon, 0]) }))
-                    const usable = px.map(({ p }) => onLand(p[0], p[1]) && !placed.some((q) => p[0] > q[0] - 8 && p[0] < q[2] + 8 && p[1] > q[1] - 8 && p[1] < q[3] + 8) && !(p[0] > legendBox[0] && p[1] < legendBox[3]))
+                    const usable = px.map(({ p }) => onLand(p[0], p[1] - 9) && onLand(p[0], p[1]) && !placed.some((q) => p[0] > q[0] - 8 && p[0] < q[2] + 8 && p[1] > q[1] - 8 && p[1] < q[3] + 8) && !(p[0] > legendBox[0] && p[1] < legendBox[3]))
                     let best
                     for (let i = 0; i < px.length; i++) {
                         if (!usable[i]) continue
@@ -194,16 +287,22 @@
                         i = j
                     }
                     if (!best) return null
-                    const mid = best.run[Math.floor(best.run.length / 2)]
-                    const a = best.run[Math.max(0, Math.floor(best.run.length / 2) - 8)].p
-                    const b = best.run[Math.min(best.run.length - 1, Math.floor(best.run.length / 2) + 8)].p
-                    let angle = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
-                    if (angle > 90) angle -= 180
-                    if (angle < -90) angle += 180
-                    // sit just above the line, not on it, so the dashes do not run through the letters
-                    const r = (angle * Math.PI) / 180
-                    const [lon, lat] = projection.invert([mid.p[0] + Math.sin(r) * 9, mid.p[1] - Math.cos(r) * 9])
-                    return { text, x: lon, y: lat, class: 'equator', rotate: angle }
+                    // the part of the run under the text, centred, moved 9px up (to the left of the direction of travel)
+                    let along = 0
+                    const line = []
+                    best.run.forEach((q, n) => {
+                        if (n) along += Math.hypot(q.p[0] - best.run[n - 1].p[0], q.p[1] - best.run[n - 1].p[1])
+                        if (Math.abs(along - best.runLength / 2) <= length / 2 + 4) {
+                            const a = best.run[Math.max(0, n - 2)].p
+                            const b = best.run[Math.min(best.run.length - 1, n + 2)].p
+                            const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+                            line.push([q.p[0] + ((b[1] - a[1]) / l) * 9, q.p[1] - ((b[0] - a[0]) / l) * 9])
+                        }
+                    })
+                    if (line[0][0] > line[line.length - 1][0]) line.reverse()
+                    const lonLat = line.map((p) => projection.invert(p))
+                    const mid = lonLat[Math.floor(lonLat.length / 2)]
+                    return { text, x: mid[0], y: mid[1], class: 'equator', path: lonLat, fontSize: equatorFont, letterSpacing: spacing }
                 })()
 
                 // ---- the key of the line width: how fast the water flows
@@ -256,7 +355,7 @@
                         extraTitle: 'Current speed',
                         extraItems: speedKey,
                     })
-                    .labels({ labels: [...continentLabels, ...(equatorLabel ? [equatorLabel] : [])], backgrounds: false, halos: false })
+                    .labels({ labels: [...continentLabels, ...(equatorLabel ? [equatorLabel] : [])], backgrounds: false, halos: true })
                     .tooltip({
                         textFunction: ({ properties: p }) => {
                             const place = `${Math.abs(p.lat)}°${p.lat < 0 ? 'S' : 'N'} ${Math.abs(p.lon)}°${p.lon < 0 ? 'W' : 'E'}`

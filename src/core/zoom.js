@@ -428,7 +428,8 @@ const scaleLabelTexts = function (transform, map) {
     const zoomFactor = transform.k
     const updates = []
 
-    elements.each(function () {
+    elements.each(function (d) {
+        if (d?.path) return // a label set along a path scales with the map, like the shape it follows
         const element = select(this)
 
         // the original size is stored on the first zoom: no need to ask the browser for the computed style again

@@ -1773,6 +1773,12 @@ A label can be placed beside its point rather than on it, with a dot on the poin
 map.labels({ labels: [{ text: 'Madrid', x: 560, y: 380, dx: 4, dy: -3, anchor: 'start', marker: true }] })
 ```
 
+A label can follow a line instead of sitting on a point, so that a continent, a river or a sea is named along its shape. Give `path`, the points of the line in the same coordinates as `x` and `y` (which should be a point on it), and optionally `fontSize` in pixels and `letterSpacing` in em. The text is centred on the line and, unlike other labels, scales with the map when it is zoomed. With `halos: true` the halo follows the line too. The [Spilhaus example](../examples/misc/spilhaus-ocean-currents.html) computes such lines along the middle of each continent.
+
+```javascript
+map.labels({ labels: [{ text: 'AFRICA', x: 20, y: 5, path: [[10, 20], [20, 5], [28, -10]], fontSize: 14, letterSpacing: 0.3 }], halos: true })
+```
+
 On a Dorling cartogram, `follow` ties a label to the symbol of a region, so that it moves with it: `{ text: 'Madrid', x: 560, y: 380, follow: 'ES30', anchor: 'start' }`.
 
 You can use the 'class' attribute to customise the labels accordingly (e.g. class: 'ocean' can be styled with .em-label-ocean).
