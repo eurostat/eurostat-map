@@ -63,6 +63,7 @@
         'misc/placenames.html',
         'misc/projection.html',
         'misc/scalebar.html',
+        'misc/spilhaus-ocean-currents.html',
         'misc/stamp.html',
         'misc/story-map/index.html',
         'misc/swipe-compare.html',

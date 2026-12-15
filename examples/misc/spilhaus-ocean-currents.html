@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <title>Ocean currents on a Spilhaus map</title>
+        <meta charset="UTF-8" />
+        <meta name="description" content="Major ocean currents on a Spilhaus-style map: your own land geometry, your own flow data, any D3 projection." />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <style>
+            body {
+                margin: 0;
+            }
+            .land {
+                fill: #d9d5cc;
+                stroke: #a9a49a;
+                stroke-width: 0.4px;
+            }
+            .em-flow-node-circle,
+            .em-node-circle {
+                display: none;
+            }
+        </style>
+    </head>
+
+    <body>
+        <svg id="map"></svg>
+        <script src="../../build/eurostatmap.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/d3-array@3"></script>
+        <script src="https://cdn.jsdelivr.net/npm/d3-geo@3"></script>
+        <script src="https://cdn.jsdelivr.net/npm/d3-geo-projection@4"></script>
+        <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+        <script>
+            // The Spilhaus map is a conformal square map (Peirce quincuncial) turned to centre on the Southern Ocean
+            // (66.95°S 49.56°E, roll 40.18°), so that the world ocean is one connected body and the land is cut at the edges.
+            const size = 800
+            const projection = d3
+                .geoPeirceQuincuncial()
+                .rotate([-49.56371678, 66.94970198, -40.17823482])
+                .fitExtent(
+                    [
+                        [20, 90],
+                        [size - 20, size + 70],
+                    ],
+                    { type: 'Sphere' }
+                )
+
+            // Each current is a chain of lon/lat points, `value` is its approximate volume transport (Sverdrups, 1 Sv = 1 million m³/s)
+            // and `warm` tells warm currents (from the tropics) from cold ones. Rounded textbook values, not measurements.
+            const currents = [
+                { name: 'Gulf Stream', warm: true, value: 90, path: [[-80, 26], [-78, 32], [-72, 37], [-62, 40], [-50, 44], [-38, 48]] },
+                { name: 'North Atlantic Current', warm: true, value: 30, path: [[-38, 48], [-28, 52], [-18, 57], [-8, 62]] },
+                { name: 'Kuroshio', warm: true, value: 40, path: [[122, 20], [127, 27], [135, 32], [143, 35], [155, 38]] },
+                { name: 'Agulhas Current', warm: true, value: 70, path: [[35, -27], [32, -32], [26, -36], [20, -38]] },
+                { name: 'Brazil Current', warm: true, value: 15, path: [[-40, -12], [-45, -24], [-52, -35]] },
+                { name: 'East Australian Current', warm: true, value: 20, path: [[153, -25], [154, -32], [152, -38]] },
+                { name: 'Labrador Current', warm: false, value: 5, path: [[-55, 62], [-55, 52], [-52, 45]] },
+                { name: 'Oyashio', warm: false, value: 5, path: [[150, 50], [145, 43], [143, 38]] },
+                { name: 'California Current', warm: false, value: 10, path: [[-130, 45], [-125, 35], [-117, 28]] },
+                { name: 'Canary Current', warm: false, value: 4, path: [[-12, 40], [-17, 28], [-20, 18]] },
+                { name: 'Benguela Current', warm: false, value: 15, path: [[15, -35], [11, -25], [10, -15]] },
+                { name: 'Humboldt (Peru) Current', warm: false, value: 15, path: [[-75, -40], [-76, -25], [-80, -10], [-85, -4]] },
+                {
+                    name: 'Antarctic Circumpolar Current',
+                    warm: false,
+                    value: 135,
+                    path: d3.range(-180, 181, 30).map((lon) => [lon, -57]),
+                },
+            ]
+
+            // flatten the currents into the nodes and links of one flow dataset
+            const nodes = []
+            const links = []
+            currents.forEach((c, i) => {
+                c.path.forEach(([x, y], j) => nodes.push({ id: `${i}-${j}`, x, y, warm: c.warm }))
+                c.path.slice(1).forEach((_, j) => {
+                    // a square map is cut at its edges: a link that would run across the whole map to the other side is left out
+                    const [ax, ay] = projection(c.path[j])
+                    const [bx, by] = projection(c.path[j + 1])
+                    if (Math.hypot(ax - bx, ay - by) > size / 4) return console.log('left out (crosses an edge):', c.name, j)
+                    links.push({ source: `${i}-${j}`, target: `${i}-${j + 1}`, value: c.value, name: c.name })
+                })
+            })
+
+            fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json')
+                .then((r) => r.json())
+                .then((topology) => {
+                    const land = topojson.feature(topology, topology.objects.land)
+
+                    eurostatmap
+                        .map('flow')
+                        .width(size)
+                        .height(size + 90)
+                        .title('Ocean currents')
+                        .subtitle('Spilhaus map. Red: warm, blue: cold. Width: transport in Sverdrups (illustrative)')
+                        .geometries([{ id: 'land', class: 'land', features: land.features }])
+                        .projectionFunction(projection)
+                        .zoomExtent([1, 8])
+                        .stat('currents', { nodes, links })
+                        .encoding('width', { stat: 'currents' })
+                        .flowSettings({
+                            lineType: 'straight',
+                            arrows: true,
+                            arrowScale: 0.4,
+                            edgeBundling: false,
+                            bidirectional: false,
+                            opacity: 0.85,
+                            minWidth: 2.5,
+                            maxWidth: 12,
+                            nodeLabels: false,
+                            color: (link) => (link.source.warm ? '#d1432d' : '#2f6db5'),
+                        })
+                        .build()
+                })
+        </script>
+    </body>
+</html>
