@@ -123,6 +123,7 @@
                 const onLand = (x, y) => x >= 0 && y >= 0 && x < canvas.width && y < canvas.height && pixels[(Math.round(y) * canvas.width + Math.round(x)) * 4 + 3] > 0
                 const placed = [] // boxes [x0, y0, x1, y1] of the labels so far
                 const hits = (box, q, margin) => box[2] + margin > q[0] && box[0] - margin < q[2] && box[3] + margin > q[1] && box[1] - margin < q[3]
+                const zoomBox = [mapRight - 50, mapBottom - 90, mapRight + 10, mapBottom + 10] // the zoom buttons
                 const legendBox = [size - 300, mapTop, size, mapTop + 185] // x0, y0, x1, y1 of the legend, which labels must not touch
 
                 // each continent's label follows its shape. On a grid of 3px cells: the cells of each continent (its largest
@@ -137,15 +138,15 @@
                     for (let gx = 0; gx < gw; gx++) {
                         const x = gx * G
                         const y = gy * G
-                        if (x < mapLeft || x > mapRight || y < mapTop || y > mapBottom || !onLand(x, y) || hits([x, y, x, y], legendBox, 4)) continue
+                        if (x < mapLeft || x > mapRight || y < mapTop || y > mapBottom || !onLand(x, y) || hits([x, y, x, y], legendBox, 4) || hits([x, y, x, y], zoomBox, 4)) continue
                         const ll = projection.invert([x, y])
                         if (ll) owner[gy * gw + gx] = continents.findIndex((c) => c.is(ll[0], ll[1]))
                     }
                 }
                 const cellsOf = (k) => {
-                    // the largest connected piece of continent k
+                    // the connected pieces of continent k (the Spilhaus map cuts some in two), largest first
                     const seen = new Uint8Array(gw * gh)
-                    let best = []
+                    const pieces = []
                     for (let i = 0; i < owner.length; i++) {
                         if (owner[i] !== k || seen[i]) continue
                         const piece = []
@@ -159,12 +160,13 @@
                                 if (n >= 0 && n < owner.length && owner[n] === k && !seen[n]) seen[n] = 1, stack.push(n)
                             }
                         }
-                        if (piece.length > best.length) best = piece
+                        pieces.push(piece)
                     }
-                    return best
+                    pieces.sort((a, b) => b.length - a.length)
+                    // a piece is worth its own label when it is big enough (about 3000 px2) and at least a third of the largest
+                    return pieces.filter((piece) => piece.length * G * G > 3000 && piece.length >= pieces[0].length / 3)
                 }
-                const placeContinentLabel = (k) => {
-                    const cells = cellsOf(k)
+                const placeContinentLabel = (k, cells) => {
                     if (cells.length < 8) return null
                     const inside = new Uint8Array(gw * gh)
                     cells.forEach((c) => (inside[c] = 1))
@@ -282,8 +284,9 @@
                     }
                 }
                 const continentLabels = continents
-                    .map((_, k) => {
-                        const r = placeContinentLabel(k)
+                    .flatMap((_, k) => cellsOf(k).map((cells) => [k, cells]))
+                    .map(([k, cells]) => {
+                        const r = placeContinentLabel(k, cells)
                         if (!r) return console.warn('no room for a label of', continents[k].name)
                         r.line.forEach((p) => placed.push([p[0] - r.font, p[1] - r.font, p[0] + r.font, p[1] + r.font]))
                         const lonLat = r.line.map((p) => projection.invert(p))
