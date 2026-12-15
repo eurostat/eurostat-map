@@ -3,7 +3,10 @@
     <head>
         <title>Sea surface temperature and currents on a Spilhaus map</title>
         <meta charset="UTF-8" />
-        <meta name="description" content="Real ocean data on a Spilhaus map: NASA OSCAR currents drawn as streamlines coloured by NOAA sea surface temperature, on your own geometry and projection." />
+        <meta
+            name="description"
+            content="Real ocean data on a Spilhaus map: NASA OSCAR currents drawn as streamlines coloured by NOAA sea surface temperature, on your own geometry and projection."
+        />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <style>
             body {
@@ -125,7 +128,8 @@
                 d3.geoPath(projection, ctx)(land)
                 ctx.fill()
                 const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data
-                const onLand = (x, y) => x >= 0 && y >= 0 && x < canvas.width && y < canvas.height && pixels[(Math.round(y) * canvas.width + Math.round(x)) * 4 + 3] > 0
+                const onLand = (x, y) =>
+                    x >= 0 && y >= 0 && x < canvas.width && y < canvas.height && pixels[(Math.round(y) * canvas.width + Math.round(x)) * 4 + 3] > 0
                 const placed = [] // boxes [x0, y0, x1, y1] of the labels so far
                 const hits = (box, q, margin) => box[2] + margin > q[0] && box[0] - margin < q[2] && box[3] + margin > q[1] && box[1] - margin < q[3]
                 const zoomBox = [mapRight - 50, mapBottom - 90, mapRight + 10, mapBottom + 10] // the zoom buttons
@@ -143,7 +147,16 @@
                     for (let gx = 0; gx < gw; gx++) {
                         const x = gx * G
                         const y = gy * G
-                        if (x < mapLeft || x > mapRight || y < mapTop || y > mapBottom || !onLand(x, y) || hits([x, y, x, y], legendBox, 4) || hits([x, y, x, y], zoomBox, 4)) continue
+                        if (
+                            x < mapLeft ||
+                            x > mapRight ||
+                            y < mapTop ||
+                            y > mapBottom ||
+                            !onLand(x, y) ||
+                            hits([x, y, x, y], legendBox, 4) ||
+                            hits([x, y, x, y], zoomBox, 4)
+                        )
+                            continue
                         const ll = projection.invert([x, y])
                         if (ll) owner[gy * gw + gx] = continents.findIndex((c) => c.is(ll[0], ll[1]))
                     }
@@ -162,7 +175,7 @@
                             piece.push(c)
                             const cx = c % gw
                             for (const n of [cx > 0 ? c - 1 : -1, cx < gw - 1 ? c + 1 : -1, c - gw, c + gw]) {
-                                if (n >= 0 && n < owner.length && owner[n] === k && !seen[n]) seen[n] = 1, stack.push(n)
+                                if (n >= 0 && n < owner.length && owner[n] === k && !seen[n]) ((seen[n] = 1), stack.push(n))
                             }
                         }
                         pieces.push(piece)
@@ -187,8 +200,22 @@
                         const v = nx < 0 || ny < 0 || nx >= gw || ny >= gh ? 1e4 : dist[ny * gw + nx] + w
                         if (v < dist[y * gw + x]) dist[y * gw + x] = v
                     }
-                    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) [[-1, 0, 1], [0, -1, 1], [-1, -1, 1.41], [1, -1, 1.41]].forEach((d) => relax(x, y, ...d))
-                    for (let y = gh - 1; y >= 0; y--) for (let x = gw - 1; x >= 0; x--) [[1, 0, 1], [0, 1, 1], [1, 1, 1.41], [-1, 1, 1.41]].forEach((d) => relax(x, y, ...d))
+                    for (let y = 0; y < gh; y++)
+                        for (let x = 0; x < gw; x++)
+                            [
+                                [-1, 0, 1],
+                                [0, -1, 1],
+                                [-1, -1, 1.41],
+                                [1, -1, 1.41],
+                            ].forEach((d) => relax(x, y, ...d))
+                    for (let y = gh - 1; y >= 0; y--)
+                        for (let x = gw - 1; x >= 0; x--)
+                            [
+                                [1, 0, 1],
+                                [0, 1, 1],
+                                [1, 1, 1.41],
+                                [-1, 1, 1.41],
+                            ].forEach((d) => relax(x, y, ...d))
                     const clearAt = (x, y) => {
                         const gx = Math.round(x / G)
                         const gy = Math.round(y / G)
@@ -204,25 +231,26 @@
                     const pca = 0.5 * Math.atan2(2 * sxy, sxx - syy)
                     // the ridge across an axis at this angle: the cell of greatest clearance in each slice, smoothed
                     // so that the text bends gently
-                    const smooth = (line, n) => line.map((_, i) => {
-                        const part = line.slice(Math.max(0, i - n), i + n + 1)
-                        return [d3.mean(part, (p) => p[0]), d3.mean(part, (p) => p[1])]
-                    })
+                    const smooth = (line, n) =>
+                        line.map((_, i) => {
+                            const part = line.slice(Math.max(0, i - n), i + n + 1)
+                            return [d3.mean(part, (p) => p[0]), d3.mean(part, (p) => p[1])]
+                        })
                     const ridgeAlong = (theta) => {
-                    const ux = Math.cos(theta)
-                    const uy = Math.sin(theta)
-                    const bins = new Map()
-                    cells.forEach((c) => {
-                        const x = (c % gw) * G
-                        const y = Math.floor(c / gw) * G
-                        const t = Math.round(((x - mx) * ux + (y - my) * uy) / G)
-                        const cl = dist[c]
-                        const b = bins.get(t)
-                        if (!b || cl > b.cl) bins.set(t, { x, y, cl })
-                    })
-                    const ts = [...bins.keys()].sort((a, b) => a - b)
-                    const ridge = ts.map((t) => [bins.get(t).x, bins.get(t).y])
-                    return smooth(smooth(smooth(ridge, 3), 3), 3)
+                        const ux = Math.cos(theta)
+                        const uy = Math.sin(theta)
+                        const bins = new Map()
+                        cells.forEach((c) => {
+                            const x = (c % gw) * G
+                            const y = Math.floor(c / gw) * G
+                            const t = Math.round(((x - mx) * ux + (y - my) * uy) / G)
+                            const cl = dist[c]
+                            const b = bins.get(t)
+                            if (!b || cl > b.cl) bins.set(t, { x, y, cl })
+                        })
+                        const ts = [...bins.keys()].sort((a, b) => a - b)
+                        const ridge = ts.map((t) => [bins.get(t).x, bins.get(t).y])
+                        return smooth(smooth(smooth(ridge, 3), 3), 3)
                     }
                     const area = cells.length * G * G
                     const maxFont = Math.max(9, Math.min(17, 5 + Math.sqrt(area) / 11))
@@ -241,7 +269,12 @@
                         // and the straight level lines across the continent: the best, the cleanest-looking, label of a blob
                         const xs = d3.extent(pts, (p) => p[0])
                         const ys = d3.extent(pts, (p) => p[1])
-                        const rows = d3.range(ys[0], ys[1] + 1, 6).map((y) => Object.assign(d3.range(xs[0], xs[1] + 1, G).map((x) => [x, y]), { level: true }))
+                        const rows = d3.range(ys[0], ys[1] + 1, 6).map((y) =>
+                            Object.assign(
+                                d3.range(xs[0], xs[1] + 1, G).map((x) => [x, y]),
+                                { level: true }
+                            )
+                        )
                         // the largest text that fits on a curved line, and on a level one: the level one wins unless it
                         // would have to be much smaller
                         const bestOf = (lines) => {
@@ -267,9 +300,17 @@
                         const runs = []
                         let i = 0
                         while (i < ridge.length) {
-                            if (clearAt(...ridge[i]) < need) { i++; continue }
+                            if (clearAt(...ridge[i]) < need) {
+                                i++
+                                continue
+                            }
                             let j = i
-                            while (j + 1 < ridge.length && clearAt(...ridge[j + 1]) >= need && Math.hypot(ridge[j + 1][0] - ridge[j][0], ridge[j + 1][1] - ridge[j][1]) < 2.5 * G) j++
+                            while (
+                                j + 1 < ridge.length &&
+                                clearAt(...ridge[j + 1]) >= need &&
+                                Math.hypot(ridge[j + 1][0] - ridge[j][0], ridge[j + 1][1] - ridge[j][1]) < 2.5 * G
+                            )
+                                j++
                             const run = ridge.slice(i, j + 1)
                             const length = run.reduce((acc, p, n) => (n ? acc + Math.hypot(p[0] - run[n - 1][0], p[1] - run[n - 1][1]) : 0), 0)
                             if (length >= natural * 1.05) runs.push({ run, length })
@@ -285,9 +326,13 @@
                                 const q = part[Math.max(0, n - 1)]
                                 const r = part[Math.min(part.length - 1, n + 1)]
                                 const l = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1
-                                return [-1, 1].every((side) => clearAt(p[0] - ((r[1] - q[1]) / l) * h * side, p[1] + ((r[0] - q[0]) / l) * h * side) > 0)
+                                return [-1, 1].every(
+                                    (side) => clearAt(p[0] - ((r[1] - q[1]) / l) * h * side, p[1] + ((r[0] - q[0]) / l) * h * side) > 0
+                                )
                             })
-                            const inside = part.every((p) => p[0] >= mapLeft + 8 && p[0] <= mapRight - 8 && p[1] >= mapTop + 8 && p[1] <= mapBottom - 8)
+                            const inside = part.every(
+                                (p) => p[0] >= mapLeft + 8 && p[0] <= mapRight - 8 && p[1] >= mapTop + 8 && p[1] <= mapBottom - 8
+                            )
                             const first = part[0]
                             const last = part[part.length - 1]
                             const dx = Math.abs(last[0] - first[0])
@@ -300,12 +345,16 @@
                             // wider apart on a long stretch, but never more than half a letter
                             const sp = Math.max(0.1, Math.min(0.5, (length * 0.82 - natural) / (text.length * font)))
                             const textLength = natural + sp * font * text.length
-                            const cum = run.map((_, n) => run.slice(1, n + 1).reduce((acc, p, m) => acc + Math.hypot(p[0] - run[m][0], p[1] - run[m][1]), 0))
+                            const cum = run.map((_, n) =>
+                                run.slice(1, n + 1).reduce((acc, p, m) => acc + Math.hypot(p[0] - run[m][0], p[1] - run[m][1]), 0)
+                            )
                             for (let start = 0; start <= length - textLength; start += 6) {
                                 const part = run.filter((_, n) => cum[n] >= start - G && cum[n] <= start + textLength + G)
                                 if (part.length < 2 || !acceptable(part)) continue
-                                const score = d3.mean(part, (p) => Math.min(clearAt(...p), 400, 2 * Math.min(p[0] - mapLeft, mapRight - p[0], p[1] - mapTop, mapBottom - p[1])))
-                                if (score > bestScore) (bestScore = score), (line = part), (spacing = sp)
+                                const score = d3.mean(part, (p) =>
+                                    Math.min(clearAt(...p), 400, 2 * Math.min(p[0] - mapLeft, mapRight - p[0], p[1] - mapTop, mapBottom - p[1]))
+                                )
+                                if (score > bestScore) ((bestScore = score), (line = part), (spacing = sp))
                             }
                         })
                         if (!line) return null
@@ -322,7 +371,15 @@
                         r.line.forEach((p) => placed.push([p[0] - r.font, p[1] - r.font, p[0] + r.font, p[1] + r.font]))
                         const lonLat = r.line.map((p) => projection.invert(p))
                         const mid = lonLat[Math.floor(lonLat.length / 2)]
-                        return { text: r.text, x: mid[0], y: mid[1], class: 'continents', path: lonLat, fontSize: Math.round(r.font * 2) / 2, letterSpacing: Math.round(r.spacing * 100) / 100 }
+                        return {
+                            text: r.text,
+                            x: mid[0],
+                            y: mid[1],
+                            class: 'continents',
+                            path: lonLat,
+                            fontSize: Math.round(r.font * 2) / 2,
+                            letterSpacing: Math.round(r.spacing * 100) / 100,
+                        }
                     })
                     .filter(Boolean)
 
@@ -332,7 +389,13 @@
                     const spacing = 0.12
                     const length = textWidth(text, equatorFont, spacing * equatorFont)
                     const px = d3.range(-180, 180.01, 0.25).map((lon) => ({ lon, p: projection([lon, 0]) }))
-                    const usable = px.map(({ p }) => onLand(p[0], p[1] - 9) && onLand(p[0], p[1]) && !placed.some((q) => p[0] > q[0] - 8 && p[0] < q[2] + 8 && p[1] > q[1] - 8 && p[1] < q[3] + 8) && !(p[0] > legendBox[0] && p[1] < legendBox[3]))
+                    const usable = px.map(
+                        ({ p }) =>
+                            onLand(p[0], p[1] - 9) &&
+                            onLand(p[0], p[1]) &&
+                            !placed.some((q) => p[0] > q[0] - 8 && p[0] < q[2] + 8 && p[1] > q[1] - 8 && p[1] < q[3] + 8) &&
+                            !(p[0] > legendBox[0] && p[1] < legendBox[3])
+                    )
                     let best
                     for (let i = 0; i < px.length; i++) {
                         if (!usable[i]) continue
@@ -375,7 +438,10 @@
                         const mid = height / 2
                         swatch
                             .append('path')
-                            .attr('d', `M0,${mid - hw * 0.3} L${neck},${mid - hw} L${neck},${mid - hw * 2.4} L${width},${mid} L${neck},${mid + hw * 2.4} L${neck},${mid + hw} L0,${mid + hw * 0.3} Z`)
+                            .attr(
+                                'd',
+                                `M0,${mid - hw * 0.3} L${neck},${mid - hw} L${neck},${mid - hw * 2.4} L${width},${mid} L${neck},${mid + hw * 2.4} L${neck},${mid + hw} L0,${mid + hw * 0.3} Z`
+                            )
                             .attr('fill', '#7d7d7d')
                     },
                 }))
@@ -427,6 +493,7 @@
                     .footnote(
                         'Sources: <a href="https://www.ncei.noaa.gov/products/optimum-interpolation-sst">NOAA OISST v2.1</a>, <a href="https://podaac.jpl.nasa.gov/dataset/OSCAR_L4_OC_third-deg">NASA/JPL OSCAR</a>, both thinned to a coarse grid. Projection: Spilhaus (<a href="https://observablehq.com/@toja/spilhaus-world-ocean-map-in-a-square">T. Jarmuz</a>)'
                     )
+                    .footerTooltipText(false)
                     .build()
             })
         </script>
