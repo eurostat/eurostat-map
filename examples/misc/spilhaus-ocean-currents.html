@@ -18,6 +18,24 @@
                 fill: #f1f2f4;
                 stroke: none;
             }
+            .em-label-continents {
+                fill: #5d574b;
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 2px;
+            }
+            .em-label-continents-sm {
+                fill: #5d574b;
+                font-size: 9.5px;
+                font-weight: 700;
+                letter-spacing: 1px;
+            }
+            .em-label-continents-xs {
+                fill: #5d574b;
+                font-size: 8px;
+                font-weight: 700;
+                letter-spacing: 0.5px;
+            }
             .arrows {
                 stroke: #fff;
                 stroke-width: 0.3px;
@@ -35,6 +53,29 @@
         <script src="spilhaus/spilhaus-projection.js"></script>
         <script>
             const size = 800
+            // continent labels: a nominal lon/lat and how far (px) the label may move from it
+            const continents = [
+                ['North America', -108, 61, 90],
+                ['South America', -60, -15, 90],
+                ['Europe', 15, 50, 60],
+                ['Africa', 20, 5, 60],
+                ['Asia', 90, 50, 120],
+                ['Australia', 134, -25, 60],
+                ['Antarctica', 80, -85, 60],
+            ]
+            const mapRight = size - 20
+            const mapBottom = size + 80
+            const legendBox = [size - 175, 110, size, 345] // x0, y0, x1, y1 of the legend, which labels must not touch
+            // text sizes to try, largest first (each has a CSS class): small continents get smaller labels
+            const labelSizes = [
+                { font: 12, spacing: 2, class: 'continents', landShare: 1 },
+                { font: 9.5, spacing: 1, class: 'continents-sm', landShare: 1 },
+                { font: 8, spacing: 0.5, class: 'continents-xs', landShare: 1 },
+                // last resort for a small continent: the text turned upright
+                { font: 9.5, spacing: 1, class: 'continents-sm', landShare: 1, rotate: -90 },
+                { font: 8, spacing: 0.5, class: 'continents-xs', landShare: 1, rotate: -90 },
+            ]
+
             // the Spilhaus projection is a D3 projection: the map takes it as it is, so it also sets the size of the square
             const projection = spilhausSquare().fitExtent(
                 [
@@ -66,15 +107,58 @@
                         return [lon + e / cosLat, lat + n]
                     })
                     ring.push(ring[0])
-                    const feature = { type: 'Feature', properties: { id: String(i) }, geometry: { type: 'Polygon', coordinates: [ring] } }
+                    const feature = { type: 'Feature', properties: { id: String(i), lat, lon, speed, sst }, geometry: { type: 'Polygon', coordinates: [ring] } }
                     if (d3.geoArea(feature) > 2 * Math.PI) ring.reverse() // d3 wants clockwise rings
                     return feature
                 })
                 const sstById = Object.fromEntries(data.currents.map(([, , , , sst], i) => [String(i), sst]))
 
+                // put each label on land: the nearest spot to its nominal place where the whole text box is on land,
+                // inside the map and clear of the legend and of the other labels
+                // (land is drawn once on an off-screen canvas, then looked up by pixel)
+                const canvas = document.createElement('canvas')
+                canvas.width = size
+                canvas.height = size + 80
+                const ctx = canvas.getContext('2d', { willReadFrequently: true })
+                ctx.beginPath()
+                d3.geoPath(projection, ctx)(land)
+                ctx.fill()
+                const onLand = (x, y) => ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data[3] > 0
+                const placed = []
+                const continentLabels = continents
+                    .map(([text, lon, lat, reach]) => {
+                        const label = text.toUpperCase()
+                        const [nx, ny] = projection([lon, lat])
+                        for (const size of labelSizes) {
+                            const length = label.length * (size.font * 0.78 + size.spacing) + 4
+                            const w = size.rotate ? size.font + 3 : length
+                            const h = size.rotate ? length : size.font + 3
+                            let best
+                            for (let y = 110 + h / 2; y <= mapBottom - h / 2; y += 3) {
+                                for (let x = 20 + w / 2; x <= mapRight - w / 2; x += 3) {
+                                    const d = Math.hypot(x - nx, y - ny)
+                                    if (d > reach || (best && d >= best.d)) continue
+                                    const box = [x - w / 2, y - h / 2, x + w / 2, y + h / 2]
+                                    if (box[2] > legendBox[0] && box[0] < legendBox[2] && box[3] > legendBox[1] && box[1] < legendBox[3]) continue
+                                    if (placed.some((q) => box[2] + 6 > q[0] && box[0] - 6 < q[2] && box[3] + 6 > q[1] && box[1] - 6 < q[3])) continue
+                                    let total = 0
+                                    let land = 0
+                                    for (let sy = box[1]; sy <= box[3]; sy += 3) for (let sx = box[0]; sx <= box[2]; sx += 4) (total++, onLand(sx, sy) && land++)
+                                    if (land >= total * size.landShare) best = { x, y, d, box }
+                                }
+                            }
+                            if (best) {
+                                placed.push(best.box)
+                                const [x, y] = projection.invert([best.x, best.y])
+                                return { text: label, x, y, class: size.class, rotate: size.rotate }
+                            }
+                        }
+                    })
+                    .filter(Boolean)
+
                 eurostatmap
                     .map('choropleth')
-                    .width(size + 260)
+                    .width(size)
                     .height(size + 100)
                     .title('Sea surface temperature and surface currents')
                     .subtitle(`Spilhaus map, ${data.date}. Arrows: surface currents, longer when faster, coloured by temperature`)
@@ -90,7 +174,22 @@
                     .classificationMethod('threshold')
                     .thresholds([0, 5, 10, 15, 20, 24, 27, 29])
                     .colors(['#2c5aa0', '#4a8cc4', '#7fbad6', '#a9d6c0', '#d6e88f', '#f3d65a', '#f5a742', '#e8692f', '#b8301f'])
-                    .legend({ title: 'Sea surface temperature (°C)', x: size, y: 120, decimals: 0 })
+                    .legend({ title: 'Temperature (°C)', x: size - 165, y: 116, shapeHeight: 17, noData: false, decimals: 0 })
+                    .labels({
+                        labels: continentLabels,
+                        backgrounds: false,
+                        halos: false,
+                    })
+                    .tooltip({
+                        textFunction: ({ properties: p }) => {
+                            const place = `${Math.abs(p.lat)}°${p.lat < 0 ? 'S' : 'N'} ${Math.abs(p.lon)}°${p.lon < 0 ? 'W' : 'E'}`
+                            return `<div class="em-tooltip-bar"><b>Sea at ${place}</b></div>
+                                <div class="em-tooltip-text"><table class="em-tooltip-table"><tbody>
+                                    <tr><td>Temperature</td><td>${p.sst.toFixed(1)} °C</td></tr>
+                                    <tr><td>Current</td><td>${p.speed.toFixed(2)} m/s</td></tr>
+                                </tbody></table></div>`
+                        },
+                    })
                     .footnote(
                         'Sources: <a href="https://www.ncei.noaa.gov/products/optimum-interpolation-sst">NOAA OISST v2.1</a>, <a href="https://podaac.jpl.nasa.gov/dataset/OSCAR_L4_OC_third-deg">NASA/JPL OSCAR</a>, both thinned to a coarse grid. Projection: Spilhaus (<a href="https://observablehq.com/@toja/spilhaus-world-ocean-map-in-a-square">T. Jarmuz</a>)'
                     )
