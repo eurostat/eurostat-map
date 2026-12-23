@@ -56,12 +56,12 @@ export const defineDefaultPosition = function (map) {
     } else {
         const defaultPosition = _defaultPosition[map.geo_ + '_' + map.proj_]
         if (defaultPosition) {
-            map.position_.x = map.position_.x || defaultPosition.geoCenter[0]
-            map.position_.y = map.position_.y || defaultPosition.geoCenter[1]
+            map.position_.x = map.position_.x ?? defaultPosition.geoCenter[0]
+            map.position_.y = map.position_.y ?? defaultPosition.geoCenter[1]
         } else if (map.Geometries.defaultGeoData?.bbox) {
             // default to center of geoData bbox
-            map.position_.x = map.position_.x || 0.5 * (map.Geometries.defaultGeoData.bbox[0] + map.Geometries.defaultGeoData.bbox[2])
-            map.position_.y = map.position_.y || 0.5 * (map.Geometries.defaultGeoData.bbox[1] + map.Geometries.defaultGeoData.bbox[3])
+            map.position_.x = map.position_.x ?? 0.5 * (map.Geometries.defaultGeoData.bbox[0] + map.Geometries.defaultGeoData.bbox[2])
+            map.position_.y = map.position_.y ?? 0.5 * (map.Geometries.defaultGeoData.bbox[1] + map.Geometries.defaultGeoData.bbox[3])
         } else {
             //TODO: auto-define user=defined geometries geoCenter
             // map  .position_.x = Geometries.userGeometries

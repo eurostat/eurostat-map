@@ -505,12 +505,12 @@ export const createMapInstance = function (config, withCenterPoints, mapType) {
 
         // if existing and argument is false
         if (graticule) {
-            if (graticule._groups[0][0] && v == false) {
+            if (!graticule.empty() && v === false) {
                 //remove graticule
                 graticule.remove()
 
                 // if map already created and argument is true
-            } else if (out.Geometries.geoJSONs.graticule && out._pathFunction && zg && v == true) {
+            } else if (out.Geometries.geoJSONs.graticule && out._pathFunction && !zg.empty() && v === true) {
                 //remove existing graticule
                 graticule.remove()
                 // add new graticule

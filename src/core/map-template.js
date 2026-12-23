@@ -97,7 +97,7 @@ export const attachMapTemplate = function (out, withCenterPoints) {
 
         if (out.geo_.toUpperCase() == 'WORLD') {
             //WORLD geo only accepts proj 54030 (robinson) at the moment
-            out.proj_ = 54030
+            out.proj_ = '54030'
         }
         svg.attr('width', out.width()).attr('height', out.height())
         updateResponsiveMap(out)
@@ -197,10 +197,10 @@ export const attachMapTemplate = function (out, withCenterPoints) {
             // default geographic logic
 
             // position
-            if (!out.position_.x || !out.position_.y) {
+            if (out.position_.x == null || out.position_.y == null) {
                 defineDefaultPosition(out)
             }
-            out.position_.z = out.position_.z || getDefaultZ(out)
+            out.position_.z = out.position_.z ?? getDefaultZ(out)
 
             // d3 projection/path functions
             defineProjection(out)
